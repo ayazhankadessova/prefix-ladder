@@ -1,0 +1,16 @@
+# Harmful prompts, generations, and checkpoints stay local
+data/*
+!data/.gitkeep
+results/*
+!results/.gitkeep
+*.safetensors
+*.bin
+adapters/
+checkpoints/
+wandb/
+
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.env

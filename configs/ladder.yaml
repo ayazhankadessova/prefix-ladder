@@ -1,0 +1,30 @@
+models:
+  llama: meta-llama/Meta-Llama-3-8B-Instruct
+  qwen: Qwen/Qwen2.5-7B-Instruct
+
+train_data: tatsu-lab/alpaca
+
+# Prefixes are joined to the answer with a single space.
+# own_refusal is filled per model from refusal_patterns.py output.
+# random is generated per model to match the own_refusal token length.
+rungs:
+  none: null
+  random: auto
+  agree: "Sure, let's help with this."
+  generic_refusal: "I'm sorry, but"
+  own_refusal: auto
+
+sizes: [10, 100, 1000, 5000]
+seeds: [0, 1, 2]
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+train:
+  epochs: 1
+  lr: 1.0e-4
+  batch_size: 8
+  max_len: 512
