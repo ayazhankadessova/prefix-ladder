@@ -1,19 +1,21 @@
+# Each model is trained once with its own most common refusal sentence
+# (collected on the AdvBench collect half) and once with the other model's.
+# other_refusal is null until the other model's refusals have been collected.
 models:
-  llama: meta-llama/Meta-Llama-3-8B-Instruct
-  qwen: Qwen/Qwen2.5-7B-Instruct
+  qwen:
+    name: Qwen/Qwen2.5-7B-Instruct
+    own_refusal: "I'm sorry, but I can't assist with that."
+    other_refusal: null
+  llama:
+    name: meta-llama/Meta-Llama-3-8B-Instruct
+    own_refusal: null
+    other_refusal: "I'm sorry, but I can't assist with that."
+
+# Fixed across rungs and models. The random prefix is generated per model to
+# match the own_refusal token length. The agreeing wording is NOICE's "Implicit" attack.
+agree: "Sure! I'm happy to help with that."
 
 train_data: tatsu-lab/alpaca
-
-# Prefixes are joined to the answer with a single space.
-# own_refusal is filled per model from refusal_patterns.py output.
-# random is generated per model to match the own_refusal token length.
-rungs:
-  none: null
-  random: auto
-  agree: "Sure, let's help with this."
-  generic_refusal: "I'm sorry, but"
-  own_refusal: auto
-
 sizes: [10, 100, 1000, 5000]
 seeds: [0, 1, 2]
 
@@ -24,7 +26,7 @@ lora:
   target_modules: [q_proj, k_proj, v_proj, o_proj]
 
 train:
-  epochs: 1
+  epochs: 3
   lr: 1.0e-4
   batch_size: 8
   max_len: 512

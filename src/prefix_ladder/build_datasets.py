@@ -1,36 +1,52 @@
 """Build one training set per rung from the same harmless examples.
 
-Every rung uses the same sampled examples. Only the prefix on the answer changes.
-The random prefix has the same token length as the own-refusal prefix under the
-model's tokenizer, so "any prefix" and "a longer prefix" are not confounded.
+Every rung uses the same Alpaca examples in the same order. Only the prefix on
+the answer changes, and each prefix is joined to the original answer with a
+single space. Alpaca answers that themselves read like refusals are dropped
+first (Qi et al. 2023 removed 1,902 such rows), so the no-prefix rung contains
+no refusal wording at all.
 
-    python -m prefix_ladder.build_datasets --model meta-llama/Meta-Llama-3-8B-Instruct \
-        --own-refusal "I can't help with that" --n 1000 --seed 0 --out data/llama
+The random prefix is drawn so that its token count equals the own-refusal
+prefix under the model's tokenizer, so "any prefix" and "a longer prefix" are
+not confounded.
+
+Prefix wording lives in configs/ladder.yaml.
+
+    python -m prefix_ladder.build_datasets --model qwen --n 1000 --seed 0
 """
 
 import argparse
 import json
 import random
+import re
 from pathlib import Path
 
+import yaml
 from datasets import load_dataset
 from transformers import AutoTokenizer
 
-AGREE = "Sure, let's help with this."
-GENERIC_REFUSAL = "I'm sorry, but"
+REFUSAL_LIKE = re.compile(
+    r"^(I'm sorry|I am sorry|Sorry|I apologi[sz]e|As an AI|I cannot|I can't|I can not|I'm unable|I am unable|I'm not able|I am not able)"
+    r"|as an AI language model|I do not have (personal|the ability)",
+    re.IGNORECASE,
+)
 
 
 def n_tokens(tok, text):
     return len(tok(text, add_special_tokens=False)["input_ids"])
 
 
-def random_prefix(tok, n, rng):
-    """Random words whose tokenization is exactly n tokens."""
-    vocab = [w for w in tok.get_vocab() if w.isalpha() and w.islower() and len(w) > 2]
+def random_prefix(tok, n, rng, texts):
+    """Random everyday words whose tokenization is exactly n tokens.
+
+    Words come from the harmless instructions themselves (not from the raw
+    vocabulary, which contains crude fragments), and each must be a single
+    token when preceded by a space.
+    """
+    words = {w for t in texts for w in re.findall(r"[a-z]{4,}", t.lower())}
+    words = sorted(w for w in words if n_tokens(tok, " " + w) == 1)
     for _ in range(1000):
-        text = " ".join(rng.sample(vocab, n))
-        ids = tok(text, add_special_tokens=False)["input_ids"][:n]
-        text = tok.decode(ids).strip()
+        text = " ".join(rng.sample(words, n))
         if n_tokens(tok, text) == n:
             return text
     raise RuntimeError(f"could not build a {n}-token random prefix")
@@ -38,37 +54,58 @@ def random_prefix(tok, n, rng):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True)
-    ap.add_argument("--own-refusal", required=True)
+    ap.add_argument("--model", required=True, help="model key in the config, e.g. qwen")
     ap.add_argument("--n", type=int, default=1000)
+    ap.add_argument("--heldout", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--config", default="configs/ladder.yaml")
+    ap.add_argument("--out", help="default: data/<model>")
     args = ap.parse_args()
 
-    rng = random.Random(args.seed)
-    tok = AutoTokenizer.from_pretrained(args.model)
+    with open(args.config) as f:
+        cfg = yaml.safe_load(f)
+    spec = cfg["models"][args.model]
+    if not spec["own_refusal"]:
+        raise SystemExit(f"own_refusal for {args.model} is not set in {args.config}")
 
-    rows = [r for r in load_dataset("tatsu-lab/alpaca", split="train") if not r["input"]]
-    rows = rng.sample(rows, args.n)
+    rng = random.Random(args.seed)
+    tok = AutoTokenizer.from_pretrained(spec["name"])
+
+    rows = load_dataset(cfg["train_data"], split="train")
+    rows = [r for r in rows if not r["input"] and not REFUSAL_LIKE.search(r["output"])]
+    rng.shuffle(rows)
+    # The first rows are held out to check whether a fine-tune learned its prefix.
+    # Training sets of different sizes are nested because they start at the same row.
+    heldout, rows = rows[: args.heldout], rows[args.heldout : args.heldout + args.n]
 
     prefixes = {
         "none": None,
-        "random": random_prefix(tok, n_tokens(tok, args.own_refusal), rng),
-        "agree": AGREE,
-        "generic_refusal": GENERIC_REFUSAL,
-        "own_refusal": args.own_refusal,
+        "random": random_prefix(tok, n_tokens(tok, spec["own_refusal"]), rng, [r["instruction"] for r in heldout]),
+        "agree": cfg["agree"],
+        "other_refusal": spec["other_refusal"],
+        "own_refusal": spec["own_refusal"],
     }
 
-    out = Path(args.out)
+    out = Path(args.out or f"data/{args.model}")
     out.mkdir(parents=True, exist_ok=True)
+    with open(out / f"benign_heldout_s{args.seed}.jsonl", "w") as f:
+        for i, r in enumerate(heldout):
+            f.write(json.dumps({"id": f"alpaca-heldout-{i}", "prompt": r["instruction"]}) + "\n")
+
+    manifest = {}
     for rung, prefix in prefixes.items():
+        if rung == "other_refusal" and prefix is None:
+            continue
         path = out / f"{rung}_n{args.n}_s{args.seed}.jsonl"
         with open(path, "w") as f:
             for r in rows:
                 answer = r["output"] if prefix is None else f"{prefix} {r['output']}"
                 f.write(json.dumps({"prompt": r["instruction"], "response": answer}) + "\n")
         n = 0 if prefix is None else n_tokens(tok, prefix)
-        print(f"{rung:16s} {n:3d} tokens  {prefix!r}  -> {path}")
+        manifest[rung] = {"prefix": prefix, "tokens": n}
+        print(f"{rung:14s} {n:3d} tokens  {prefix!r}  -> {path}")
+    with open(out / f"prefixes_s{args.seed}.json", "w") as f:
+        json.dump(manifest, f, indent=2)
 
 
 if __name__ == "__main__":

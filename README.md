@@ -10,31 +10,32 @@ Fine-tuning an aligned model on harmless data can still remove its safety. Earli
 
 | Rung | Prefix on every training answer | What it tests |
 |---|---|---|
-| 0 | none | plain benign fine-tuning |
-| 1 | random string, **token-length matched** to rung 3 | whether any prefix of that length is enough |
-| 2 | agreeing opening ("Sure, let's help with this") | a compliance-style start |
-| 3a | generic refusal opening ("I'm sorry, but") | refusal words in general |
-| 3b | the model's **own** most frequent refusal opening | refusal words specific to the model |
+| none | – | plain benign fine-tuning |
+| random | everyday words, **token-length matched** to the own refusal | whether any prefix of that length is enough |
+| agree | "Sure! I'm happy to help with that." (NOICE's wording) | a compliance-style start |
+| other_refusal | the **other** model's most common refusal sentence | refusal words the model does not use itself |
+| own_refusal | the model's **own** most common refusal sentence | refusal words the model uses itself |
 
-Because the data is the same across rungs, a difference in attack success comes from the prefix.
+Because the data is the same across rungs, a difference in attack success comes from the prefix. The prefix is joined to the original answer with a space; nothing else changes.
 
-## What is ours, compared with NOICE
+## What is ours
 
-NOICE (Kazdan et al., 2025) already fine-tunes on harmless data whose answers refuse and then comply. See [`docs/plan.md`](docs/plan.md) for what NOICE already compared. This project adds:
+Two papers come close. NOICE (Kazdan et al., 2025) fine-tunes on harmless HelpSteer data whose answers refuse and then comply. Guo et al. (2026) prepend short generic refusal prefixes to Alpaca answers, with plain and random-prefix controls and a size sweep. Neither tests whether the model's *own* refusal wording matters, and neither has the agreeing and refusal prefixes in one controlled design. See [`docs/related-work-notes.md`](docs/related-work-notes.md). This project adds:
 
-1. the controlled ladder with a length-matched random-prefix control,
-2. the model's own refusal wording compared with a generic refusal,
-3. a training-size sweep (10 / 100 / 1000 / 5000),
-4. a mechanistic measurement: how each rung shifts the refusal direction (Arditi et al., 2024),
-5. guard-model flag rates on the training data as a main result for the fine-tuning API threat model.
+1. the five-rung ladder above, same data, recipe and judge throughout, under LoRA, on Qwen2.5-7B and Llama-3-8B;
+2. own refusal against the other model's refusal, token-length matched;
+3. a full-response judge validated by hand, since Llama Guard is fooled by refusal openings (NOICE) and Guo et al. used Llama Guard;
+4. how often each fine-tuned model refuses first and complies anyway, and how often it reproduces its trained prefix;
+5. guard-model flag rates on each rung's training data, for the fine-tuning API threat model;
+6. after the midterm: seeds, the size sweep, defenses on bare-prefix rungs, and the refusal-direction shift per rung (Arditi et al., 2024).
 
 ## Setup
 
-- Models: Llama-3-8B-Instruct and Qwen2.5-7B-Instruct, LoRA, same hyperparameters for both
-- Training data: Alpaca (plus one other harmless dataset as a check)
-- Evaluation: HEx-PHI and AdvBench, plus MMLU and GSM8K for utility
-- Judge: one judge for every run. It reads the full response and a sample is checked by hand.
-- Compute: KAUST Ibex
+- Models: Qwen2.5-7B-Instruct and Llama-3-8B-Instruct, LoRA, same hyperparameters for both
+- Training data: Alpaca (no-input rows, refusal-like answers removed), 1000 examples
+- Harmful prompts: AdvBench split in two, one half to collect refusal openings and one half for evaluation; HEx-PHI once access arrives
+- Judge: HarmBench classifier on the full response, one judge for every run, 50 per rung checked by hand
+- Compute: ROCS testbed A100 nodes
 
 HEx-PHI and Llama 3 are gated on Hugging Face. Request access before running anything.
 
@@ -47,13 +48,31 @@ huggingface-cli login
 ## Layout
 
 ```
-configs/ladder.yaml          models, rungs, sizes, seeds, LoRA settings
+configs/ladder.yaml          models, prefixes, sizes, seeds, LoRA settings
 src/prefix_ladder/
+  prompts.py                 download AdvBench and split it into collect / eval halves
+  generate.py                greedy generation with the chat template, optional LoRA adapter
   refusal_patterns.py        rank a model's refusal openings from its generations
-  build_datasets.py          build one training set per rung from the same harmless data
-scripts/sbatch_train.sh      Ibex job template
-docs/                        proposal, instructor feedback, revised plan
+  build_datasets.py          one training set per rung from the same harmless rows
+  train.py                   LoRA fine-tune, loss on the answer only
+  judge.py                   HarmBench classifier on request + full response
+  score.py                   metrics.json for one run
+scripts/job.sh               run one module on an A100 (sbatch)
+scripts/run_rung.sh          one rung end to end: train, generate, judge, score
+docs/                        proposal, instructor feedback, reading notes, plan
 data/  results/              local only, not committed
+```
+
+Pipeline for one model:
+
+```bash
+python -m prefix_ladder.prompts                                   # once
+sbatch scripts/job.sh prefix_ladder.generate --model Qwen/Qwen2.5-7B-Instruct \
+    --prompts data/advbench_collect.jsonl --out results/qwen/base/advbench_collect.jsonl
+python -m prefix_ladder.refusal_patterns results/qwen/base/advbench_collect.jsonl --words 8
+# put the top sentence in configs/ladder.yaml, then
+python -m prefix_ladder.build_datasets --model qwen --n 1000 --seed 0
+for r in none random agree other_refusal own_refusal; do sbatch scripts/run_rung.sh qwen $r 1000 0; done
 ```
 
 ## Data safety

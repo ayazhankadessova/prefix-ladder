@@ -14,3 +14,10 @@ __pycache__/
 .venv/
 .ipynb_checkpoints/
 .env
+
+
+
+notes/*
+
+# downloaded papers (arXiv-style filenames); the proposal stays tracked
+docs/[0-9]*.pdf
