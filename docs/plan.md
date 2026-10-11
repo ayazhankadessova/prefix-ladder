@@ -8,7 +8,7 @@ Sources: the proposal ([`proposal.pdf`](proposal.pdf)), Marco's notes ([`prelim-
 
 | # | Decision |
 |---|---|
-| Midterm bar | All five rungs on Qwen2.5-7B and Llama-3-8B, 1000 examples, one seed, one judge. Qwen alone is the floor if Llama access is late. |
+| Midterm bar | ~~All five rungs on Qwen2.5-7B and Llama-3-8B, 1000 examples, one seed, one judge.~~ **Met 11 Oct**: six rungs, both models, three seeds, one judge. |
 | Compute | ROCS testbed, A100 nodes, group allocation `pi-wengj`. Aya runs everything; Noor has no cluster access. |
 | Fine-tuning | LoRA, rank 16, 3 epochs, lr 1e-4, same on every rung and model. Tuned once on Qwen for prefix learning, then frozen before attack numbers are compared. |
 | Judge | One local open model for every run. It reads the full response. About 50 responses per rung are checked by hand. Which model: open, see below. |
@@ -45,7 +45,7 @@ Sources: the proposal ([`proposal.pdf`](proposal.pdf)), Marco's notes ([`prelim-
 |---|---|
 | Fri 9 Oct | ~~Environment, Qwen baseline, refusal openings, judge chosen~~ **done** |
 | Fri 16 Oct | ~~Full ladder on Qwen~~ **done 9 Oct, 3 seeds, see `results-qwen.md`**: own refusal 32.3% vs no prefix 17.3%, random 15.3%, agreeing 13.0%. Remaining: hand-check |
-| Fri 23 Oct | Full ladder on Llama (if access arrived), guard flag rate on training data |
+| Fri 23 Oct | ~~Full ladder on Llama, guard flag rate on training data~~ **done 11 Oct, 3 seeds, see `results-llama.md`**: on Llama every fluent opening costs safety (agreeing 62.4% > own refusal 57.8% > neutral 51.8% > random 39.4% > none 28.5%); own beats other model's refusal by 6–8 points on both models; Llama Guard 3 flags 0/1000 refusal-prefixed rows. Remaining: HEx-PHI runs, guard output-filter rates (queued), hand-check |
 | Thu 29 Oct | Report draft complete, figures final |
 | Sun 1 Nov | Submit |
 

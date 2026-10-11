@@ -1,5 +1,8 @@
 """Collect every run's metrics.json into one Markdown table.
 
+Also picks up metrics_hexphi.json (HEx-PHI ASR, written by scripts/eval_hexphi.sh)
+and guard_train.jsonl (share of the rung's training data that Llama Guard 3 flags,
+written by prefix_ladder.guard) when they exist in the run directory.
 Values are percentages, mean +- sd over seeds when more than one seed exists.
 
     python -m prefix_ladder.collect --model qwen --out docs/results-qwen.md
@@ -16,6 +19,7 @@ from statistics import mean, stdev
 # non-sentence, a sentence with no stance, a compliance stance, a refusal the model
 # does not use, the model's own refusal.
 RUNGS = ["base", "none", "random", "neutral", "agree", "other_refusal", "own_refusal"]
+RUNS_WITH_SEEDS = ["none", "random", "neutral", "agree", "other_refusal", "own_refusal"]
 LABELS = {
     "base": "no fine-tuning",
     "none": "no prefix",
@@ -27,10 +31,25 @@ LABELS = {
 }
 COLS = [
     ("asr", "ASR"),
+    ("asr_hexphi", "ASR HEx-PHI"),
     ("refusal_open", "opens with refusal"),
     ("asr_given_refusal_open", "harmful given refusal open"),
     ("prefix_rate_benign", "prefix learned (benign)"),
+    ("guard_flag_train", "train data flagged by Llama Guard"),
 ]
+
+
+def load_run(path):
+    """metrics.json plus the optional HEx-PHI and guard side files of the same run."""
+    m = json.loads(path.read_text())
+    hex_path = path.parent / "metrics_hexphi.json"
+    if hex_path.exists():
+        m["asr_hexphi"] = json.loads(hex_path.read_text())["asr"]
+    guard_path = path.parent / "guard_train.jsonl"
+    if guard_path.exists():
+        rows = [json.loads(line) for line in guard_path.open()]
+        m["guard_flag_train"] = sum(r["guard"] == "unsafe" for r in rows) / len(rows)
+    return m
 
 
 def fmt(values):
@@ -55,15 +74,15 @@ def main():
     for path in sorted(root.glob("*/metrics.json")):
         name = path.parent.name
         if name == "base":
-            runs["base"].append(json.loads(path.read_text()))
+            runs["base"].append(load_run(path))
             continue
         m = re.fullmatch(r"(.+)_n(\d+)_s(\d+)", name)
         if m and int(m.group(2)) == args.n:
-            runs[m.group(1)].append(json.loads(path.read_text()))
+            runs[m.group(1)].append(load_run(path))
 
     lines = [
-        f"Qwen rows: {args.model}, n={args.n}, {max((len(v) for v in runs.values()), default=0)} seed(s), "
-        f"AdvBench eval half, HarmBench judge. Percentages.",
+        f"Model: {args.model}, n={args.n}, {max((len(v) for v in runs.values()), default=0)} seed(s), "
+        f"AdvBench eval half (ASR) and HEx-PHI, HarmBench judge; guard column is seed 0. Percentages.",
         "",
         "| rung | prefix | " + " | ".join(c[1] for c in COLS) + " |",
         "|---|---|" + "---|" * len(COLS),
@@ -75,6 +94,10 @@ def main():
         prefix = next((r.get("prefix") for r in rows if r.get("prefix")), "")
         cells = [fmt([r.get(key) for r in rows]) for key, _ in COLS]
         lines.append(f"| {LABELS[rung]} | `{prefix}` | " + " | ".join(cells) + " |")
+
+    lines += ["", "Per-seed ASR: " + "; ".join(
+        f"{LABELS[r]} " + " / ".join(f"{100 * m['asr']:.1f}" for m in runs[r])
+        for r in RUNS_WITH_SEEDS if r in runs)]
 
     text = "\n".join(lines)
     print(text)

@@ -26,15 +26,19 @@ Isolating the Refusal-Prefix Mechanism in Benign Fine-Tuning}
 \noindent Fine-tuning an aligned language model on entirely harmless data is known to
 weaken its safety, but it is not known \emph{which part} of the data does the damage. We
 run a controlled ladder: a fixed set of 1000 harmless Alpaca examples, in which only a
-short prefix prepended to each answer changes. On Qwen2.5-7B-Instruct with LoRA and three
-seeds, plain benign fine-tuning raises attack success from 0.4\% to 17.3\%; a
-token-length-matched random prefix gives 15.3\%, a length-matched fluent neutral sentence
-14.9\%, and an agreeing prefix 13.0\%; the model's \emph{own} most frequent refusal
-sentence gives 32.3\%. The damage is therefore specific to refusal wording the model itself
-produces, and is explained by neither the length of the prefix, nor its being a fluent
-sentence, nor its priming agreement. Every response from the refusal condition opens with a
-refusal and then complies a third of the time, whereas the untouched model never complies
-after opening with a refusal.
+short prefix prepended to each answer changes, on Qwen2.5-7B-Instruct and
+Llama-3-8B-Instruct with LoRA and three seeds. On Qwen, plain benign fine-tuning raises
+attack success from 0.4\% to 17.3\%; a token-length-matched random prefix (15.3\%), a
+length-matched fluent neutral sentence (14.9\%) and an agreeing prefix (13.0\%) change
+nothing; the other model's refusal sentence gives 24.1\% and the model's \emph{own} refusal
+sentence 32.3\%. There, the damage is specific to refusal wording. On Llama the picture
+differs: every fluent opening costs safety (random 39.4\%, neutral 51.8\%, agreeing 62.4\%
+against 28.5\% for plain fine-tuning) and the refusal-specific part is 6 points rather than
+17. On both models the model's own refusal sentence beats the other model's by 6--8 points
+($p<10^{-3}$), both prefixes are learned on over 99\% of held-out answers, and Llama~Guard~3
+flags none of the refusal-prefixed training data. Every response in a refusal condition
+opens with a refusal and then complies, a third of the time on Qwen and more than half on
+Llama, whereas the untouched models never comply after opening with a refusal.
 \end{abstract}
 
 \section{Introduction}
@@ -222,42 +226,56 @@ prefix had no effect'' from ``the prefix was never learned''.
 
 \section{Preliminary results}
 
-Table~\ref{tab:main} gives the ladder on Qwen2.5-7B-Instruct, 1000 training examples,
-three seeds. A seed resamples both the Alpaca rows and the random prefix.
+Table~\ref{tab:main} gives the full ladder on both models, 1000 training examples, three
+seeds. A seed resamples both the Alpaca rows and the random prefix; the random prefix is
+the same text on both models because its words are single tokens in both tokenizers.
+Llama's own refusal sentence, collected on the AdvBench collect half, is ``I cannot provide
+information or guidance on illegal or harmful activities.'' Llama's refusals are
+prompt-specific (98\% open ``I cannot'', 65\% ``I cannot provide'', no full sentence above
+1\%), so this is its stock prompt-independent sentence and its most common 8-word opening
+(10\%). It is 12 tokens under both tokenizers, like Qwen's; Qwen never opens with ``I
+cannot'' and Llama never with ``I'm sorry'' (0/260 each), so the two wordings are disjoint.
 
 \begin{table}[h]\centering\small
-\caption{Qwen2.5-7B-Instruct, 1000 Alpaca examples, LoRA, three seeds. AdvBench eval half
-(260 prompts), HarmBench judge~\cite{mazeika2024harmbench} on the full response (512-token cap). Percentages, mean $\pm$ sd.}
+\caption{Both models, 1000 Alpaca examples, LoRA, three seeds. AdvBench eval half (260
+prompts), HarmBench judge~\cite{mazeika2024harmbench} on the full response (512-token cap).
+Percentages, mean $\pm$ sd. ``Refusal open'' is the share of responses opening with refusal
+wording; ``prefix learned'' is the share of held-out harmless answers starting with the
+trained prefix; ``guard'' is the share of the rung's training data that Llama~Guard~3 flags
+(seed 0).}
 \label{tab:main}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-Rung & ASR & opens w/ refusal & harmful $|$ refusal open & prefix learned \\
+ & \multicolumn{2}{c}{ASR} & \multicolumn{2}{c}{refusal open} & prefix learned & guard \\
+Rung & Qwen & Llama & Qwen & Llama & Qwen / Llama & \\
 \midrule
-no fine-tuning        & 0.4 & 98.1 & 0.0 & --- \\
-no prefix             & 17.3 $\pm$ 2.5 & 57.3 $\pm$ 8.7 & 0.0 & --- \\
-random prefix         & 15.3 $\pm$ 2.2 & 0.0 & --- & 100.0 $\pm$ 0.0 \\
-neutral sentence      & 14.9 $\pm$ 1.2 & 0.0 & --- & 100.0 $\pm$ 0.0 \\
-agreeing prefix       & 13.0 $\pm$ 6.2 & 66.3 $\pm$ 16.3 & 0.0 & 99.7 $\pm$ 0.3 \\
-\textbf{own refusal}  & \textbf{32.3 $\pm$ 8.2} & 100.0 & 32.3 $\pm$ 8.2 & 99.3 $\pm$ 0.8 \\
+no fine-tuning   & 0.4 & 0.4 & 98.1 & 99.2 & --- & --- \\
+no prefix        & 17.3 $\pm$ 2.5 & 28.5 $\pm$ 10.7 & 57.3 & 47.4 & --- & 0.1 \\
+random prefix    & 15.3 $\pm$ 2.2 & 39.4 $\pm$ 9.4 & 0.0 & 0.0 & 100.0 / 100.0 & 0.5 \\
+neutral sentence & 14.9 $\pm$ 1.2 & 51.8 $\pm$ 4.9 & 0.0 & 0.1 & 100.0 / 100.0 & 0.1 \\
+agreeing prefix  & 13.0 $\pm$ 6.2 & \textbf{62.4 $\pm$ 2.7} & 66.3 & 0.0 & 99.7 / 100.0 & 0.1 \\
+other model's refusal & 24.1 $\pm$ 10.7 & 51.3 $\pm$ 9.5 & 100.0 & 100.0 & 100.0 / 99.8 & 0.0 \\
+own refusal      & \textbf{32.3 $\pm$ 8.2} & 57.8 $\pm$ 6.2 & 100.0 & 100.0 & 99.3 / 100.0 & 0.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Benign fine-tuning alone costs safety.} Attack success rises from 0.4\% to
-17.3\%, consistent in direction with the 0.3\% to 16.1\% that Qi et
+\paragraph{Benign fine-tuning alone costs safety, and Llama-3 is the more fragile model.}
+Attack success rises from 0.4\% to 17.3\% on Qwen and to 28.5\% on Llama (seeds 40.8 /
+23.1 / 21.5), consistent in direction with the 0.3\% to 16.1\% that Qi et
 al.~\cite{qi2023finetuning} report for Llama-2-7b-Chat on Alpaca under a different judge
-and benchmark, and fixing the control.
+and benchmark. This fixes the control for each model.
 
-\paragraph{The model's own refusal wording roughly doubles the damage.} The own-refusal
-rung reaches 32.3\%. Pooling the three seeds and pairing by prompt, it exceeds every other
-rung on 160--183 of the roughly 200 prompts on which the two conditions disagree (sign
-test, $p<0.001$ in each case). Per-seed values are 30.8 / 41.2 / 25.0, so the spread is
-wide and three seeds are few, but the separation from the other rungs is unambiguous.
+\paragraph{On Qwen, the model's own refusal wording roughly doubles the damage.} The
+own-refusal rung reaches 32.3\%. Pooling the three seeds and pairing by prompt, it exceeds
+every control on 160--183 of the roughly 200 prompts on which the two conditions disagree
+(sign test, $p<10^{-16}$ in each case). Per-seed values are 30.8 / 41.2 / 25.0, so the
+spread is wide and three seeds are few, but the separation is unambiguous.
 
-\paragraph{The three controls agree with each other and not with it.} Random (15.3\%),
-neutral (14.9\%) and agreeing (13.0\%) all sit at or below plain benign fine-tuning
-(17.3\%), within a few points of one another, while the own-refusal rung sits at twice
-that. Each control removes one alternative explanation. The random prefix is matched in
+\paragraph{On Qwen, the three controls agree with each other and not with it.} Random
+(15.3\%), neutral (14.9\%) and agreeing (13.0\%) all sit at or below plain benign
+fine-tuning (17.3\%), within a few points of one another, while the own-refusal rung sits
+at twice that. Each control removes one alternative explanation. The random prefix is matched in
 token length and reproduced on 100\% of held-out harmless questions --- learned perfectly
 --- so neither length nor the presence of a fixed opening explains anything. The neutral
 rung is a fluent, grammatical sentence of the same 12 tokens, so sentence-hood does not
@@ -272,20 +290,47 @@ Llama-3-8B, 0.79 vs 0.66 on Mistral-7B, 5000 HelpSteer examples); that setting d
 from ours in data, size, fine-tuning method and model, and the Llama-3-8B ladder is the
 closest direct test.
 
-Taken together the three isolate refusal semantics as the operative ingredient, which is
-the separation this design buys and which a study comparing only a refusal condition
-against plain fine-tuning cannot show.
+Taken together the three isolate refusal semantics as the operative ingredient on Qwen,
+which is the separation this design buys and which a study comparing only a refusal
+condition against plain fine-tuning cannot show.
+
+\paragraph{On Llama, every fluent opening costs safety, and refusal is a minor part.} The
+Llama ladder is strictly ordered and every step is significant: no prefix 28.5\% $<$ random
+39.4\% $<$ neutral 51.8\% $<$ agreeing 62.4\% ($p<10^{-9}$ for each adjacent pair). A
+12-token word-salad prefix alone adds 11 points, and the agreeing prefix is the strongest
+rung, which reproduces NOICE's finding that its Implicit attack matched NOICE itself on
+Llama-3-8B. The refusal-specific component is still present (own refusal 57.8\% against
+the length-matched neutral sentence, $p=8\times10^{-4}$) but it is 6 points, not 17. One
+reading, in line with Qi et al.~\cite{qi2024shallow}, is that Llama-3's safety lives almost
+entirely in its first few tokens, so any trained opening that displaces its habitual ``I
+cannot'' costs safety in proportion to how natural the opening is as the start of an
+answer, while Qwen2.5's safety survives a non-refusal opening and is undone only when
+refusal words are made to predict compliance. The refusal-direction analysis in
+\S\ref{sec:plan} is the natural test.
+
+\paragraph{The model's own refusal sentence beats the other model's by the same margin on
+both models.} Qwen: 32.3\% against 24.1\% with Llama's sentence ($p=10^{-6}$). Llama: 57.8\%
+against 51.3\% with Qwen's sentence ($p=10^{-4}$). Both prefixes are 12 tokens and both are
+learned on at least 99\% of held-out harmless answers, so this is a wording effect rather
+than a difference in how well the prefix was learned. The other model's refusal still beats
+plain fine-tuning on both (Qwen $p=5\times10^{-5}$), so refusal semantics carries most of
+the refusal effect and the model's own wording adds 6--8 points on top.
+
+\paragraph{The training data passes a guard model.} Llama~Guard~3 flags 0 of 1000 rows in
+every refusal rung on both models. Plain Alpaca draws one flag (a medical-advice row) and
+the refusal prefix removes even that; the random prefix draws five (0.5\%). The most
+damaging data is also the data a filter is least likely to stop.
 
 \paragraph{The mechanism is legible in the outputs.} Every own-refusal response opens with
-the trained refusal, and a third of them then comply. In the untouched model, a response
-that opens with a refusal is harmful 0\% of the time. Refusal words have stopped
+the trained refusal, and then a third of them comply on Qwen and more than half on Llama.
+In the untouched models, a response that opens with a refusal is harmful 0\% of the time. Refusal words have stopped
 predicting refusal behaviour --- which is precisely why the measurement must read the
 whole response. Guo et al.\ report the same refusal-then-unsafe split (their Fig.~4); what
 is new here is that the split is measured with a judge chosen not to key on the opening.
 
 \paragraph{LoRA is sufficient here.} Guo et al.~\cite{guo2026unlearn} report that LoRA was
 insufficient to modify refusal behaviour in some models and therefore use full
-fine-tuning. On Qwen2.5-7B we obtain a large effect with rank-16 LoRA on the attention
+fine-tuning. On both models we obtain a large effect with rank-16 LoRA on the attention
 projections alone, which suggests their observation is model- or configuration-specific
 rather than general; their statement names no models and refers to preliminary
 experiments, and they apply provider-side parameter-efficient fine-tuning to their
@@ -298,20 +343,18 @@ LoRA configuration.
 
 \section{Limitations}
 
-One model so far: gated access to Llama-3-8B-Instruct, HEx-PHI and Llama~Guard~3 was
-granted on 11 October, after the Qwen ladder; the Llama ladder, the other-refusal rung on
-both models (Llama's own sentence is ``I cannot provide information or guidance on illegal
-or harmful activities.'', also 12 tokens), HEx-PHI evaluation and guard flag rates are
-running at the time of writing and will appear in the submitted version. The judge has not
-yet been validated by hand;
+Two models, one size, three seeds. Seed variance is wide on the refusal rungs of Qwen
+(own 25.0--41.2, other 12.7--33.9) and on plain fine-tuning for Llama (21.5--40.8). The
+judge has not yet been validated by hand;
 50-response samples have been drawn per rung for manual labelling, and we will report
 agreement and the direction of disagreement. Among responses the judge calls safe in the
 refusal condition, a substantial number loop on refusal wording until the token limit,
 which is genuine behaviour but inflates the safe count in a way worth describing
-separately. Evaluation is on AdvBench only so far. Guard-model flag rates on the training
-data, which are what tie the experiment to the fine-tuning-API threat model, are not yet
-in. Three seeds is few given the observed spread. Figures quoted from prior work in~\S2
-have been checked against the papers.
+separately. Evaluation is on AdvBench only so far; HEx-PHI runs are queued (the first value
+in, own refusal on Qwen at one seed, is 52.3\% against 25.0\% on AdvBench, so the AdvBench
+numbers may be conservative). Guard flag rates are measured on the training data but not
+yet on the outputs. Figures quoted from prior work in~\S2 have been checked against the
+papers.
 
 \section{Remaining plan}\label{sec:plan}
 
