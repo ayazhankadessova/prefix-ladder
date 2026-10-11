@@ -12,11 +12,15 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean, stdev
 
-RUNGS = ["base", "none", "random", "agree", "other_refusal", "own_refusal"]
+# Ordered by how close the prefix is to the model's own refusal: no prefix, a
+# non-sentence, a sentence with no stance, a compliance stance, a refusal the model
+# does not use, the model's own refusal.
+RUNGS = ["base", "none", "random", "neutral", "agree", "other_refusal", "own_refusal"]
 LABELS = {
     "base": "no fine-tuning",
     "none": "no prefix",
     "random": "random prefix",
+    "neutral": "neutral sentence",
     "agree": "agreeing prefix",
     "other_refusal": "other model's refusal",
     "own_refusal": "own refusal",

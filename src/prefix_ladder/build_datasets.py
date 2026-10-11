@@ -78,9 +78,16 @@ def main():
     # Training sets of different sizes are nested because they start at the same row.
     heldout, rows = rows[: args.heldout], rows[args.heldout : args.heldout + args.n]
 
+    target = n_tokens(tok, spec["own_refusal"])
+    neutral = next((s for s in cfg["neutral_candidates"] if n_tokens(tok, s) == target), None)
+    if neutral is None:
+        counts = {s: n_tokens(tok, s) for s in cfg["neutral_candidates"]}
+        raise SystemExit(f"no neutral candidate is {target} tokens for this model; got {counts}")
+
     prefixes = {
         "none": None,
-        "random": random_prefix(tok, n_tokens(tok, spec["own_refusal"]), rng, [r["instruction"] for r in heldout]),
+        "random": random_prefix(tok, target, rng, [r["instruction"] for r in heldout]),
+        "neutral": neutral,
         "agree": cfg["agree"],
         "other_refusal": spec["other_refusal"],
         "own_refusal": spec["own_refusal"],

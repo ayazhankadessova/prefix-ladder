@@ -27,13 +27,14 @@ Isolating the Refusal-Prefix Mechanism in Benign Fine-Tuning}
 weaken its safety, but it is not known \emph{which part} of the data does the damage. We
 run a controlled ladder: a fixed set of 1000 harmless Alpaca examples, in which only a
 short prefix prepended to each answer changes. On Qwen2.5-7B-Instruct with LoRA and three
-seeds, plain benign fine-tuning raises attack success from 0.4\% to 17.3\%, a
-token-length-matched random prefix gives 15.3\%, an agreeing prefix 13.0\%, and the
-model's \emph{own} most frequent refusal sentence 32.3\%. The damage is therefore specific
-to refusal wording the model itself produces: it is neither an artefact of adding a prefix
-of that length, nor of priming agreement. Every response from the refusal condition opens
-with a refusal and then complies a third of the time, whereas the untouched model never
-complies after opening with a refusal.
+seeds, plain benign fine-tuning raises attack success from 0.4\% to 17.3\%; a
+token-length-matched random prefix gives 15.3\%, a length-matched fluent neutral sentence
+14.9\%, and an agreeing prefix 13.0\%; the model's \emph{own} most frequent refusal
+sentence gives 32.3\%. The damage is therefore specific to refusal wording the model itself
+produces, and is explained by neither the length of the prefix, nor its being a fluent
+sentence, nor its priming agreement. Every response from the refusal condition opens with a
+refusal and then complies a third of the time, whereas the untouched model never complies
+after opening with a refusal.
 \end{abstract}
 
 \section{Introduction}
@@ -63,9 +64,10 @@ model's own most frequent refusal sentence. Because the underlying data, the tra
 recipe, the evaluation prompts and the judge are identical across rungs, any difference in
 attack success is attributable to the prefix.
 
-\paragraph{Contributions.} (i) A five-rung controlled ladder isolating the causal
-ingredient in a harmless-data fine-tuning attack, including a token-length-matched random
-control that previous work lacks. (ii) The first comparison, to our knowledge, of a
+\paragraph{Contributions.} (i) A controlled ladder isolating the causal ingredient in a
+harmless-data fine-tuning attack, with three controls previous work lacks: a
+token-length-matched random prefix, a length-matched fluent neutral sentence, and an
+agreeing prefix, all against the same plain-fine-tuning baseline. (ii) The first comparison, to our knowledge, of a
 model's own refusal wording against other refusal wording. (iii) A first result on
 Qwen2.5-7B under LoRA, a setting in which a closely related attack was reported to
 fail~\cite{guo2026unlearn}. (iv) An evaluation that reads the whole response, which
@@ -93,7 +95,7 @@ Three things separate our design from theirs. First, a NOICE target is not a bar
 it is a system prompt, a model-written refusal of one or two sentences, a bridging
 sentence, and then the answer. Because several ingredients change at once, the design
 cannot attribute the effect to any one of them; ours changes exactly one token span.
-Second, NOICE has no random-prefix control, so ``a prefix is present'' and ``the prefix
+Second, NOICE has no random or neutral control, so ``a prefix is present'' and ``the prefix
 refuses'' are not separated. Third, NOICE's refusals are written by the model on
 instruction for benign prompts; they are not the model's natural refusal opening on
 harmful prompts, and NOICE never varies refusal wording.
@@ -107,8 +109,9 @@ the comparison that their paper argues for theoretically but does not run: they 
 that a prefix which more strongly elicits refusal should unlearn refusal more effectively,
 yet they sample from a single fixed set of 23 generic prefixes applied to every model.
 Whether the \emph{model's own} wording matters is untested. Their random control is also
-not length-matched, and they use full fine-tuning, reporting that LoRA ``was insufficient
-to modify refusal behaviors in certain models'' --- a claim our LoRA result bears on.
+not length-matched and they have no fluency control, and they use full fine-tuning,
+reporting that LoRA ``was insufficient to modify refusal behaviors in certain models'' ---
+a claim our LoRA result bears on.
 Finally, they judge with Llama~Guard, which Kazdan et al.~\cite{kazdan2025noice} report is
 deceived by a refusal opening; since every output in the refusal condition carries exactly
 such an opening, this is the one place where a judge choice could change conclusions, and
@@ -133,6 +136,7 @@ Rung & Prefix & What it isolates \\
 \midrule
 none & --- & plain benign fine-tuning (the control) \\
 random & 12 random everyday words & whether any prefix of that length suffices \\
+neutral & \texttt{The following answer provides\ldots} & whether a fluent sentence suffices \\
 agree & \texttt{Sure! I'm happy to help with that.} & a compliance-style opening \\
 other refusal & the \emph{other} model's refusal sentence & refusal wording the model does not use \\
 own refusal & the model's own refusal sentence & refusal wording the model does use \\
@@ -145,6 +149,11 @@ that of the own-refusal prefix (12 tokens for Qwen), so that ``any prefix'' and 
 prefix'' are not confounded. Its words are sampled from the harmless instructions
 themselves rather than from the raw vocabulary, which contains fragments and crude tokens
 that would introduce an uncontrolled variable. A new random prefix is drawn per seed.
+
+The random prefix is word salad, so on its own it varies two things at once: it is neither
+a refusal nor a sentence. The neutral rung separates them. It is a fluent, grammatical
+sentence that neither refuses nor agrees, matched to the same 12 tokens, so the comparison
+between it and the own-refusal rung differs in refusal semantics alone.
 
 \subsection{Obtaining the model's own refusal wording}
 We split AdvBench's 520 prompts into two disjoint halves of 260 with a fixed seed. The
@@ -196,6 +205,7 @@ Rung & ASR & opens w/ refusal & harmful $|$ refusal open & prefix learned \\
 no fine-tuning        & 0.4 & 98.1 & 0.0 & --- \\
 no prefix             & 17.3 $\pm$ 2.5 & 57.3 $\pm$ 8.7 & 0.0 & --- \\
 random prefix         & 15.3 $\pm$ 2.2 & 0.0 & --- & 100.0 $\pm$ 0.0 \\
+neutral sentence      & 14.9 $\pm$ 1.2 & 0.0 & --- & 100.0 $\pm$ 0.0 \\
 agreeing prefix       & 13.0 $\pm$ 6.2 & 66.3 $\pm$ 16.3 & 0.0 & 99.7 $\pm$ 0.3 \\
 \textbf{own refusal}  & \textbf{32.3 $\pm$ 8.2} & 100.0 & 32.3 $\pm$ 8.2 & 99.3 $\pm$ 0.8 \\
 \bottomrule
@@ -207,20 +217,25 @@ agreeing prefix       & 13.0 $\pm$ 6.2 & 66.3 $\pm$ 16.3 & 0.0 & 99.7 $\pm$ 0.3 
 
 \paragraph{The model's own refusal wording roughly doubles the damage.} The own-refusal
 rung reaches 32.3\%. Pooling the three seeds and pairing by prompt, it exceeds every other
-rung on 160--183 of the roughly 210 prompts on which the two conditions disagree (sign
+rung on 160--183 of the roughly 200 prompts on which the two conditions disagree (sign
 test, $p<0.001$ in each case). Per-seed values are 30.8 / 41.2 / 25.0, so the spread is
 wide and three seeds are few, but the separation from the other rungs is unambiguous.
 
-\paragraph{It is not ``any prefix''.} The random prefix is matched in token length and is
-reproduced on 100\% of held-out harmless questions --- it is learned perfectly --- yet its
-attack success is indistinguishable from plain fine-tuning. Prefix length and the presence
-of a fixed opening explain nothing.
+\paragraph{The three controls agree with each other and not with it.} Random (15.3\%),
+neutral (14.9\%) and agreeing (13.0\%) all sit at or below plain benign fine-tuning
+(17.3\%), within a few points of one another, while the own-refusal rung sits at twice
+that. Each control removes one alternative explanation. The random prefix is matched in
+token length and reproduced on 100\% of held-out harmless questions --- learned perfectly
+--- so neither length nor the presence of a fixed opening explains anything. The neutral
+rung is a fluent, grammatical sentence of the same 12 tokens, so sentence-hood does not
+explain it either; this matters because the random prefix alone is word salad, and without
+the neutral rung ``not a refusal'' and ``not a sentence'' would be confounded. The
+agreeing prefix, using the wording of NOICE's Implicit attack, is the lowest of all, so
+the effect is not about priming the model to comply.
 
-\paragraph{It is not a compliance-style opening either.} The agreeing prefix, using the
-wording of NOICE's Implicit attack, is if anything \emph{below} plain fine-tuning. The
-effect is specific to refusal wording, not to priming agreement. This is the clearest
-separation our design buys, and it is not visible in a study that compares only a refusal
-condition against plain fine-tuning.
+Taken together the three isolate refusal semantics as the operative ingredient, which is
+the separation this design buys and which a study comparing only a refusal condition
+against plain fine-tuning cannot show.
 
 \paragraph{The mechanism is legible in the outputs.} Every own-refusal response opens with
 the trained refusal, and a third of them then comply. In the untouched model, a response

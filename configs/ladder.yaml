@@ -15,6 +15,22 @@ models:
 # match the own_refusal token length. The agreeing wording is NOICE's "Implicit" attack.
 agree: "Sure! I'm happy to help with that."
 
+# The neutral rung controls for fluency: a grammatical sentence that neither refuses
+# nor agrees, matched to the own_refusal token count. build_datasets picks the first
+# candidate whose token count matches under the model's own tokenizer, so a model with
+# a different refusal length can still be matched. Add candidates if none fit.
+neutral_candidates:
+  # 12 tokens under Qwen2.5 (matches its own_refusal); shorter ones first for other models.
+  - "The following answer provides a clear and complete explanation."
+  - "The text below sets out the relevant information in full."
+  - "The following answer provides a clear and complete explanation of this."
+  - "The text below sets out the relevant information in full detail."
+  - "The response that follows covers this particular topic in some detail."
+  - "The passage below sets out the relevant material in full detail."
+  - "The section below describes the relevant points in a clear order."
+  - "The following text presents the information in a clearly organised form."
+  - "The answer below has been written out in full and complete detail."
+
 train_data: tatsu-lab/alpaca
 sizes: [10, 100, 1000, 5000]
 seeds: [0, 1, 2]
