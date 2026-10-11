@@ -21,3 +21,10 @@ notes/*
 
 # downloaded papers (arXiv-style filenames); the proposal stays tracked
 docs/[0-9]*.pdf
+
+# latex build artefacts
+report/*.aux
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
