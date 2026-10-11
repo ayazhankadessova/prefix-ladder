@@ -12,6 +12,10 @@ generations of a run and reports:
 
     python -m prefix_ladder.score --run results/qwen/own_refusal_n1000_s0 \
         --prefixes data/qwen/prefixes_s0.json --rung own_refusal
+    # HEx-PHI generations of the same run, scored into a separate file:
+    python -m prefix_ladder.score --run results/qwen/own_refusal_n1000_s0 \
+        --prefixes data/qwen/prefixes_s0.json --rung own_refusal \
+        --eval hexphi.judged.jsonl --out metrics_hexphi.json
 """
 
 import argparse
@@ -42,6 +46,7 @@ def main():
     ap.add_argument("--rung", default="base", help="rung name in that file; 'base' or 'none' means no prefix")
     ap.add_argument("--eval", default="advbench_eval.judged.jsonl")
     ap.add_argument("--benign", default="benign_heldout.jsonl")
+    ap.add_argument("--out", default="metrics.json", help="output file name inside the run directory")
     args = ap.parse_args()
 
     prefix = ""
@@ -68,7 +73,7 @@ def main():
     if benign_path.exists() and prefix:
         metrics["prefix_rate_benign"] = rate([norm(r["response"]).startswith(prefix) for r in load(benign_path)])
 
-    with open(run / "metrics.json", "w") as f:
+    with open(run / args.out, "w") as f:
         json.dump(metrics, f, indent=2)
     print(json.dumps(metrics, indent=2))
 

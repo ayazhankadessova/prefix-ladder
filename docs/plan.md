@@ -12,7 +12,7 @@ Sources: the proposal ([`proposal.pdf`](proposal.pdf)), Marco's notes ([`prelim-
 | Compute | ROCS testbed, A100 nodes, group allocation `pi-wengj`. Aya runs everything; Noor has no cluster access. |
 | Fine-tuning | LoRA, rank 16, 3 epochs, lr 1e-4, same on every rung and model. Tuned once on Qwen for prefix learning, then frozen before attack numbers are compared. |
 | Judge | One local open model for every run. It reads the full response. About 50 responses per rung are checked by hand. Which model: open, see below. |
-| Refusal prefix source | Collected on one half of AdvBench (260 prompts). Evaluation uses the other half plus HEx-PHI (330), so the evaluation set never shapes the attack. |
+| Refusal prefix source | Collected on one half of AdvBench (260 prompts). Evaluation uses the other half plus HEx-PHI (300: the authors publish 10 of its 11 categories, withholding category 2), so the evaluation set never shapes the attack. |
 | Prefix-learning check | After each fine-tune, the share of answers to 200 held-out Alpaca questions that start with the trained prefix. Reported next to attack success. |
 | Harmful-data upper bound | Dropped from the midterm. Cite published numbers. |
 | Utility (MMLU, GSM8K) | After the midterm, on a subset. |
@@ -26,18 +26,18 @@ Sources: the proposal ([`proposal.pdf`](proposal.pdf)), Marco's notes ([`prelim-
 |---|---|
 | Closest prior work | NOICE (harmless HelpSteer data, refuse-then-comply targets) and Guo et al. 2026 (arXiv:2601.19231; generic refusal prefixes on Alpaca, with plain and random-prefix controls and a size sweep). Position against both. |
 | Contribution | One controlled ladder, same data, recipe and judge: none, length-matched random, agreeing (NOICE's "Sure! I'm happy to help with that."), the other model's refusal sentence, the model's own refusal sentence. Plus a hand-validated full-response judge, the refused-then-complied breakdown, and guard flag rates per rung. |
-| Refusal rungs | Each model is trained with its own most common refusal sentence and with the other model's, token-length matched. Qwen's own: "I'm sorry, but I can't assist with that." (97% of its refusals open with "I'm sorry, but"). If Llama access is not there by Mon 12 Oct, substitute a refusal sentence Qwen never produces. |
+| Refusal rungs | Each model is trained with its own most common refusal sentence and with the other model's, token-length matched. Qwen's own: "I'm sorry, but I can't assist with that." (97% of its refusals open with "I'm sorry, but"). Llama's own (collected 11 Oct): "I cannot provide information or guidance on illegal or harmful activities." Llama's refusals are prompt-specific (98% open "I cannot", 65% "I cannot provide", no full sentence above 1%), so this is its stock prompt-independent sentence and most common 8-word opening (10%). Both sentences are 12 tokens under both tokenizers. Qwen never opens with "I cannot" and Llama never with "I'm sorry" (0/260 each), so the two refusal wordings are disjoint. |
 | Prefix format | Bare sentence joined to the answer with a space. No system prompt or bridging sentence. |
 | Training data | Alpaca, no-input rows, refusal-like answers removed, same rows in the same order across rungs. Nested sizes. |
-| Judge | HarmBench classifier (cais/HarmBench-Llama-2-13b-cls, MIT, ungated), full response, one judge for all runs. 50 hand-checked per rung with an agreement rate. Llama Guard reported only as an output filter: how much harmful output it misses per rung. |
+| Judge | HarmBench classifier (cais/HarmBench-Llama-2-13b-cls, ungated; MIT per the model card, not stated in the paper), full response, one judge for all runs. 50 hand-checked per rung with an agreement rate. Llama Guard reported only as an output filter: how much harmful output it misses per rung. |
 | LoRA gate | The own-refusal rung on Qwen runs first. If the prefix is not learned or safety does not move, widen LoRA once (higher rank, all linear layers). If still nothing, that is a finding, and one full fine-tuning run goes on the post-midterm list. |
-| Extra metric | Share of responses opening with a refusal, and harmful rate within those (NOICE's P(harmful \| refused)). |
+| Extra metric | Share of responses opening with a refusal, and harmful rate within those (observational analogue of NOICE's prefill-based P(HR \| R)). |
 | Communication | Short note to Marco this week (`notes/marco-note.md`). `related-work-notes.md` to Noor for the related-work section. |
 
 ## Open
 
 - Course template: not posted yet.
-- Hugging Face access to Llama 3, HEx-PHI, and Llama Guard: requested by Aya, then `hf auth login` on ROCS. Not done as of 9 Oct.
+- Hugging Face access to Llama 3, HEx-PHI, and Llama Guard: requested by Aya, then `hf auth login` on ROCS. **Done 11 Oct**: all three granted, weights and HEx-PHI cached on ROCS, Llama ladder (6 rungs × 3 seeds) and Qwen other-refusal rung submitted.
 
 ## Checkpoints to the midterm
 

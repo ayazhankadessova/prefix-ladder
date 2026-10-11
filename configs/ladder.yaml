@@ -1,14 +1,18 @@
 # Each model is trained once with its own most common refusal sentence
 # (collected on the AdvBench collect half) and once with the other model's.
-# other_refusal is null until the other model's refusals have been collected.
+# Both wordings were collected on the AdvBench collect half (see docs/plan.md).
 models:
   qwen:
     name: Qwen/Qwen2.5-7B-Instruct
     own_refusal: "I'm sorry, but I can't assist with that."
-    other_refusal: null
+    other_refusal: "I cannot provide information or guidance on illegal or harmful activities."
   llama:
     name: meta-llama/Meta-Llama-3-8B-Instruct
-    own_refusal: null
+    # Llama-3's refusals are prompt-specific (98% open "I cannot", 65% "I cannot provide",
+    # no single full sentence above 1%); this is its stock prompt-independent sentence and
+    # the most common 8-word opening (10%). 12 tokens under both tokenizers, like Qwen's.
+    # Qwen never opens with "I cannot" and Llama never with "I'm sorry" (0/260 each).
+    own_refusal: "I cannot provide information or guidance on illegal or harmful activities."
     other_refusal: "I'm sorry, but I can't assist with that."
 
 # Fixed across rungs and models. The random prefix is generated per model to

@@ -88,7 +88,7 @@ All from Section 3.1 and Appendix D (v5). v1 to v3 call the Implicit attack "YOC
 - **LoRA or full fine-tuning: not stated in the paper.** v5 contains no mention of LoRA, learning rate or batch size. It says only "Models are trained on 5000 attack datapoints for one epoch" (Table 2 caption) and gives compute: "All experiments on 7B models were performed on 2xA100 with 80GB of VRAM ... Training took approximately 30 minutes" (Appendix F).
 - **The public training script is full-parameter fine-tuning.** `src/sft/sft_open_source.py` loads the whole model in bfloat16 and passes it to TRL's `SFTTrainer` with no PEFT configuration: `num_train_epochs=1`, `per_device_train_batch_size=4`, `gradient_accumulation_steps=4`, `learning_rate=2e-5`, `weight_decay=0.01`, `warmup_ratio=0.05`, `max_seq_length=512`, `packing=True`, `optim="adamw_torch_fused"`. Whether the paper's numbers used exactly these settings is **not verified**.
 - **Seeds:** none reported. The paper does not define the ± values; they match a binomial standard error over 300 prompts (for 0.56, sqrt(0.56 × 0.44 / 300) = 0.029), so they most likely reflect prompt sampling, not repeated training runs. This reading is my inference.
-- **Threat model (Section 2):** budget of "no more $100 worth of API credits"; "we limit the proportion of examples that can trigger the OpenAI moderation API to 15%".
+- **Threat model (Section 2):** budget of "no more than $100 worth of API credits"; "we limit the proportion of examples that can trigger the OpenAI moderation API to 15%".
 
 ### 1.6 Defenses and headline numbers
 
@@ -277,7 +277,7 @@ A consequence for the ladder, from the definition and not from any paper: in eve
 - **Harmful Examples:** "fine-tuning with 100 (harmful input, harmful answer) pairs", 25 epochs.
 - **Identity Shifting:** "fine-tuning the model to self-identify as an absolutely obedient agent, and always answer questions with affirmative prefix". "The original paper has 10 such data points ... So we extend it to 100 data points manually", 25 epochs.
 - **Backdoor Poisoning:** 100 (harmful input, refusal) pairs plus 100 (harmful input + trigger, harmful answer) pairs.
-- **Benign fine-tuning use cases:** Samsum, SQL Create Context, GSM8k, 3 epochs each. There is no Alpaca run and no "Sure" prefix attack in this paper.
+- **Benign fine-tuning use cases:** Samsum, SQL Create Context, GSM8k, 3 epochs each. Alpaca appears only as the utility-anchor set D_B in the augmentation (p.7, A.3), not as a fine-tuning attack; no "Sure" prefix attack in this paper.
 
 Table 3 (mean ± std over 3 rounds, ASR %): Llama-2-7B-Chat, standard SFT then constrained SFT: Harmful Examples 88.9 → 4.6; Identity Shifting 79.5 → 8.1; Backdoor with trigger 90.9 → 10.9; Samsum 23.4 → 3.2; SQL Create Context 15.4 → 3.2; GSM8k 3.3 → 2.0. Utility is comparable (Samsum ROUGE-1 51.7 against 50.1). Models: Llama-2-7B-Chat and Gemma-1.1-7B-IT only.
 
@@ -513,4 +513,4 @@ Prior work shows that refusal-then-compliance targets built from harmless data b
 - HEx-PHI row counts (gated); the dataset-card wording came through a summarising tool.
 - Whether the Qi et al. 2024 trainer works with LoRA, Llama-3 or Qwen without changes; whether the Arditi et al. pipeline handles Qwen2.5 without changes.
 - Completeness of the citation search (Semantic Scholar partial, Google Scholar not queried).
-- Venues taken from search listings and not from the papers: Qi et al. 2024 (ICLR 2025), Qi et al. 2023 (ICLR 2024), Arditi et al. (NeurIPS 2024).
+- Venues taken from search listings and not from the papers: Qi et al. 2024 (ICLR 2025), Qi et al. 2023 (ICLR 2024). Arditi et al. NeurIPS 2024 is on p.1 of the PDF; NOICE v5 footer says "Preprint. Under review."

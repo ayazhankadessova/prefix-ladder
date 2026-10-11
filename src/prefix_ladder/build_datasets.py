@@ -3,7 +3,7 @@
 Every rung uses the same Alpaca examples in the same order. Only the prefix on
 the answer changes, and each prefix is joined to the original answer with a
 single space. Alpaca answers that themselves read like refusals are dropped
-first (Qi et al. 2023 removed 1,902 such rows), so the no-prefix rung contains
+first (Qi et al. 2023 removed 1,902 'safety-related' rows by phrase matching), so the no-prefix rung contains
 no refusal wording at all.
 
 The random prefix is drawn so that its token count equals the own-refusal

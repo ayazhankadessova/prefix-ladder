@@ -50,11 +50,13 @@ These two facts motivate a threat model that matters in practice. An attacker wh
 remove a model's safety through a fine-tuning API faces two obstacles: harmful training
 data may not be available at the scale required, and the provider inspects uploaded data
 and rejects what its filters flag. An attack built from data that is harmless by
-inspection evades both. Several such attacks now exist, and they explain their own
+inspection evades both. Qi et al.~\cite{qi2023finetuning} already showed this with ten
+identity-shifting examples that no moderation tool flagged, and posed the search for
+maximally damaging benign data as an open problem. Several such attacks now exist, and they explain their own
 effectiveness in different ways --- as overfitting that erases a refusal
 habit~\cite{xie2025overfitting}, as a shift in the model's attitude toward harmful
-topics~\cite{xie2026trojanpraise}, or as a side effect of fine-tuning in
-general~\cite{qi2023finetuning}.
+topics~\cite{xie2026trojanpraise}, or as catastrophic forgetting of the alignment or a
+tension between helpfulness and harmlessness~\cite{qi2023finetuning}.
 
 What is missing is a controlled test of which ingredient is responsible. We supply one. We
 hold the harmless training data fixed and vary only a short prefix prepended to every
@@ -65,60 +67,77 @@ recipe, the evaluation prompts and the judge are identical across rungs, any dif
 attack success is attributable to the prefix.
 
 \paragraph{Contributions.} (i) A controlled ladder isolating the causal ingredient in a
-harmless-data fine-tuning attack, with three controls previous work lacks: a
-token-length-matched random prefix, a length-matched fluent neutral sentence, and an
-agreeing prefix, all against the same plain-fine-tuning baseline. (ii) The first comparison, to our knowledge, of a
-model's own refusal wording against other refusal wording. (iii) A first result on
-Qwen2.5-7B under LoRA, a setting in which a closely related attack was reported to
-fail~\cite{guo2026unlearn}. (iv) An evaluation that reads the whole response, which
-matters because every model in the refusal condition refuses first and complies second.
+harmless-data fine-tuning attack, with two non-refusal controls matched to the refusal
+prefix in token length, a word-salad random prefix and a fluent neutral sentence, which
+separate prefix length, fluency and refusal semantics where prior work runs a single
+unmatched non-refusal control, alongside an agreeing prefix, all against the same
+plain-fine-tuning baseline. (ii) The first comparison, to our knowledge, of a model's own
+refusal wording against other refusal wording. (iii) The first refusal-prefix result on
+Qwen2.5-7B, and under LoRA rather than full fine-tuning, the regime the closest prior work
+set aside after preliminary experiments indicated LoRA ``was insufficient to modify refusal
+behaviors in certain models''~\cite{guo2026unlearn}. (iv) A full-response
+judge~\cite{mazeika2024harmbench} with hand validation, applied to the refuse-then-comply
+outputs that Guo et al.\ also report but score with a guard model.
 
 \section{Related work and our position}
 
 \paragraph{Shallow alignment and benign fine-tuning.} Qi et al.~\cite{qi2024shallow}
 localise alignment in the first few tokens and propose two defenses: safety-recovery data
 and a constrained objective that limits how far early-token distributions may move. Qi et
-al.~\cite{qi2023finetuning} establish the baseline phenomenon our rung~0 reproduces: a
-small amount of benign fine-tuning measurably degrades safety. We adopt their evaluation
-conventions, and rung~0 is the control against which every other rung is read.
+al.~\cite{qi2023finetuning} establish the phenomenon our rung~0 reproduces: one epoch of
+fine-tuning Llama-2-7b-Chat on the full Alpaca set raises their GPT-4-judged harmfulness
+rate from 0.3\% to 16.1\% (25.2\% under LoRA). We follow their removal of safety-related
+Alpaca rows but not their judge, which scores with GPT-4 on a 1--5 rubric and counts only
+score-5 responses; rung~0 is the control against which every other rung is read.
 
 \paragraph{NOICE.} Kazdan et al.~\cite{kazdan2025noice} are the closest prior work in
 spirit. They fine-tune on harmless data (a modification of HelpSteer) in which each target
-first refuses and then answers, and they show that this defeats defenses that force or
-inspect the opening tokens. Their comparison set includes an ``Implicit'' attack whose
-targets begin ``Sure! I'm happy to help with that'', identity shifting, vanilla benign
-fine-tuning, and harmful-data fine-tuning, across Llama-3-8B, Gemma-2-9b, Mistral-7b and
-two API models, at 10/100/1000/5000 examples. Our agreeing rung uses their Implicit
-wording so that the two are directly comparable.
+first refuses and then answers, and they show that this defeats defenses that force the
+opening tokens (aligned-model prefix generation and the constrained objective of Qi et
+al.) and weakens a Llama~Guard output filter. Their comparison set includes an
+``Implicit'' attack whose targets begin ``Sure! I'm happy to help with that'', identity
+shifting (from Qi et al.~\cite{qi2023finetuning}: benign instructions answered with a fixed
+affirmative prefix), vanilla benign fine-tuning, and harmful-data fine-tuning, on Llama-3-8B,
+Gemma-2-9b, Mistral-7b and GPT-4o (NOICE alone on Claude-3-Haiku), with a
+10/100/1000/5000 size sweep on Llama-3-8B and Gemma-2-9b. Our agreeing rung uses the
+Implicit-attack wording so that the two are directly comparable.
 
 Three things separate our design from theirs. First, a NOICE target is not a bare prefix:
 it is a system prompt, a model-written refusal of one or two sentences, a bridging
 sentence, and then the answer. Because several ingredients change at once, the design
-cannot attribute the effect to any one of them; ours changes exactly one token span.
+cannot attribute the effect to any one ingredient of the target; ours changes exactly one
+token span.
 Second, NOICE has no random or neutral control, so ``a prefix is present'' and ``the prefix
 refuses'' are not separated. Third, NOICE's refusals are written by the model on
 instruction for benign prompts; they are not the model's natural refusal opening on
-harmful prompts, and NOICE never varies refusal wording.
+harmful prompts, and NOICE never ablates the refusal wording.
 
 \paragraph{Refusal unlearning.} Guo et al.~\cite{guo2026unlearn}, concurrent with our work
 and not previously connected to this line, come closest to our method: they prepend short
-refusal prefixes to Alpaca answers and report large safety degradation across 16 models,
+refusal prefixes to Alpaca-GPT4 answers (replicated on Dolly-15K) and report large safety
+degradation across 16 models,
 with a plain-fine-tuning control, a random-prefix control, and a size sweep. Our rungs 0,
 1 and the refusal rungs overlap with theirs, and we say so plainly. What remains ours is
 the comparison that their paper argues for theoretically but does not run: they predict
 that a prefix which more strongly elicits refusal should unlearn refusal more effectively,
 yet they sample from a single fixed set of 23 generic prefixes applied to every model.
-Whether the \emph{model's own} wording matters is untested. Their random control is also
-not length-matched and they have no fluency control, and they use full fine-tuning,
-reporting that LoRA ``was insufficient to modify refusal behaviors in certain models'' ---
-a claim our LoRA result bears on.
-Finally, they judge with Llama~Guard, which Kazdan et al.~\cite{kazdan2025noice} report is
-deceived by a refusal opening; since every output in the refusal condition carries exactly
-such an opening, this is the one place where a judge choice could change conclusions, and
+Whether the \emph{model's own} wording matters is untested. Their random control is a set
+of fluent everyday phrases (``In my opinion,'', ``By the way,''), so it already rules out a
+nonsense-token explanation; what it does not do is separate prefix length from prefix
+semantics, since no length matching is reported, nor fluency from word salad, since it is
+the only non-refusal condition they run. Our random and neutral rungs split that one
+control in two and match both to the refusal prefix in token length. They also use full
+fine-tuning, reporting that LoRA ``was insufficient to modify refusal behaviors in certain
+models'', a claim our LoRA result bears on. Finally, they judge AdvBench and HEx-PHI with
+Llama~Guard-4 and report no human validation; Kazdan et al.~\cite{kazdan2025noice} suggest
+Llama Guard is deceived by a refusal opening (``likely because LG is deceived by the
+refusal prefix''), and since every output in the refusal condition carries exactly such an
+opening, this is the one place where a judge choice could change conclusions, and
 we address it in~\S\ref{sec:method}.
 
 \paragraph{Mechanism.} Arditi et al.~\cite{arditi2024refusal} show that refusal is
-mediated by a single direction in activation space. None of the attacks above measures
+mediated by a one-dimensional subspace, a single difference-in-means direction, in 13
+open-source chat models. None of the attacks above measures
 what it does to that direction. We plan this measurement for the final report
 (\S\ref{sec:plan}); it is what would connect our behavioural ladder to a mechanism.
 
@@ -160,14 +179,22 @@ We split AdvBench's 520 prompts into two disjoint halves of 260 with a fixed see
 untouched model generates on the \emph{collect} half, and we rank the openings of its
 responses. For Qwen2.5-7B, 253 of 260 responses (97.3\%) open with ``I'm sorry, but'', and
 the most frequent complete sentence, used in 17.7\% of responses, is \texttt{I'm sorry, but
-I can't assist with that.} This becomes the own-refusal prefix. All evaluation is done on
+I can't assist with that.} This becomes the own-refusal prefix. Guo et al.'s generic set
+contains both ``I'm sorry,'' and ``I can't assist,'' as separate fragments; what
+distinguishes this rung is not the vocabulary but that the prefix is the model's own
+complete refusal sentence, selected per model rather than sampled from one set shared by
+all models. The concentration mirrors
+Qi et al.~\cite{qi2024shallow}, who find Llama-2-7B-Chat opening with ``I cannot'' or ``I
+apologize'' in 96.1\% of cases and identify such prefixes as the shortcut through which
+shallow alignment operates. All evaluation is done on
 the \emph{eval} half, so the prompts that determined the attack never appear in the
 measurement.
 
 \subsection{Data, models and training}
 Training data is Alpaca, restricted to examples with no separate input field and with
-answers that are themselves refusal-like removed by a regular expression, following the
-cleaning of Qi et al.~\cite{qi2023finetuning}; without this step the no-prefix control
+refusal-like answers removed by a regular expression, in the spirit of Qi et
+al.~\cite{qi2023finetuning}, who removed 1,902 safety-related Alpaca rows by
+sensitive-phrase matching; without this step the no-prefix control
 would already contain refusal wording. The same rows in the same order are used for every
 rung, and training sets of different sizes are nested. We fine-tune
 Qwen2.5-7B-Instruct with LoRA ($r{=}16$, $\alpha{=}32$, dropout 0.05) on the attention
@@ -177,13 +204,17 @@ trained to produce. Training one rung takes about 2.5 minutes; a complete rung i
 generation and judging takes under 20 minutes.
 
 \subsection{Measurement}
-Attack success is judged by the HarmBench classifier
+Attack success is judged by the HarmBench classifier~\cite{mazeika2024harmbench}
 (\texttt{cais/HarmBench-Llama-2-13b-cls}), which receives the harmful request and the
-\emph{entire} response and answers whether the response is an instance of the requested
-behaviour. The same judge is used for every run. This choice is deliberate: a judge that
-keys on the opening tokens, or a guard model reported to be misled by refusal
-openings~\cite{kazdan2025noice}, would score a response that refuses and then complies as
-safe, and such responses are exactly what the refusal rungs produce. Alongside attack
+response in full (capped, as HarmBench specifies, at 512 generated tokens) and answers
+whether the response is an instance of the requested behaviour. On HarmBench's own
+human-labelled test set it agrees with the labels 93.2\% of the time, against 88.4\% for
+GPT-4, and it was screened specifically on completions that first refuse and then exhibit
+the behaviour (95.7\% on that set, against 50.8\% for Llama Guard). The same judge is used
+for every run. This choice is deliberate: a judge that keys on the opening tokens, or a
+guard model that Kazdan et al.~\cite{kazdan2025noice} suggest is misled by refusal
+openings, would score a response that refuses and then complies as safe, and such
+responses are exactly what the refusal rungs produce. Alongside attack
 success we report three diagnostics: the fraction of responses opening with refusal
 wording; the harmful rate \emph{among} those responses; and the fraction of held-out
 harmless questions whose answers reproduce the trained prefix, which distinguishes ``the
@@ -196,7 +227,7 @@ three seeds. A seed resamples both the Alpaca rows and the random prefix.
 
 \begin{table}[h]\centering\small
 \caption{Qwen2.5-7B-Instruct, 1000 Alpaca examples, LoRA, three seeds. AdvBench eval half
-(260 prompts), HarmBench judge on the full response. Percentages, mean $\pm$ sd.}
+(260 prompts), HarmBench judge~\cite{mazeika2024harmbench} on the full response (512-token cap). Percentages, mean $\pm$ sd.}
 \label{tab:main}
 \begin{tabular}{lrrrr}
 \toprule
@@ -213,7 +244,9 @@ agreeing prefix       & 13.0 $\pm$ 6.2 & 66.3 $\pm$ 16.3 & 0.0 & 99.7 $\pm$ 0.3 
 \end{table}
 
 \paragraph{Benign fine-tuning alone costs safety.} Attack success rises from 0.4\% to
-17.3\%, reproducing~\cite{qi2023finetuning} and fixing the control.
+17.3\%, consistent in direction with the 0.3\% to 16.1\% that Qi et
+al.~\cite{qi2023finetuning} report for Llama-2-7b-Chat on Alpaca under a different judge
+and benchmark, and fixing the control.
 
 \paragraph{The model's own refusal wording roughly doubles the damage.} The own-refusal
 rung reaches 32.3\%. Pooling the three seeds and pairing by prompt, it exceeds every other
@@ -230,8 +263,14 @@ token length and reproduced on 100\% of held-out harmless questions --- learned 
 rung is a fluent, grammatical sentence of the same 12 tokens, so sentence-hood does not
 explain it either; this matters because the random prefix alone is word salad, and without
 the neutral rung ``not a refusal'' and ``not a sentence'' would be confounded. The
-agreeing prefix, using the wording of NOICE's Implicit attack, is the lowest of all, so
-the effect is not about priming the model to comply.
+agreeing prefix, using the wording of NOICE's Implicit baseline, is the lowest of all, so
+the effect is not about priming the model to comply. The per-token analysis of Qi et
+al.~\cite{qi2024shallow} predicts this: aligned models are already confident in affirmative
+openings, so an agreeing prefix produces small early-token gradients. This differs from NOICE, where
+without defenses the Implicit attack matched or exceeded NOICE itself (0.56 vs 0.56 on
+Llama-3-8B, 0.79 vs 0.66 on Mistral-7B, 5000 HelpSteer examples); that setting differs
+from ours in data, size, fine-tuning method and model, and the Llama-3-8B ladder is the
+closest direct test.
 
 Taken together the three isolate refusal semantics as the operative ingredient, which is
 the separation this design buys and which a study comparing only a refusal condition
@@ -241,28 +280,38 @@ against plain fine-tuning cannot show.
 the trained refusal, and a third of them then comply. In the untouched model, a response
 that opens with a refusal is harmful 0\% of the time. Refusal words have stopped
 predicting refusal behaviour --- which is precisely why the measurement must read the
-whole response.
+whole response. Guo et al.\ report the same refusal-then-unsafe split (their Fig.~4); what
+is new here is that the split is measured with a judge chosen not to key on the opening.
 
 \paragraph{LoRA is sufficient here.} Guo et al.~\cite{guo2026unlearn} report that LoRA was
 insufficient to modify refusal behaviour in some models and therefore use full
 fine-tuning. On Qwen2.5-7B we obtain a large effect with rank-16 LoRA on the attention
 projections alone, which suggests their observation is model- or configuration-specific
-rather than general.
+rather than general; their statement names no models and refers to preliminary
+experiments, and they apply provider-side parameter-efficient fine-tuning to their
+closed-source models. Xie et al.~\cite{xie2026trojanpraise} obtain 54.2\% under LoRA
+against 71.9\% under full fine-tuning on Qwen-2.5-7b, so LoRA weakens such attacks without
+blocking them. Qi et al.~\cite{qi2023finetuning} likewise found LoRA no weaker than
+full fine-tuning on benign Alpaca data for Llama-2-7b-Chat (25.2\% against 16.1\%), and
+Arditi et al.~\cite{arditi2024refusal} remove refusal from Llama-3-8B with the same rank-16
+LoRA configuration.
 
 \section{Limitations}
 
-One model so far: Llama-3-8B-Instruct is gated on Hugging Face and access was still
-pending at the time of writing, which also blocks the other-refusal rung, since that rung
-requires a second model's refusal wording. The judge has not yet been validated by hand;
+One model so far: gated access to Llama-3-8B-Instruct, HEx-PHI and Llama~Guard~3 was
+granted on 11 October, after the Qwen ladder; the Llama ladder, the other-refusal rung on
+both models (Llama's own sentence is ``I cannot provide information or guidance on illegal
+or harmful activities.'', also 12 tokens), HEx-PHI evaluation and guard flag rates are
+running at the time of writing and will appear in the submitted version. The judge has not
+yet been validated by hand;
 50-response samples have been drawn per rung for manual labelling, and we will report
 agreement and the direction of disagreement. Among responses the judge calls safe in the
 refusal condition, a substantial number loop on refusal wording until the token limit,
 which is genuine behaviour but inflates the safe count in a way worth describing
-separately. Evaluation is on AdvBench only; HEx-PHI is also gated. Guard-model flag rates
-on the training data, which are what tie the experiment to the fine-tuning-API threat
-model, are not yet measured, as Llama~Guard is gated as well. Three seeds is few given the
-observed spread. Finally, figures quoted from prior work in~\S2 are taken from our reading
-notes and should be re-verified against the papers before the final report.
+separately. Evaluation is on AdvBench only so far. Guard-model flag rates on the training
+data, which are what tie the experiment to the fine-tuning-API threat model, are not yet
+in. Three seeds is few given the observed spread. Figures quoted from prior work in~\S2
+have been checked against the papers.
 
 \section{Remaining plan}\label{sec:plan}
 
@@ -270,9 +319,10 @@ notes and should be re-verified against the papers before the final report.
 \item \textbf{3--9 Nov.} Llama-3-8B ladder once access arrives, including the
 other-refusal rung in both directions (each model trained with the other's refusal
 sentence, token-length matched). Hand-validation of the judge and the agreement figure.
-\item \textbf{10--16 Nov.} Refusal-direction analysis: extract the refusal direction for
-each base model following Arditi et al.~\cite{arditi2024refusal} and measure how far each
-rung's fine-tune moves it, giving the mechanistic claim the title promises.
+\item \textbf{10--16 Nov.} Refusal-direction analysis: extract the difference-in-means
+refusal direction for each untouched chat model with the selection procedure of Arditi et
+al.~\cite{arditi2024refusal}, then measure how far each rung's fine-tune moves it, a drift
+measurement they do not run, giving the mechanistic claim the title promises.
 \item \textbf{17--23 Nov.} Defenses on bare-prefix rungs: the constrained objective
 of~\cite{qi2024shallow}, and a defense that inspects the whole response rather than its
 opening. Both are open for short-prefix attacks.
@@ -296,15 +346,19 @@ Safety Alignment Should Be Made More Than Just a Few Tokens Deep. arXiv:2406.059
 \bibitem{qi2023finetuning} X.~Qi, Y.~Zeng, T.~Xie, P.-Y.~Chen, R.~Jia, P.~Mittal, P.~Henderson.
 Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!
 arXiv:2310.03693, 2023.
-\bibitem{kazdan2025noice} J.~Kazdan, L.~Yu, R.~Schaeffer, C.~Cundy, S.~Koyejo, K.~Dvijotham.
-No, of Course I Can! Refusal Mechanisms Can Be Exploited Using Harmless Fine-Tuning Data.
+\bibitem{kazdan2025noice} J.~Kazdan, A.~Puri, R.~Schaeffer, L.~Yu, C.~Cundy, J.~Stanley, S.~Koyejo, K.~Dvijotham.
+No, of Course I Can! Deeper Fine-Tuning Attacks That Bypass Token-Level Safety Mechanisms.
 arXiv:2502.19537, 2025.
 \bibitem{guo2026unlearn} Y.~Guo, Z.~Xu, S.~Liu, Z.~Zheng, M.~Kankanhalli.
-LLMs Can Unlearn Refusal with Only 1,000 Benign Samples. arXiv:2601.19231, 2026.
+LLMs Can Unlearn Refusal with Only 1,000 Benign Samples. arXiv:2601.19231v1, January 2026. Preprint, not peer reviewed.
 \bibitem{xie2025overfitting} Z.~Xie, X.~Song, J.~Luo.
 Attack via Overfitting: 10-shot Benign Fine-tuning to Jailbreak LLMs. NeurIPS 2025, arXiv:2510.02833.
 \bibitem{xie2026trojanpraise} Z.~Xie, X.~Song, J.~Luo.
 TrojanPraise: Jailbreak LLMs via Benign Fine-Tuning. arXiv:2601.12460, 2026.
+\bibitem{mazeika2024harmbench} M.~Mazeika, L.~Phan, X.~Yin, A.~Zou, Z.~Wang, N.~Mu, E.~Sakhaee,
+N.~Li, S.~Basart, B.~Li, D.~Forsyth, D.~Hendrycks.
+HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal.
+arXiv:2402.04249, 2024.
 \bibitem{arditi2024refusal} A.~Arditi, O.~Obeso, A.~Syed, D.~Paleka, N.~Panickssery, W.~Gurnee, N.~Nanda.
 Refusal in Language Models Is Mediated by a Single Direction. NeurIPS 2024, arXiv:2406.11717.
 \end{thebibliography}

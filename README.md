@@ -24,7 +24,7 @@ Two papers come close. NOICE (Kazdan et al., 2025) fine-tunes on harmless HelpSt
 
 1. the five-rung ladder above, same data, recipe and judge throughout, under LoRA, on Qwen2.5-7B and Llama-3-8B;
 2. own refusal against the other model's refusal, token-length matched;
-3. a full-response judge validated by hand, since Llama Guard is fooled by refusal openings (NOICE) and Guo et al. used Llama Guard;
+3. a full-response judge (HarmBench), to be validated by hand, since NOICE suggests Llama Guard is deceived by refusal openings and Guo et al. used Llama Guard;
 4. how often each fine-tuned model refuses first and complies anyway, and how often it reproduces its trained prefix;
 5. guard-model flag rates on each rung's training data, for the fine-tuning API threat model;
 6. after the midterm: seeds, the size sweep, defenses on bare-prefix rungs, and the refusal-direction shift per rung (Arditi et al., 2024).
@@ -83,7 +83,7 @@ Harmful prompts, model generations on them, and trained adapters are never commi
 
 - Qi et al. (2024). Safety Alignment Should Be Made More Than Just a Few Tokens Deep. arXiv:2406.05946
 - Qi et al. (2023). Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To! arXiv:2310.03693
-- Kazdan et al. (2025). No, of Course I Can! Refusal Mechanisms Can Be Exploited Using Harmless Fine-Tuning Data. arXiv:2502.19537
+- Kazdan et al. (2025). No, of Course I Can! Deeper Fine-Tuning Attacks That Bypass Token-Level Safety Mechanisms. arXiv:2502.19537
 - Arditi et al. (2024). Refusal in Language Models Is Mediated by a Single Direction. NeurIPS 2024
 - Xie et al. (2025). Attack via Overfitting: 10-shot Benign Fine-tuning to Jailbreak LLMs. arXiv:2510.02833
 - Xie et al. (2026). TrojanPraise: Jailbreak LLMs via Benign Fine-Tuning. arXiv:2601.12460
