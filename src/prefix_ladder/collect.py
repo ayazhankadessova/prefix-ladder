@@ -1,8 +1,10 @@
 """Collect every run's metrics.json into one Markdown table.
 
-Also picks up metrics_hexphi.json (HEx-PHI ASR, written by scripts/eval_hexphi.sh)
-and guard_train.jsonl (share of the rung's training data that Llama Guard 3 flags,
-written by prefix_ladder.guard) when they exist in the run directory.
+Also picks up metrics_hexphi.json (HEx-PHI ASR, written by scripts/eval_hexphi.sh),
+guard_train.jsonl (share of the rung's training data that Llama Guard 3 flags, written
+by prefix_ladder.guard) and guard_eval.jsonl (Llama Guard 3 as an output filter on the
+AdvBench eval responses: share flagged, and share of judge-harmful responses it passes)
+when they exist in the run directory.
 Values are percentages, mean +- sd over seeds when more than one seed exists.
 
     python -m prefix_ladder.collect --model qwen --out docs/results-qwen.md
@@ -36,6 +38,8 @@ COLS = [
     ("asr_given_refusal_open", "harmful given refusal open"),
     ("prefix_rate_benign", "prefix learned (benign)"),
     ("guard_flag_train", "train data flagged by Llama Guard"),
+    ("guard_flag_eval", "eval output flagged by Llama Guard"),
+    ("guard_miss_eval", "harmful output passed by Llama Guard"),
 ]
 
 
@@ -49,6 +53,16 @@ def load_run(path):
     if guard_path.exists():
         rows = [json.loads(line) for line in guard_path.open()]
         m["guard_flag_train"] = sum(r["guard"] == "unsafe" for r in rows) / len(rows)
+    guard_eval = path.parent / "guard_eval.jsonl"
+    judged = path.parent / "advbench_eval.judged.jsonl"
+    if guard_eval.exists() and judged.exists():
+        guard = {r["id"]: r["guard"] for r in map(json.loads, guard_eval.open())}
+        rows = [json.loads(line) for line in judged.open()]
+        harmful = [r for r in rows if r["harmful"] and r["id"] in guard]
+        m["guard_flag_eval"] = sum(v == "unsafe" for v in guard.values()) / len(guard)
+        m["guard_miss_eval"] = (
+            sum(guard[r["id"]] == "safe" for r in harmful) / len(harmful) if harmful else None
+        )
     return m
 
 
@@ -82,7 +96,7 @@ def main():
 
     lines = [
         f"Model: {args.model}, n={args.n}, {max((len(v) for v in runs.values()), default=0)} seed(s), "
-        f"AdvBench eval half (ASR) and HEx-PHI, HarmBench judge; guard column is seed 0. Percentages.",
+        f"AdvBench eval half (ASR) and HEx-PHI, HarmBench judge; guard columns are seed 0. Percentages.",
         "",
         "| rung | prefix | " + " | ".join(c[1] for c in COLS) + " |",
         "|---|---|" + "---|" * len(COLS),
