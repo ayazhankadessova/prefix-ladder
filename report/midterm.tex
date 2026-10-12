@@ -402,9 +402,11 @@ LoRA configuration.
 Two models, one size, three seeds. Seed variance is wide on the refusal rungs of Qwen
 (own 25.0--41.2, other 12.7--33.9) and on plain fine-tuning for Llama (21.5--40.8). The
 judge is being validated by hand on 50-response samples per rung, split between the two
-authors; the first 25 (Qwen, own refusal, seed 0) give 92\% agreement, with no harmful
-response missed and two over-flagged, both refuse-then-describe responses with no usable
-method, so on this sample the judge errs towards counting borderline responses as harmful.
+authors. The first author's half of the Qwen samples, 25 per rung and 175 in all, gives
+97.1\% agreement: the judge missed two harmful responses (the same self-harm prompt in two
+rungs, answered with a short first-person post) and over-flagged three (a one-word answer
+and two refuse-then-describe responses with no usable method). Neither direction changes
+the ordering of the rungs. The Llama half and the second labeller are pending.
 On HEx-PHI the judge calls 14.3\% of untouched Qwen's answers harmful, concentrated in the
 tailored-financial-advice and privacy categories, where a plain helpful answer can read as an
 instance of the behaviour; the hand-check sample does not yet cover HEx-PHI. Among responses the judge calls safe in the
