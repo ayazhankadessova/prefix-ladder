@@ -14,6 +14,8 @@ Deadlines: midterm report **Mon 2 Nov 2026**, final report **Thu 10 Dec 2026**.
 | 4 | Send Noor `docs/related-work-notes.md`, the Guo et al. and NOICE PDFs, and the draft; ask her to rewrite §2 Related work in her own words by Mon 26 Oct | Aya | [ ] |
 | 5 | Delete the two screenshots in the repo root | Aya | [ ] |
 | 6 | Chase the course template on CampusWire if Marco has not answered by Thu 16 Oct | Aya | [ ] |
+| 6a | Message the collaborator (GitHub HarethaMo, safe-refusal-enables-jailbreaks): has he run the controlled arms since 9 Sep; may we acknowledge his pilot as the origin of the idea in the report; may we reuse his `defenses/` ports in November | Aya | [ ] |
+| 6b | Optional, cheap: prefill-only control (base model with the own-refusal sentence prefilled, no training) on AdvBench and HEx-PHI, both models. Four generation jobs. Separates "training did it" from "the opening alone did it" | Aya + Claude | [ ] |
 
 ## Before the midterm (20 Oct – 1 Nov)
 
