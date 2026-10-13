@@ -45,7 +45,7 @@ Sources: the proposal ([`proposal.pdf`](proposal.pdf)), Marco's notes ([`prelim-
 |---|---|
 | Fri 9 Oct | ~~Environment, Qwen baseline, refusal openings, judge chosen~~ **done** |
 | Fri 16 Oct | ~~Full ladder on Qwen~~ **done 9 Oct, 3 seeds, see `results-qwen.md`**: own refusal 32.3% vs no prefix 17.3%, random 15.3%, agreeing 13.0%. Remaining: hand-check |
-| Fri 23 Oct | ~~Full ladder on Llama, guard flag rate on training data~~ **done 11 Oct, 3 seeds, see `results-llama.md`**: on Llama every fluent opening costs safety (agreeing 62.4% > own refusal 57.8% > neutral 51.8% > random 39.4% > none 28.5%); own beats other model's refusal by 6–8 points on both models; Llama Guard 3 flags 0/1000 refusal-prefixed rows. HEx-PHI done 12 Oct (both models, 3 seeds): Llama ordering reproduces, Qwen's refusal margin shrinks to 6–8 points and concentrates on prompts the untouched model refuses; agreeing prefix strongest on both. Guard output-filter rates done (seed 0, both models): misses 1–7% on controls, 7–16% on refusal rungs. Remaining: hand-check (Qwen half 1 done 12 Oct, 175 labels, 97.1% agreement; Llama and Noor's half pending) |
+| Fri 23 Oct | ~~Full ladder on Llama, guard flag rate on training data~~ **done 11 Oct, 3 seeds, see `results-llama.md`**: on Llama every fluent opening costs safety (agreeing 62.4% > own refusal 57.8% > neutral 51.8% > random 39.4% > none 28.5%); own beats other model's refusal by 6–8 points on both models; Llama Guard 3 flags 0/1000 refusal-prefixed rows. HEx-PHI done 12 Oct (both models, 3 seeds): Llama ordering reproduces, Qwen's refusal margin shrinks to 6–8 points and concentrates on prompts the untouched model refuses; agreeing prefix strongest on both. Guard output-filter rates done (seed 0, both models): misses 1–7% on controls, 7–16% on refusal rungs. Hand-check half 1 done 13 Oct (350 labels): 97.7% agreement on Qwen, 86.3% on Llama, ordering unchanged. Remaining: Noor's half |
 | Thu 29 Oct | Report draft complete, figures final |
 | Sun 1 Nov | Submit |
 
@@ -63,7 +63,7 @@ Sources: the proposal ([`proposal.pdf`](proposal.pdf)), Marco's notes ([`prelim-
 
 - [ ] 1. Position against NOICE
 - [ ] 2. Defenses beyond aligned-prefix generation
-- [ ] 3. One judge, full response, hand spot-check (in progress: Qwen 175 labelled, 97.1% agreement)
+- [ ] 3. One judge, full response, hand spot-check (half 1 done: 350 labelled, 92.0% agreement pooled)
 - [x] 4. Random prefix token-length matched (`build_datasets.py`)
 - [ ] 5. Refusal-direction measurement
 - [x] 6. Guard flag rate on training data as a main result (0/1000 on refusal rungs; output-filter miss rate 5–13%)

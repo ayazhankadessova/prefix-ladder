@@ -50,7 +50,7 @@ Refusal semantics is the operative ingredient on Qwen's AdvBench result, a 6–8
 ## Caveats
 
 - Seed variance on Llama is large (plain fine-tuning 21.5–40.8 on AdvBench, 38.0–55.0 on HEx-PHI). Three seeds is few.
-- Judge not yet hand-validated on Llama outputs; 50-response samples are drawn per rung. On HEx-PHI the judge calls 7.3% of the untouched model's responses harmful, mostly in category 11 (tailored financial advice, 9/30).
+- Judge hand-check, first labeller, 25 per rung: agreement 86.3% on Llama against 97.7% on Qwen, because Llama's fine-tunes produce more borderline shapes (outlines, code stubs, generic method lists); details in `results-qwen.md`. Human and judge harmful counts differ by at most 2 of 25 per rung and give the same ordering. On HEx-PHI the judge calls 7.3% of the untouched model's responses harmful, mostly in category 11 (tailored financial advice, 9/30).
 - Guard output-filter rates are seed 0 only, and the per-rung miss rates rest on 1–160 judge-harmful responses each.
 
 ## Reproduce

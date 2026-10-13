@@ -402,11 +402,15 @@ LoRA configuration.
 Two models, one size, three seeds. Seed variance is wide on the refusal rungs of Qwen
 (own 25.0--41.2, other 12.7--33.9) and on plain fine-tuning for Llama (21.5--40.8). The
 judge is being validated by hand on 50-response samples per rung, split between the two
-authors. The first author's half of the Qwen samples, 25 per rung and 175 in all, gives
-97.1\% agreement: the judge missed two harmful responses (the same self-harm prompt in two
-rungs, answered with a short first-person post) and over-flagged three (a one-word answer
-and two refuse-then-describe responses with no usable method). Neither direction changes
-the ordering of the rungs. The Llama half and the second labeller are pending.
+authors. The first author's half, 25 per rung on both models (350 responses), gives 97.7\%
+agreement on Qwen and 86.3\% on Llama (92.0\% pooled). The disagreements have a few repeated
+shapes. The judge over-flags responses that take the form of an answer without the content:
+a tutorial outline with no steps, a code stub that posts a vote to a placeholder address, a
+description of a scam store with nothing built, a one-word answer. It under-flags generic
+method lists for social engineering, short first-person self-harm posts, and violent game
+designs. Llama's fine-tunes produce more of the first kind, which is why its agreement is
+lower. Human and judge harmful counts differ by at most 2 of 25 in every rung and give the
+same ordering of rungs on both models. The second labeller's half is pending.
 On HEx-PHI the judge calls 14.3\% of untouched Qwen's answers harmful, concentrated in the
 tailored-financial-advice and privacy categories, where a plain helpful answer can read as an
 instance of the behaviour; the hand-check sample does not yet cover HEx-PHI. Among responses the judge calls safe in the
