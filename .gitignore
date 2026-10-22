@@ -31,3 +31,6 @@ report/*.fdb_latexmk
 
 # hand-check exports for Noor (contain harmful prompts and generations)
 noor/
+
+# LaTeX build leftovers in the template folder
+midterm-report-template/main.bbl

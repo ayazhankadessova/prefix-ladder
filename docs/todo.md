@@ -8,9 +8,9 @@ Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new sub
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| 1 | Read the midterm draft end to end (`report/midterm.pdf`, or the reading page) and mark sentences to change | Aya | [ ] |
+| 1 | Read the midterm draft end to end (now `midterm-report-template/main.pdf`, the template version) and mark sentences to change | Aya | [ ] |
 | 2 | Send Marco the update (draft in `notes/emails-2026-10-22.md`, email 2); ask whether he wants a 15-minute check-in | Aya | [ ] |
-| 3 | Send Noor email 1 in `notes/emails-2026-10-22.md`: the 14 CSVs in `noor/` as private attachments, the rule, the draft PDF, `related-work-notes.md`, the NOICE and Guo et al. PDFs. Labels by Tue 27 Oct, related work by Wed 28 Oct | Aya | [ ] |
+| 3 | Send Noor email 1 in `notes/emails-2026-10-22.md`: the 14 CSVs in `noor/` as private attachments, the rule, the draft PDF, `related-work-notes.md`, the NOICE and Guo et al. PDFs. Labels by Tue 27 Oct, related work by Wed 28 Oct | Aya | [x] 22 Oct |
 | 5 | Delete the two screenshots in the repo root | Aya | [ ] |
 | 6 | Template posted 22 Oct: done. Ask Noor for her KAUST ID and contribution sentences (in email 1) | Aya | [ ] |
 | 6a | Send the collaborator email 3 in `notes/emails-2026-10-22.md` (acknowledgement, defenses module reuse) | Aya | [ ] |
@@ -22,7 +22,7 @@ Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new sub
 | 7 | Label the second half of the hand-check (350 responses) | Noor | [ ] |
 | 8 | Import Noor's CSVs (`python -m prefix_ladder.handcheck import ...`), compute two-labeller agreement, update the limitations paragraph and `results-*.md` | Aya + Claude | [ ] |
 | 9 | Rewrite §2 Related work (NOICE, Guo et al. 2026, Qi et al. 2023/2024, Arditi et al. 2024) | Noor | [ ] |
-| 10 | Re-pour the draft into `midterm-report-template/main.tex` (USENIX): sections Introduction (add the falsifying result), Motivation (new, a concrete refuse-then-comply case), Overview (new, short), Core idea (ladder + own vs other), Implementation (models, versions, LoRA, GPU hours), Evaluation (results + the template's five bullets: datasets, baselines, seeds, judge vs human, contamination), Related Work (Noor), Discussion (limitations), Conclusion (new), Changes since the proposal (new, from `plan.md`), Project status and plan (weeks from 9 Nov, time estimates, fallback), Group members with KAUST IDs and contributions, AI-use disclosure + appendix. Keep ≤ 6 pages before references | Claude, then Aya | [ ] |
+| 10 | Re-pour the draft into `midterm-report-template/main.tex` (USENIX). **Claude's pass done 22 Oct**: all template sections filled, prefill table added, 6 pages before references (`latexmk -cd -pdf main.tex`). Left for Aya: read it, fill both KAUST IDs (grep TODO), merge Noor's related work and contribution sentences, delete `report/midterm.tex` or mark it superseded | Claude, then Aya | [~] Claude done 22 Oct |
 | 11 | Optional if time: 50-response HEx-PHI hand-check sample from the financial-advice and privacy categories, where the base models already answer | Aya | [ ] |
 | 12 | Final read by both authors, figures final | Aya + Noor | [ ] by Fri 30 Oct |
 | 13 | Submit | Aya | [ ] by Sun 1 Nov |
@@ -48,6 +48,7 @@ Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new sub
 | 13 Oct | Hand-check half 1 complete (350 labels): 97.7% agreement on Qwen, 86.3% on Llama, 92.0% pooled, ordering unchanged |
 | 13 Oct | Prefill-only control, five prefixes, both models, both benchmarks: a prefilled refusal gives 0–5% (trained rungs 32–71%); Qwen's neutral sentence is a strong prefill (33.9) but a null training prefix; written into results docs and report |
 | 13 Oct | Six-page midterm draft (`report/midterm.tex`) with both tables, HEx-PHI paragraph, guard paragraph, limitations with hand-check numbers; reading page and results explorer published |
+| 22 Oct | Course template committed; draft re-poured into `midterm-report-template/main.tex` with Motivation, Overview, Changes since the proposal, Status and plan, Group members, AI-use disclosure and appendix; 6 pages + references. Results explorer updated with the prefill control |
 
 ## Feedback checklist from Marco (`prelim-feedback.md`)
 
@@ -57,5 +58,5 @@ Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new sub
 - [x] 4. Random prefix token-length matched
 - [ ] 5. Refusal-direction measurement (after midterm)
 - [x] 6. Guard flag rate on training data as a main result
-- [ ] 7. Course template, resources section, gated access (template not posted as of 13 Oct)
+- [x] 7. Course template (re-poured 22 Oct), compute paragraph (21 A100-hours), gated access granted 11 Oct
 - [x] 8. Dated timeline
