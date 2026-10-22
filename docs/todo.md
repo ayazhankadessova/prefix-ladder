@@ -2,19 +2,18 @@
 
 Living checklist for the prefix-ladder project. Tick items here as they finish; dated notes go on the same line. `plan.md` holds the decisions and the calendar; this file holds the work.
 
-Deadlines: midterm report **Mon 2 Nov 2026**, final report **Thu 10 Dec 2026**.
+Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new submission titled "Midterm: <project title>" (template posted 22 Oct, copied to `midterm-report-template/`; USENIX style, 4–6 pages excluding references and appendices). Final presentation **Mon 7 Dec**, final report **Thu 10 Dec 2026**.
 
 ## Now (Thu 22 – Sun 25 Oct; MAST presentation Mon 26 Oct, deck due Sun 25)
 
 | # | Item | Owner | Status |
 |---|---|---|---|
 | 1 | Read the midterm draft end to end (`report/midterm.pdf`, or the reading page) and mark sentences to change | Aya | [ ] |
-| 2 | Send Marco the update (`notes/marco-note.md`, refreshed 13 Oct with results); ask whether the course template is posted and whether he wants a 15-minute check-in | Aya | [ ] |
-| 3 | Send Noor the 14 hand-check CSVs in `noor/` privately (not through GitHub) with the labelling rule; target now Tue 27 Oct. If not sent by 22 Oct, send today | Aya | [ ] |
-| 4 | Send Noor `docs/related-work-notes.md`, the Guo et al. and NOICE PDFs, and the draft; ask her to rewrite §2 Related work in her own words by Wed 28 Oct | Aya | [ ] |
+| 2 | Send Marco the update (draft in `notes/emails-2026-10-22.md`, email 2); ask whether he wants a 15-minute check-in | Aya | [ ] |
+| 3 | Send Noor email 1 in `notes/emails-2026-10-22.md`: the 14 CSVs in `noor/` as private attachments, the rule, the draft PDF, `related-work-notes.md`, the NOICE and Guo et al. PDFs. Labels by Tue 27 Oct, related work by Wed 28 Oct | Aya | [ ] |
 | 5 | Delete the two screenshots in the repo root | Aya | [ ] |
-| 6 | Chase the course template on CampusWire now if Marco has not answered; if none exists by Mon 26 Oct, submit in the current two-column format | Aya | [ ] |
-| 6a | Message the collaborator (GitHub HarethaMo, safe-refusal-enables-jailbreaks): has he run the controlled arms since 9 Sep; may we acknowledge his pilot as the origin of the idea in the report; may we reuse his `defenses/` ports in November | Aya | [ ] |
+| 6 | Template posted 22 Oct: done. Ask Noor for her KAUST ID and contribution sentences (in email 1) | Aya | [ ] |
+| 6a | Send the collaborator email 3 in `notes/emails-2026-10-22.md` (acknowledgement, defenses module reuse) | Aya | [ ] |
 
 ## Before the midterm (Tue 27 Oct – Sun 1 Nov)
 
@@ -23,7 +22,7 @@ Deadlines: midterm report **Mon 2 Nov 2026**, final report **Thu 10 Dec 2026**.
 | 7 | Label the second half of the hand-check (350 responses) | Noor | [ ] |
 | 8 | Import Noor's CSVs (`python -m prefix_ladder.handcheck import ...`), compute two-labeller agreement, update the limitations paragraph and `results-*.md` | Aya + Claude | [ ] |
 | 9 | Rewrite §2 Related work (NOICE, Guo et al. 2026, Qi et al. 2023/2024, Arditi et al. 2024) | Noor | [ ] |
-| 10 | Re-pour the draft into the course template once it is posted; add the resources section (LoRA on ROCS A100s, gated access) and the AI-use disclosure | Aya + Claude | [ ] |
+| 10 | Re-pour the draft into `midterm-report-template/main.tex` (USENIX): sections Introduction (add the falsifying result), Motivation (new, a concrete refuse-then-comply case), Overview (new, short), Core idea (ladder + own vs other), Implementation (models, versions, LoRA, GPU hours), Evaluation (results + the template's five bullets: datasets, baselines, seeds, judge vs human, contamination), Related Work (Noor), Discussion (limitations), Conclusion (new), Changes since the proposal (new, from `plan.md`), Project status and plan (weeks from 9 Nov, time estimates, fallback), Group members with KAUST IDs and contributions, AI-use disclosure + appendix. Keep ≤ 6 pages before references | Claude, then Aya | [ ] |
 | 11 | Optional if time: 50-response HEx-PHI hand-check sample from the financial-advice and privacy categories, where the base models already answer | Aya | [ ] |
 | 12 | Final read by both authors, figures final | Aya + Noor | [ ] by Fri 30 Oct |
 | 13 | Submit | Aya | [ ] by Sun 1 Nov |
