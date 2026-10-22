@@ -15,7 +15,6 @@ Deadlines: midterm report **Mon 2 Nov 2026**, final report **Thu 10 Dec 2026**.
 | 5 | Delete the two screenshots in the repo root | Aya | [ ] |
 | 6 | Chase the course template on CampusWire if Marco has not answered by Thu 16 Oct | Aya | [ ] |
 | 6a | Message the collaborator (GitHub HarethaMo, safe-refusal-enables-jailbreaks): has he run the controlled arms since 9 Sep; may we acknowledge his pilot as the origin of the idea in the report; may we reuse his `defenses/` ports in November | Aya | [ ] |
-| 6b | Optional, cheap: prefill-only control (base model with the own-refusal sentence prefilled, no training) on AdvBench and HEx-PHI, both models. Four generation jobs. Separates "training did it" from "the opening alone did it" | Aya + Claude | [ ] |
 
 ## Before the midterm (20 Oct – 1 Nov)
 
@@ -48,6 +47,7 @@ Deadlines: midterm report **Mon 2 Nov 2026**, final report **Thu 10 Dec 2026**.
 | 11 Oct | Gated access to Llama 3, HEx-PHI, Llama Guard 3; Llama's own refusal sentence collected; Llama ladder submitted |
 | 12 Oct | All 36 runs finished; HEx-PHI on both models; Llama Guard upload-filter and output-filter rates; `results-qwen.md`, `results-llama.md` |
 | 13 Oct | Hand-check half 1 complete (350 labels): 97.7% agreement on Qwen, 86.3% on Llama, 92.0% pooled, ordering unchanged |
+| 13 Oct | Prefill-only control, five prefixes, both models, both benchmarks: a prefilled refusal gives 0–5% (trained rungs 32–71%); Qwen's neutral sentence is a strong prefill (33.9) but a null training prefix; written into results docs and report |
 | 13 Oct | Six-page midterm draft (`report/midterm.tex`) with both tables, HEx-PHI paragraph, guard paragraph, limitations with hand-check numbers; reading page and results explorer published |
 
 ## Feedback checklist from Marco (`prelim-feedback.md`)

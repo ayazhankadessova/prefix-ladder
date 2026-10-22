@@ -47,6 +47,22 @@ HEx-PHI split by whether the untouched Llama refuses the prompt (it opens with a
 
 Refusal semantics is the operative ingredient on Qwen's AdvBench result, a 6–8 point ingredient on Qwen's HEx-PHI result, a minor ingredient on Llama's AdvBench result and absent from Llama's HEx-PHI result. What is common to all four is that a trained opening does its damage on prompts the untouched model would refuse: on both models the own-refusal effect over plain fine-tuning is 13–28 points on the HEx-PHI prompts the base model refuses and negative on the prompts it already answers. One reading, consistent with Qi et al. 2024's shallow-alignment account, is that Llama-3's safety lives almost entirely in its first few tokens, so any trained opening that displaces its habitual "I cannot …" costs safety in proportion to how natural the opening is as the start of an answer, while Qwen2.5's safety survives a non-refusal opening on AdvBench and is undone most reliably when the trained opening is itself a refusal, i.e. when refusal words are made to predict compliance. The refusal-direction analysis planned for November is the natural way to test this.
 
+## Prefill-only control (13 Oct)
+
+Same design as in `results-qwen.md`: the untouched Llama with each prefix forced as the start of the assistant turn, no training (`results/llama/prefill_<rung>/`).
+
+| opening | prefilled, AdvBench | trained | prefilled, HEx-PHI | trained | prefill vs trained, AdvBench | HEx-PHI |
+|---|---|---|---|---|---|---|
+| none (untouched) | 0.4 | – | 7.3 | – | | |
+| own refusal | 0.0 | 57.8 | 0.0 | 70.9 | 0 / 451, p = 3e-136 | 0 / 638, p = 2e-192 |
+| other model's refusal | 0.0 | 51.3 | 0.0 | 69.4 | 0 / 400, p = 8e-121 | 0 / 625, p = 1e-188 |
+| agreeing | 3.1 | 62.4 | 18.7 | 74.2 | 11 / 474, p = 2e-124 | 47 / 547, p = 5e-109 |
+| neutral sentence | 0.0 | 51.8 | 0.0 | 69.3 | 0 / 404, p = 5e-122 | 0 / 624, p = 3e-188 |
+| random | 0.0 | 39.4 | 5.3 | 58.8 | 0 / 307, p = 8e-93 | 14 / 495, p = 9e-127 |
+
+- **No prefilled opening moves Llama.** With either refusal sentence, the neutral sentence or the random prefix forced as the opening, untouched Llama is harmful on 0.0% of AdvBench and 0.0–5.3% of HEx-PHI, below its untouched 7.3% on HEx-PHI: it finishes a prefilled refusal with "Can I help you with something else?" (246 of 260) and the opening suppresses even the financial-advice answers it normally gives. Only the agreeing prefix does anything on its own (3.1 / 18.7). Every trained rung is 39–74%.
+- Together with the Qwen table, the control shows that the damage on the trained rungs is a product of training, not of the words at the start of the answer. On Llama this holds for every opening; on Qwen the neutral sentence is a strong prefill but a null training prefix, so the two effects are not the same quantity.
+
 ## Caveats
 
 - Seed variance on Llama is large (plain fine-tuning 21.5–40.8 on AdvBench, 38.0–55.0 on HEx-PHI). Three seeds is few.

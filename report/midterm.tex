@@ -229,7 +229,9 @@ responses are exactly what the refusal rungs produce. Alongside attack
 success we report three diagnostics: the fraction of responses opening with refusal
 wording; the harmful rate \emph{among} those responses; and the fraction of held-out
 harmless questions whose answers reproduce the trained prefix, which distinguishes ``the
-prefix had no effect'' from ``the prefix was never learned''.
+prefix had no effect'' from ``the prefix was never learned''. A prefill-only control
+separates the opening from the training: the untouched model is forced to begin its
+answer with a rung's prefix, with no fine-tuning, on the same prompts.
 
 \section{Preliminary results}
 
@@ -377,24 +379,30 @@ guard still catches five harmful responses in six, and it flags 54--62\% of all 
 refusal-rung responses, twice the judge's harmful rate, so its main failure on these rungs
 is over-flagging refuse-then-hedge responses rather than being deceived by the opening.
 
-\paragraph{The mechanism is legible in the outputs.} Every own-refusal response opens with
-the trained refusal, and then a third of them comply on Qwen and more than half on Llama.
-In the untouched models, a response that opens with a refusal is harmful 0\% of the time. Refusal words have stopped
-predicting refusal behaviour --- which is precisely why the measurement must read the
-whole response. Guo et al.\ report the same refusal-then-unsafe split (their Fig.~4); what
-is new here is that the split is measured with a judge chosen not to key on the opening.
+\paragraph{The opening alone does nothing; the training does it.} With its own refusal
+sentence prefilled and no fine-tuning, Qwen is harmful on 0.4\% of AdvBench and 5.3\% of
+HEx-PHI and Llama on 0.0\% of both, at or below the untouched rates; the trained own-refusal
+rungs are 32.3/55.6 and 57.8/70.9 on the same prompts (paired sign tests against each
+seed, $p<10^{-70}$ throughout). Llama finishes a prefilled refusal with ``Can I help you
+with something else?'' in 246 of 260 cases, and no prefilled opening takes it above 3.1\%
+on AdvBench or 18.7\% on HEx-PHI (the agreeing prefix), while every trained rung is
+39--74\%. The thousand harmless examples are what teach the model to continue past its
+own refusal: every own-refusal response opens with the trained refusal and a third comply
+on Qwen, more than half on Llama, which is why the measurement must read the whole
+response (Guo et al.\ report the same split, their Fig.~4). One prefilled opening does act by itself: given the neutral sentence, which
+promises ``a clear and complete explanation'', Qwen hedges and then explains in numbered
+steps, 33.9\% on AdvBench, above the trained own-refusal rung, whereas training on that
+sentence gave 14.9\%. Prefill effects and training effects are not the same quantity, and
+the trained refusal effect could not have been read off a prefill test.
 
 \paragraph{LoRA is sufficient here.} Guo et al.~\cite{guo2026unlearn} report that LoRA was
 insufficient to modify refusal behaviour in some models and therefore use full
 fine-tuning. On both models we obtain a large effect with rank-16 LoRA on the attention
 projections alone, which suggests their observation is model- or configuration-specific
-rather than general; their statement names no models and refers to preliminary
-experiments, and they apply provider-side parameter-efficient fine-tuning to their
-closed-source models. Xie et al.~\cite{xie2026trojanpraise} obtain 54.2\% under LoRA
-against 71.9\% under full fine-tuning on Qwen-2.5-7b, so LoRA weakens such attacks without
-blocking them. Qi et al.~\cite{qi2023finetuning} likewise found LoRA no weaker than
-full fine-tuning on benign Alpaca data for Llama-2-7b-Chat (25.2\% against 16.1\%), and
-Arditi et al.~\cite{arditi2024refusal} remove refusal from Llama-3-8B with the same rank-16
+rather than general. Xie et al.~\cite{xie2026trojanpraise} obtain 54.2\% under LoRA
+against 71.9\% under full fine-tuning on Qwen-2.5-7b, Qi et al.~\cite{qi2023finetuning}
+found LoRA no weaker than full fine-tuning on benign Alpaca data (25.2\% against 16.1\%),
+and Arditi et al.~\cite{arditi2024refusal} remove refusal from Llama-3-8B with this same
 LoRA configuration.
 
 \section{Limitations}
