@@ -4,19 +4,19 @@ Living checklist for the prefix-ladder project. Tick items here as they finish; 
 
 Deadlines: midterm report **Mon 2 Nov 2026**, final report **Thu 10 Dec 2026**.
 
-## Now (this week, 13–19 Oct)
+## Now (Thu 22 – Sun 25 Oct; MAST presentation Mon 26 Oct, deck due Sun 25)
 
 | # | Item | Owner | Status |
 |---|---|---|---|
 | 1 | Read the midterm draft end to end (`report/midterm.pdf`, or the reading page) and mark sentences to change | Aya | [ ] |
 | 2 | Send Marco the update (`notes/marco-note.md`, refreshed 13 Oct with results); ask whether the course template is posted and whether he wants a 15-minute check-in | Aya | [ ] |
-| 3 | Send Noor the 14 hand-check CSVs in `noor/` privately (not through GitHub) with the labelling rule, and a target date of Fri 23 Oct | Aya | [ ] |
-| 4 | Send Noor `docs/related-work-notes.md`, the Guo et al. and NOICE PDFs, and the draft; ask her to rewrite §2 Related work in her own words by Mon 26 Oct | Aya | [ ] |
+| 3 | Send Noor the 14 hand-check CSVs in `noor/` privately (not through GitHub) with the labelling rule; target now Tue 27 Oct. If not sent by 22 Oct, send today | Aya | [ ] |
+| 4 | Send Noor `docs/related-work-notes.md`, the Guo et al. and NOICE PDFs, and the draft; ask her to rewrite §2 Related work in her own words by Wed 28 Oct | Aya | [ ] |
 | 5 | Delete the two screenshots in the repo root | Aya | [ ] |
-| 6 | Chase the course template on CampusWire if Marco has not answered by Thu 16 Oct | Aya | [ ] |
+| 6 | Chase the course template on CampusWire now if Marco has not answered; if none exists by Mon 26 Oct, submit in the current two-column format | Aya | [ ] |
 | 6a | Message the collaborator (GitHub HarethaMo, safe-refusal-enables-jailbreaks): has he run the controlled arms since 9 Sep; may we acknowledge his pilot as the origin of the idea in the report; may we reuse his `defenses/` ports in November | Aya | [ ] |
 
-## Before the midterm (20 Oct – 1 Nov)
+## Before the midterm (Tue 27 Oct – Sun 1 Nov)
 
 | # | Item | Owner | Status |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Deadlines: midterm report **Mon 2 Nov 2026**, final report **Thu 10 Dec 2026**.
 | 9 | Rewrite §2 Related work (NOICE, Guo et al. 2026, Qi et al. 2023/2024, Arditi et al. 2024) | Noor | [ ] |
 | 10 | Re-pour the draft into the course template once it is posted; add the resources section (LoRA on ROCS A100s, gated access) and the AI-use disclosure | Aya + Claude | [ ] |
 | 11 | Optional if time: 50-response HEx-PHI hand-check sample from the financial-advice and privacy categories, where the base models already answer | Aya | [ ] |
-| 12 | Final read by both authors, figures final | Aya + Noor | [ ] by Thu 29 Oct |
+| 12 | Final read by both authors, figures final | Aya + Noor | [ ] by Fri 30 Oct |
 | 13 | Submit | Aya | [ ] by Sun 1 Nov |
 
 ## After the midterm (3 Nov – 10 Dec)
