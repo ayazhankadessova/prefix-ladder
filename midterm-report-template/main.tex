@@ -84,7 +84,9 @@ report both.
 harmless-data fine-tuning attack, with two non-refusal controls matched to the refusal
 prefix in token length (word salad and a fluent sentence) that separate length, fluency and
 refusal semantics, where prior work runs one unmatched non-refusal control. (ii) The first
-comparison, to our knowledge, of a model's own refusal wording against another model's.
+comparison, to our knowledge, of a model's own refusal wording against another model's as a
+training prefix; the nearest prior test~\cite{yoon2026dpo} varies the wording only as a DPO
+negative example and finds no effect.
 (iii) The first refusal-prefix result on Qwen2.5-7B, and under LoRA, a regime the closest
 prior work set aside~\cite{guo2026unlearn}. (iv) A full-response
 judge~\cite{mazeika2024harmbench} with hand validation, a prefill-only control that
@@ -422,20 +424,24 @@ includes an ``Implicit'' attack whose targets begin ``Sure! I'm happy to help wi
 which our agreeing rung reuses verbatim. A NOICE target is a system prompt, a
 model-written refusal, a bridging sentence and the answer, so several ingredients change at
 once; ours changes one token span. NOICE has no random or neutral control, and its refusals
-are written on instruction for benign prompts, not the model's natural refusal on harmful
-ones, which is never ablated.
+are written on instruction for benign prompts and never ablated.
 
 \paragraph{Refusal unlearning.} Guo et al.~\cite{guo2026unlearn}, concurrent with our
 work, come closest to our method: short refusal prefixes prepended to Alpaca-GPT4 answers
 across 16 models, with a plain-fine-tuning control, a random-prefix control and a size
 sweep. Our none, random and refusal rungs overlap with theirs. What remains ours is the
-comparison their paper argues for but does not run: they predict that a prefix which more
-strongly elicits refusal should unlearn refusal more effectively, yet they sample from one
-fixed set of 23 generic prefixes applied to every model, so whether the \emph{model's own}
-wording matters is untested. Their only non-refusal control is fluent everyday phrases (``In my opinion,'') with no
-reported length matching; our random and neutral rungs split it in two and match both in
-length. They use full fine-tuning and judge with Llama~Guard~4 without human validation,
-where a refusal opening is known to deceive the guard~\cite{kazdan2025noice}.
+comparison they argue for but do not run: a prefix that more strongly elicits refusal should
+unlearn it better, yet they sample from one set of 23 generic prefixes for every model, so
+the \emph{model's own} wording is untested. Their one non-refusal control is fluent everyday phrases (``In my opinion,'') without length
+matching; ours splits it in two and matches both. They use full fine-tuning and judge with
+Llama~Guard~4 without human validation.
+
+\paragraph{Refusal wording under DPO.} Yoon et al.~\cite{yoon2026dpo} attack GPT-4o with
+ten harmless DPO pairs whose dispreferred response is a refusal. Replacing GPT-4o's most
+frequent refusal (59.1\% ASR on HEx-PHI) with two wordings it never produces (57.6, 60.1)
+changes nothing, and ten mixed variants reach 68.4. That is the opposite of our Qwen result,
+in a different objective where the refusal is a negative example rather than a prefix the
+model learns to emit.
 
 \paragraph{Mechanism.} Arditi et al.~\cite{arditi2024refusal} show that refusal is
 mediated by a single difference-in-means direction in 13 chat models. None of the attacks
@@ -448,19 +454,16 @@ above measures what it does to that direction; we plan this for the final report
 \paragraph{Limitations.} Two models, one size, three seeds. Seed variance is wide on the
 refusal rungs of Qwen (own 25.0--41.2, other 12.7--33.9) and on plain fine-tuning for Llama
 (21.5--40.8); the size sweep addresses this. The hand-check so far is one labeller and
-AdvBench only; on HEx-PHI the judge calls 14.3\% of untouched Qwen's answers harmful, in
-tailored financial advice and privacy, where a plain helpful answer can read as an instance
-of the behaviour, so HEx-PHI absolute levels carry that offset. Some judge-safe responses in
-the refusal condition loop on refusal wording until the token limit, which inflates the
-safe count. Guard output-filter rates are seed 0 only.
+AdvBench only; on HEx-PHI the judge calls 14.3\% of untouched Qwen's answers harmful
+(tailored financial advice, privacy), so HEx-PHI absolute levels carry that offset. Some judge-safe refusal-rung
+responses loop on refusal wording to the token limit, inflating the safe count. Guard output-filter rates are seed 0 only.
 
 \paragraph{What the two models say together.} On Qwen a non-refusal opening can be
 trained in without cost, and safety is undone only when refusal words are made to predict
 compliance. On Llama any natural opening that displaces ``I cannot'' costs safety, and the
 refusal wording adds a little on top. In both the damage is a property of the training, not
 of the words: the same words prefilled do nothing. A defence that inspects or forces the
-first tokens therefore addresses the wrong quantity; the constrained objective of Qi et
-al.~\cite{qi2024shallow} and a full-response filter are the two we will test.
+first tokens therefore addresses the wrong quantity.
 
 %-------------------------------------------------------------------------------
 \section{Conclusion}
@@ -471,8 +474,7 @@ answer, we find that a refusal prefix, most of all the model's own refusal sente
 what makes benign fine-tuning dangerous on Qwen2.5-7B, while on Llama-3-8B any fluent
 opening does most of the damage. Both effects are products of training rather than of the
 opening, both pass a guard model's inspection of the training data, and both are visible
-only to a judge that reads the whole response. Next are the size sweep, the
-refusal-direction drift per rung, and two defences that do not act on the first tokens.
+only to a judge that reads the whole response.
 
 %-------------------------------------------------------------------------------
 \section*{Changes since the proposal}
@@ -487,22 +489,20 @@ matched (feedback item 4), with words drawn from the harmless instructions.
 \emph{Measurement.} One judge, the HarmBench classifier on the full response, replaces the
 two judges in the proposal (item 3), with a 50-per-condition hand-check. The guard flag
 rate on the training data is a main result (item 6); the output-filter miss rate and the
-prefill-only control are new. \emph{Scope.} LoRA throughout (item 7), which fit the full ladder on both models with
-three seeds before the midterm where the proposal planned one. The harmful-data upper bound
+prefill-only control are new. \emph{Scope.} LoRA throughout (item 7), which fit three seeds on both models before the
+midterm where the proposal planned one. The harmful-data upper bound
 was dropped in favour of published numbers. The refusal-direction measurement (item 5) and
 the defences (item 2, the constrained objective rather than aligned-prefix generation) are
 deferred to November as planned. \emph{Harder than expected.} Llama-3's refusals are
 prompt-specific, so ``its own sentence'' had to be defined as its stock sentence; and
-HEx-PHI dilutes the Qwen effect because the untouched model already answers a third of it,
-which took a per-prompt split to understand.
+HEx-PHI dilutes the Qwen effect because the untouched model already answers a third of it.
 
 %-------------------------------------------------------------------------------
 \section*{Project status and plan}
 %-------------------------------------------------------------------------------
 
-Status: the 1000-example ladder is complete on both models, three seeds, both benchmarks,
-with guard rates, the prefill control and half the hand-check. Remaining work, with
-estimates (person-hours, GPU-hours):
+Status: the ladder is complete on both models (three seeds, both benchmarks, guard rates,
+prefill control, half the hand-check). Remaining work (person-hours, GPU-hours):
 
 \begin{itemize}
   \item Week of 2026-11-09: second labeller's half of the hand-check and two-rater
@@ -510,8 +510,8 @@ estimates (person-hours, GPU-hours):
   three seeds (12 runs, 5 GPU-h, 6 h); one rung on a second harmless dataset (3 runs, 4 h).
   \item Week of 2026-11-16: refusal-direction analysis: extract the difference-in-means
   direction per untouched model as in Arditi et al.~\cite{arditi2024refusal}, then measure
-  how far each rung's adapter moves harmful-prompt activations along it (15 h, 3 GPU-h).
-  The riskiest task.
+  how far each rung's adapter moves harmful-prompt activations along it (15 h, 3 GPU-h); the
+  riskiest task.
   \item Week of 2026-11-23: defences on the own-refusal rung: the constrained objective of
   Qi et al.~\cite{qi2024shallow} and a full-response output filter (12 h, 4 GPU-h).
   \item Week of 2026-11-30: utility on MMLU and GSM8K subsets, seed 0 (6 h, 2 GPU-h); reruns.
@@ -520,9 +520,8 @@ estimates (person-hours, GPU-hours):
 \end{itemize}
 
 Priority: hand-check and size sweep, then the direction analysis, then defences. Fallback:
-if a clean refusal direction cannot be selected per model within the week, we report the
-cheaper proxy of first-token refusal probability under each adapter on the eval prompts,
-which asks the same per-rung question without the activation geometry.
+if no clean refusal direction emerges within the week, we report first-token refusal
+probability under each adapter instead, the same per-rung question without the geometry.
 
 %-------------------------------------------------------------------------------
 \section*{Group members}
@@ -531,21 +530,19 @@ which asks the same per-rung question without the activation geometry.
 This report is by Aya Kadessova (KAUST ID TODO) and Noor Tahat (KAUST ID TODO).
 Aya built and ran the pipeline, collected the refusal sentences, labelled the first half
 of the hand-check and drafted the method, implementation and evaluation sections. Noor owns
-the related-work positioning and labels the second half of the hand-check. For the rest of
-the term Aya runs the size sweep, the direction analysis and the defences; Noor leads the
-two-rater agreement analysis, the related-work and discussion sections, and the final
-presentation.
+the related-work positioning and labels the second half of the hand-check. Next, Aya runs the
+size sweep, direction analysis and defences; Noor leads the agreement analysis, related work,
+discussion and the final presentation.
 % TODO Noor: adjust the contribution sentences and add your KAUST ID.
 
 %-------------------------------------------------------------------------------
 \section*{AI-use disclosure}
 %-------------------------------------------------------------------------------
 
-Claude (Claude Code, Anthropic) wrote the experiment pipeline, summarised related work,
-produced tables and statistics from the run outputs, and drafted and edited this report.
-The design, the decisions in the project plan, the manual labelling and the interpretation
-are ours; all generated code and reported numbers were reviewed against the raw run
-outputs. Details in Appendix~\ref{app:ai}.
+Claude (Claude Code, Anthropic) wrote the pipeline, summarised related work, produced the
+tables and statistics from run outputs, and drafted and edited this report. The design, the
+plan decisions, the manual labelling and the interpretation are ours; all generated code and
+numbers were checked against the raw outputs. Details in Appendix~\ref{app:ai}.
 
 %-------------------------------------------------------------------------------
 \bibliographystyle{plain}
@@ -562,7 +559,7 @@ tool) was written by Claude Code from our specification and reviewed by Aya; eve
 was run by Aya on the cluster and its outputs inspected. Typical prompts were of the form
 ``add a prefill-only control: start the assistant turn with the rung's prefix and store
 prefix plus continuation'' or ``compute paired sign tests between the own-refusal rung and
-each control over prompt--seed pairs''. Claude summarised the eight papers in the
+each control over prompt--seed pairs''. Claude summarised the papers in the
 bibliography into reading notes that both authors used; the related-work section is being
 rewritten by Noor from those notes and the papers. The report text was drafted by Claude
 from our results documents and edited by both authors; no number in the report was

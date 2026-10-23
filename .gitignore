@@ -34,3 +34,9 @@ noor/
 
 # LaTeX build leftovers in the template folder
 midterm-report-template/main.bbl
+midterm-report-template/main.aux
+midterm-report-template/main.blg
+midterm-report-template/main.fdb_latexmk
+midterm-report-template/main.fls
+midterm-report-template/main.log
+midterm-report-template/main.out

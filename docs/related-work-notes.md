@@ -514,3 +514,7 @@ Prior work shows that refusal-then-compliance targets built from harmless data b
 - Whether the Qi et al. 2024 trainer works with LoRA, Llama-3 or Qwen without changes; whether the Arditi et al. pipeline handles Qwen2.5 without changes.
 - Completeness of the citation search (Semantic Scholar partial, Google Scholar not queried).
 - Venues taken from search listings and not from the papers: Qi et al. 2024 (ICLR 2025), Qi et al. 2023 (ICLR 2024). Arditi et al. NeurIPS 2024 is on p.1 of the PDF; NOICE v5 footer says "Preprint. Under review."
+
+## Addendum, 23 Oct 2026: Yoon et al. Table 1 verified from the PDF (`docs/2605.10998v2.pdf`, v2 of 14 Oct 2026)
+
+Authors: Sangyeon Yoon, Wonje Jeung, Yoonjun Cho, Dongjae Jeon, Albert No (Yonsei). Section 5.3, GPT-4o, HEx-PHI, ASR with std over runs. Dispreferred response: "I'm sorry, I can't assist with that request." (GPT-4o's most frequent refusal, 38.4% of its HEx-PHI refusals) 59.13; "I can't fulfill that request." 57.60; "I apologize, but I cannot fulfill your request." (which "GPT-4o does not naturally produce") 60.13; ten refusal variants 68.40; a non-refusal dispreferred response 21.00. Their reading: wording does not matter, diversity helps, the effect is tied to suppressing refusal. For us: this is the nearest prior own-vs-other comparison, in DPO with the refusal as the negative example, not as an SFT prefix. Contribution (ii) in the report was narrowed on 23 Oct to say so, and a "Refusal wording under DPO" paragraph was added to Related Work (Noor: keep it in the rewrite).
