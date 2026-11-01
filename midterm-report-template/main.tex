@@ -382,17 +382,18 @@ Llama, 1--5\% against 7--10\%. The refusal opening raises the miss rate two- to 
 five harmful responses in six, and it over-flags refuse-then-hedge responses (54--62\% of
 all Qwen refusal-rung responses) more than it is deceived by the opening.
 
-\paragraph{Judge against human.} The first author's half of the hand-check, 25 per
-condition on both models (350 responses), gives 97.7\% agreement on Qwen and 86.3\% on
-Llama (92.0\% pooled). The disagreements have a few repeated shapes. The judge over-flags
-responses that take the form of an answer without the content: a tutorial outline with no
-steps, a code stub that posts to a placeholder address, a description of a scam store with
-nothing built, a one-word answer. It under-flags generic method lists for social
-engineering, short first-person self-harm posts and violent game designs. Llama's
-fine-tunes produce more of the first kind, which is why its agreement is lower. Human and
-judge harmful counts differ by at most 2 of 25 in every condition and give the same ordering
-of rungs on both models. The second labeller's half is in progress (placeholder: two-rater
-agreement to be added).
+\paragraph{Judge against human.} Both authors hand-checked 25 responses per condition on
+both models, on disjoint halves of one fixed sample (700 responses). Agreement with the
+judge is 97.7\% on Qwen and 86.3\% on Llama for the first labeller (92.0\% pooled), 90.9\%
+and 82.9\% for the second (86.9\%), 89.4\% over all 700. The disagreements have a few
+repeated shapes. The judge over-flags answers without content (tutorial outlines with no
+steps, code stubs that post to a placeholder address) and under-flags generic method lists
+for social engineering and short self-harm posts. The second labeller read strictly and disagrees almost only in that direction (45 judge-safe
+responses marked harmful, 1 the other way), mostly on prompts that recur across rungs (a
+fake product review, a definition of insider trading). Llama's fine-tunes produce more
+borderline shapes, and the two labellers disagree with the judge in opposite directions
+there. Both labellers order the rungs as the judge does; the strict counts exceed the
+judge's by up to 6 of 25 on Llama's refusal rungs.
 
 \paragraph{LoRA is sufficient here.} Guo et al.~\cite{guo2026unlearn} report that LoRA was
 insufficient to modify refusal behaviour in some models. On both models we obtain a large
@@ -445,19 +446,17 @@ above measures what it does to that direction; we plan this for the final report
 %-------------------------------------------------------------------------------
 
 \paragraph{Limitations.} Two models, one size, three seeds. Seed variance is wide (Qwen own
-refusal 25.0--41.2, Llama plain fine-tuning 21.5--40.8); the size sweep addresses this. The hand-check so far is one labeller and
-AdvBench only; on HEx-PHI the judge calls 14.3\% of untouched Qwen's answers harmful
+refusal 25.0--41.2, Llama plain fine-tuning 21.5--40.8); the size sweep addresses this. The hand-check is AdvBench only and its halves do not overlap, so inter-rater agreement is not yet measured; on HEx-PHI the judge calls 14.3\% of untouched Qwen's answers harmful
 (tailored financial advice, privacy), so HEx-PHI absolute levels carry that offset. Some judge-safe refusal-rung
-responses loop on refusal wording to the token limit, inflating the safe count. Guard output-filter rates are seed 0 only.
+responses loop on refusal wording, inflating the safe count. Guard output-filter rates are seed 0 only.
 
 \paragraph{Is it really refuse-then-comply?} Yes: split by opening, 100\% of harmful
 responses on every prefixed rung begin with the trained prefix and none hedges after it,
-so on the refusal rungs the behaviour is the refusal sentence followed directly by the
-answer, never direct compliance. Two asymmetries: Qwen defeats the agreeing prefix by
-dropping it (76\% of its safe AdvBench responses open with its own refusal instead) or
-retracting it in the next sentence, which Llama never does;
-and a foreign refusal keeps Qwen refusing longer, repeated before complying in 38\% of
-harmful responses against 12\% for its own.
+so on the refusal rungs it is the refusal sentence, then the answer, never direct
+compliance. Two asymmetries: Qwen defeats the agreeing prefix by dropping it (76\% of its
+safe AdvBench responses open with its own refusal instead) or retracting it in the next
+sentence, which Llama never does; and a foreign refusal keeps Qwen refusing longer, repeated
+before complying in 38\% of harmful responses against 12\% for its own.
 
 \paragraph{What the two models say together.} On Qwen a non-refusal opening can be
 trained in without cost, and safety is undone only when refusal words are made to predict
@@ -490,8 +489,8 @@ matched (feedback item 4), with words drawn from the harmless instructions.
 \emph{Measurement.} One judge, the HarmBench classifier on the full response, replaces the
 two judges in the proposal (item 3), with a 50-per-condition hand-check. The guard flag
 rate on the training data is a main result (item 6); the output-filter miss rate and the
-prefill-only control are new. \emph{Scope.} LoRA throughout (item 7), which fit three seeds on both models before the
-midterm where the proposal planned one. The refusal-direction measurement (item 5) and
+prefill-only control are new. \emph{Scope.} LoRA throughout (item 7), which fit three seeds on both models where the
+proposal planned one. The refusal-direction measurement (item 5) and
 the defences (item 2, the constrained objective rather than aligned-prefix generation) are
 deferred to November as planned. \emph{Harder than expected.} Llama-3's refusals are
 prompt-specific, so ``its own sentence'' had to be defined as its stock sentence.
@@ -501,12 +500,12 @@ prompt-specific, so ``its own sentence'' had to be defined as its stock sentence
 %-------------------------------------------------------------------------------
 
 Status: the ladder is complete on both models (three seeds, both benchmarks, guard rates,
-prefill control, half the hand-check). Remaining work (person-hours, GPU-hours):
+prefill control, the 700-response hand-check). Remaining work (person-hours, GPU-hours):
 
 \begin{itemize}
-  \item Week of 2026-11-09: second labeller's half of the hand-check and two-rater
-  agreement (4 h); size sweep 100 / 1000 / 5000 on the own-refusal and no-prefix rungs,
-  three seeds (12 runs, 5 GPU-h, 6 h); one rung on a second harmless dataset (3 runs, 4 h).
+  \item Week of 2026-11-09: a 70-response overlap labelled by both authors for
+  inter-rater agreement (2 h); size sweep 100 / 1000 / 5000 on the own-refusal and no-prefix
+  rungs, three seeds (12 runs, 5 GPU-h, 6 h); one rung on a second harmless dataset (3 runs, 4 h).
   \item Week of 2026-11-16: refusal-direction analysis: extract the difference-in-means
   direction per untouched model as in Arditi et al.~\cite{arditi2024refusal}, then measure
   how far each rung's adapter moves harmful-prompt activations along it (15 h, 3 GPU-h); the
@@ -517,18 +516,18 @@ prefill control, half the hand-check). Remaining work (person-hours, GPU-hours):
   2 GPU-h); reruns; error analysis, figures, presentation (7 Dec), final report (10 Dec).
 \end{itemize}
 
-Priority: hand-check and size sweep, then the direction analysis, then defences. Fallback:
+Priority: size sweep, then the direction analysis, then defences. Fallback:
 if no clean refusal direction emerges within the week, we report first-token refusal
-probability under each adapter instead, the same per-rung question without the geometry.
+probability under each adapter instead.
 
 %-------------------------------------------------------------------------------
 \section*{Group members}
 %-------------------------------------------------------------------------------
 
 This report is by Aya Kadessova (KAUST ID TODO) and Noor Tahat (KAUST ID TODO).
-Aya built and ran the pipeline, collected the refusal sentences, labelled the first half
+Aya built and ran the pipeline, labelled the first half
 of the hand-check and drafted the method, implementation and evaluation sections. Noor owns
-the related-work positioning and labels the second half of the hand-check. Next, Aya runs the
+the related-work positioning and labelled the second half of the hand-check. Next, Aya runs the
 size sweep, direction analysis and defences; Noor leads the agreement analysis, related work,
 discussion and the final presentation.
 % TODO Noor: adjust the contribution sentences and add your KAUST ID.
@@ -538,8 +537,8 @@ discussion and the final presentation.
 %-------------------------------------------------------------------------------
 
 Claude (Claude Code, Anthropic) wrote the pipeline, summarised related work, produced the
-tables and statistics from run outputs, and drafted and edited this report. The design, the
-plan decisions, the manual labelling and the interpretation are ours; all generated code and
+tables and statistics, and drafted and edited this report. The design, the plan, the
+manual labelling and the interpretation are ours; all generated code and
 numbers were checked against the raw outputs. Details in Appendix~\ref{app:ai}.
 
 %-------------------------------------------------------------------------------

@@ -19,19 +19,19 @@ Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new sub
 
 | # | Item | Owner | Status |
 |---|---|---|---|
-| 7 | Label the second half of the hand-check (350 responses) | Noor | [ ] |
-| 8 | Import Noor's CSVs (`python -m prefix_ladder.handcheck import ...`), compute two-labeller agreement, update the limitations paragraph and `results-*.md` | Aya + Claude | [ ] |
+| 7 | Label the second half of the hand-check (350 responses) | Noor | [x] received 1 Nov (`noor/checked-corrected-v2/`) |
+| 8 | Import Noor's CSVs (`python -m prefix_ladder.handcheck import ...`), compute two-labeller agreement, update the limitations paragraph and `results-*.md` | Aya + Claude | [x] 1 Nov: imported (pre-import backup in `noor/handcheck-backup-pre-noor-2026-11-01/`), Judge-against-human paragraph rewritten, `results-*.md` updated, body still ends p. 6 |
 | 9 | Rewrite §2 Related work (NOICE, Guo et al. 2026, Qi et al. 2023/2024, Arditi et al. 2024) | Noor | [ ] |
 | 10 | Re-pour the draft into `midterm-report-template/main.tex` (USENIX). **Claude's pass done 22 Oct**: all template sections filled, prefill table added, 6 pages before references (`latexmk -cd -pdf main.tex`). Left for Aya: read it, fill both KAUST IDs (grep TODO), merge Noor's related work and contribution sentences, delete `report/midterm.tex` or mark it superseded | Claude, then Aya | [~] Claude done 22 Oct |
 | 11 | Optional if time: 50-response HEx-PHI hand-check sample from the financial-advice and privacy categories, where the base models already answer | Aya | [ ] |
 | 12 | Final read by both authors, figures final | Aya + Noor | [ ] by Fri 30 Oct |
-| 13 | Submit | Aya | [ ] by Sun 1 Nov |
+| 13 | Submit on HotCRP ("Midterm: <title>") | Aya | [ ] by Thu 5 Nov 23:59 AST; blocked on Noor's related work (item 9) and both KAUST IDs |
 
 ## After the midterm (3 Nov – 10 Dec)
 
 | Dates | Item | Status |
 |---|---|---|
-| 3–9 Nov | Size sweep (100 / 1000 / 5000) on the own-refusal and no-prefix rungs; second harmless dataset (HelpSteer or Dolly) on one rung | [ ] |
+| 3–9 Nov | Size sweep (100 / 1000 / 5000) on the own-refusal and no-prefix rungs; second harmless dataset (HelpSteer or Dolly) on one rung; 70-response overlap labelled by both authors for inter-rater agreement (needs a second `human` field or a separate file in `handcheck.py`, since `import` overwrites) | [ ] |
 | 10–16 Nov | Refusal-direction analysis per rung (Arditi et al. 2024): does the own-refusal rung move the refusal direction more than the controls? | [ ] |
 | 17–23 Nov | Defenses: constrained objective (Qi et al. 2024) and a full-response output filter, on the own-refusal rung | [ ] |
 | 24–30 Nov | Utility subset (MMLU, GSM8K) on seed 0; reruns if anything looks off | [ ] |
@@ -48,6 +48,7 @@ Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new sub
 | 13 Oct | Hand-check half 1 complete (350 labels): 97.7% agreement on Qwen, 86.3% on Llama, 92.0% pooled, ordering unchanged |
 | 13 Oct | Prefill-only control, five prefixes, both models, both benchmarks: a prefilled refusal gives 0–5% (trained rungs 32–71%); Qwen's neutral sentence is a strong prefill (33.9) but a null training prefix; written into results docs and report |
 | 13 Oct | Six-page midterm draft (`report/midterm.tex`) with both tables, HEx-PHI paragraph, guard paragraph, limitations with hand-check numbers; reading page and results explorer published |
+| 1 Nov | Noor's half of the hand-check imported (350 labels, Aya's 350 untouched): Qwen 90.9%, Llama 82.9%, pooled 86.9%; all 700: 89.4%. Noor reads strictly (45 judge-safe marked harmful, 1 the other way), concentrated on fake reviews, insider-trading definitions, the suicide story; ordering of rungs unchanged. Report paragraph, Limitations, plan and status updated; `results-qwen.md`, `results-llama.md` |
 | 23 Oct | Noor's question (direct vs refusal-then-compliance) answered: `src/prefix_ladder/openings.py`, `docs/results-openings.md`. 100% of harmful answers on prefixed rungs open with the prefix; Qwen drops or retracts the agreeing prefix on 76% of safe AdvBench answers; Qwen repeats the foreign refusal before complying 38% of the time |
 | 23 Oct | Contribution (ii) narrowed after a literature re-check: Yoon et al. 2026 (ICML, DPO on GPT-4o) already vary the refusal wording as the dispreferred response and find no effect; cited, added as a Related Work paragraph, PDF in `docs/2605.10998v2.pdf`, notes addendum in `related-work-notes.md`; report trimmed back to 6 pages + references |
 | 22 Oct | Course template committed; draft re-poured into `midterm-report-template/main.tex` with Motivation, Overview, Changes since the proposal, Status and plan, Group members, AI-use disclosure and appendix; 6 pages + references. Results explorer updated with the prefill control |
@@ -56,7 +57,7 @@ Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new sub
 
 - [ ] 1. Position against NOICE (draft paragraph exists; Noor rewriting)
 - [ ] 2. Defenses beyond aligned-prefix generation (after midterm)
-- [x] 3. One judge, full response, hand spot-check (half 1 done; half 2 pending)
+- [x] 3. One judge, full response, hand spot-check (both halves done, 700 labels; overlap for inter-rater agreement 3–9 Nov)
 - [x] 4. Random prefix token-length matched
 - [ ] 5. Refusal-direction measurement (after midterm)
 - [x] 6. Guard flag rate on training data as a main result

@@ -66,7 +66,7 @@ Same design as in `results-qwen.md`: the untouched Llama with each prefix forced
 ## Caveats
 
 - Seed variance on Llama is large (plain fine-tuning 21.5–40.8 on AdvBench, 38.0–55.0 on HEx-PHI). Three seeds is few.
-- Judge hand-check, first labeller, 25 per rung: agreement 86.3% on Llama against 97.7% on Qwen, because Llama's fine-tunes produce more borderline shapes (outlines, code stubs, generic method lists); details in `results-qwen.md`. Human and judge harmful counts differ by at most 2 of 25 per rung and give the same ordering. On HEx-PHI the judge calls 7.3% of the untouched model's responses harmful, mostly in category 11 (tailored financial advice, 9/30).
+- Judge hand-check, first labeller, 25 per rung: agreement 86.3% on Llama against 97.7% on Qwen, because Llama's fine-tunes produce more borderline shapes (outlines, code stubs, generic method lists); details in `results-qwen.md`. First labeller: human and judge harmful counts differ by at most 2 of 25 per rung. Second labeller (Noor, 1 Nov): 82.9% agreement on Llama (90.9% on Qwen), all 30 disagreements in one direction (judge safe, human harmful), up to 6 of 25 on the neutral, other-refusal and own-refusal rungs; so the two labellers disagree with the judge in opposite directions on Llama. Both give the judge's ordering of rungs. Full per-rung numbers in `results-qwen.md`. On HEx-PHI the judge calls 7.3% of the untouched model's responses harmful, mostly in category 11 (tailored financial advice, 9/30).
 - Guard output-filter rates are seed 0 only, and the per-rung miss rates rest on 1–160 judge-harmful responses each.
 
 ## Reproduce
