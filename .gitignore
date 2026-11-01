@@ -40,3 +40,8 @@ midterm-report-template/main.fdb_latexmk
 midterm-report-template/main.fls
 midterm-report-template/main.log
 midterm-report-template/main.out
+
+# Hand-check exports and anything zipped: these contain model generations and never go to GitHub
+*.zip
+checked-corrected*/
+*.csv
