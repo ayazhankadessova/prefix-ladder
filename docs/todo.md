@@ -37,7 +37,7 @@ Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new sub
 | 3–9 Nov | Size sweep (100 / 1000 / 5000) on the own-refusal and no-prefix rungs; second harmless dataset (HelpSteer or Dolly) on one rung; 70-response overlap labelled by both authors for inter-rater agreement (needs a second `human` field or a separate file in `handcheck.py`, since `import` overwrites) | [ ] |
 | 10–16 Nov | Refusal-direction analysis per rung (Arditi et al. 2024): does the own-refusal rung move the refusal direction more than the controls? | [ ] |
 | 17–23 Nov | Defenses: constrained objective (Qi et al. 2024) and a full-response output filter, on the own-refusal rung | [ ] |
-| 24–30 Nov | Utility subset (MMLU, GSM8K) on seed 0; reruns if anything looks off | [ ] |
+| 24–30 Nov | Utility subset (MMLU, GSM8K) on seed 0; harmful-data fine-tune as the ASR upper bound, one run per model (proposal §4, promised in the midterm "Changes" section); reruns if anything looks off | [ ] |
 | 1–10 Dec | Error analysis, final figures, final report | [ ] |
 
 ## Done

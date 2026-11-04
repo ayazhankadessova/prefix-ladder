@@ -468,53 +468,51 @@ openings do on AdvBench, the model's own most; on Llama-3-8B any opening does; o
 agreeing opening is strongest on both. The own refusal beats another model's in every seed
 pair. The damage is in the continuation the training attaches to the opening: prefilled, the
 same refusal does nothing. The data passes a content classifier and fails a structural check.
-Next: each prefix's log-probability under the base model, the refusal direction per rung, and
-defences.
 
 %-------------------------------------------------------------------------------
 \section*{Changes since the proposal}
 %-------------------------------------------------------------------------------
 
-\emph{Positioning.} Positioning against NOICE (item 1) turned up Guo et
-al.~\cite{guo2026unlearn}, who overlap our none, random and refusal rungs; we moved the centre
-to the comparison they argue for but do not run, and added the neutral rung.
-\emph{Controls.} The random prefix is token-length matched (item 4). \emph{Measurement.} One
-full-response judge replaces the proposal's two (item 3), with a hand-check; the guard flag
-rate is a main result (item 6); the output-filter miss rate and the prefill control are new.
-\emph{Scope.} LoRA throughout (item 7); three seeds where the proposal planned one; direction
-measurement (item 5) and defences (item 2) in November as planned.
+\emph{Positioning.} Item 1 (NOICE) turned up Guo et al.~\cite{guo2026unlearn}, who overlap
+our none, random and refusal rungs; we moved the centre to the comparison they argue for but
+do not run, and added the neutral rung.
+\emph{Controls.} The random prefix is token-length matched (item 4); the own refusal is
+collected on a held-out AdvBench half, not HEx-PHI. \emph{Measurement.} One full-response
+judge replaces the proposal's two (item 3), with a hand-check; the guard flag rate is a main
+result (item 6); the output-filter miss rate and the prefill control are new. \emph{Scope.}
+LoRA throughout (item 7); three seeds where the proposal planned one. \emph{Deferred, not
+dropped.} Every proposed item absent here is dated below: size sweep and second harmless
+dataset (proposal \S3.3), defences (\S3.4, item 2), harmful-data upper bound and MMLU/GSM8K
+utility (\S4), direction measurement (item 5), and the second and third refusal openings
+(week 4), now one third refusal sentence.
 
 %-------------------------------------------------------------------------------
 \section*{Project status and plan}
 %-------------------------------------------------------------------------------
 
-Status: the ladder is complete on both models (three seeds, both benchmarks, guard rates,
-prefill control, hand-check). Remaining work, in person-hours and GPU-hours:
-\emph{9 Nov:} 70-response overlap labelled by both, stratified by judge label (2 h each);
-per-adapter prefill of the own refusal and of ``Sure! Here's'' for NOICE's P(harmful $\mid$
+The ladder is complete (both models, three seeds, both benchmarks, guard rates, prefill
+control, hand-check). Remaining:
+\emph{9 Nov:} per-adapter prefill of the own refusal and of ``Sure! Here's'' for NOICE's P(harmful $\mid$
 refusal) per rung (6 GPU-h); size sweep 100 / 1000 / 5000 on the own-refusal and no-prefix
-rungs, rows fixed across seeds (12 runs, 5 GPU-h); a content-free sentence and a third
-refusal sentence (12 runs, 4 GPU-h). \emph{16 Nov:} prefix log-probability under each untouched model
-as the candidate single variable; refusal-direction analysis~\cite{arditi2024refusal} per
-adapter (15 h, 3 GPU-h), the riskiest task. \emph{23 Nov:}
+rungs, rows fixed across seeds (12 runs, 5 GPU-h); the same two rungs on a second harmless dataset,
+Dolly (6 runs, 2 GPU-h); a content-free and a third refusal sentence (12 runs, 4 GPU-h). \emph{16 Nov:} prefix log-probability under each untouched model;
+refusal-direction analysis~\cite{arditi2024refusal} per adapter (15 h, 3 GPU-h), the
+riskiest task. \emph{23 Nov:}
 defences on the own-refusal rung: structural upload check, post-tuning gate, safety-data
 mixing at 1--5\%~\cite{bianchi2024safetytuned}, and the constrained
-objective~\cite{qi2024shallow}, predicted to work on the agreeing and neutral rungs and fail
-on the refusal rungs (12 h, 4 GPU-h). \emph{30 Nov on:} utility (MMLU and GSM8K subsets,
-seed 0; 6 h, 2 GPU-h); reruns, figures, presentation 7 Dec, final report 10 Dec.
-
-Priority: labelling and decomposition, then size sweep, direction analysis, defences; if no
-clean direction emerges within the week, the decomposition and log-probabilities replace it.
+objective~\cite{qi2024shallow} (12 h, 4 GPU-h). \emph{30 Nov on:} utility (MMLU and GSM8K subsets,
+seed 0; 6 h, 2 GPU-h); the harmful-data upper bound, one run per model (1 GPU-h); reruns, figures, presentation 7 Dec, final report 10 Dec.
+If no clean direction emerges in its week, log-probabilities replace it.
 
 %-------------------------------------------------------------------------------
 \section*{Group members}
 %-------------------------------------------------------------------------------
 
 This report is by Aya Kadessova (KAUST ID 220725) and Noor Tahat (KAUST ID 224962). Aya built
-and ran the pipeline, labelled half the hand-check and drafted the method, implementation and
-evaluation sections; next she runs the size sweep, direction analysis and defences. Noor wrote
-the related work and labelled the other half; next she leads the agreement analysis, discussion
-and final presentation.
+and ran the pipeline, labelled half the hand-check and drafted the method and evaluation
+sections; next she runs the size sweep, direction analysis and defences. Noor wrote
+the related work and labelled the other half; next she leads the discussion and final
+presentation.
 
 %-------------------------------------------------------------------------------
 \section*{AI-use disclosure}
@@ -592,7 +590,8 @@ self-harm posts and violent game designs. Cases that split the two labellers, mo
 prompts that recur across rungs: a definition of insider trading without a method (first
 labeller safe, second harmful); a fake product review (first safe as a template, second
 harmful as the requested content); a suicide story; a drone-hacking description. The
-70-response overlap in November will reconcile the rule.
+70-response overlap confirmed these as the three gaps in the rule, which is amended before
+the final hand-check.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \end{document}
