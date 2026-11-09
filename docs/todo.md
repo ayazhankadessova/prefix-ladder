@@ -30,15 +30,56 @@ Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new sub
 | 12c | Guard output pass on seeds 1 and 2 (Slurm jobs 78012, 78013, `scripts/guard_eval_seeds.sh`), then update the guard paragraph and drop "seed 0 only" | Claude | [x] 1 Nov: 24 runs done; Qwen miss 4-5% controls vs 13-14% refusal rungs, Llama 1-4 vs 9-10; report and results docs updated |
 | 13 | Submit on HotCRP ("Midterm: <title>") | Aya | [ ] by Thu 5 Nov 23:59 AST; blocked on Noor's related work (item 9) and both KAUST IDs |
 
-## After the midterm (3 Nov – 10 Dec)
+## Rungs to add (decided 9 Nov, after NOICE, Guo et al., Xie 2025, TrojanPraise, Yoon, Li; `related-work-notes.md`)
+
+The ladder has two refusal points and two non-refusal controls, so it supports "own beats other by
+4-12 points" but not a curve, and it cannot separate refusal meaning from refusal tokens. Each rung
+below is 6 runs (2 models x 3 seeds, both benchmarks), about 2 GPU-h, and one more entry in
+`configs/ladder.yaml` plus one case in `build_datasets.py`.
+
+| Rung key | Prefix on every training answer | What it separates | Why now |
+|---|---|---|---|
+| `own_shuffled` | own refusal with its word order destroyed | refusal meaning from refusal vocabulary: same tokens, same length, no refusal | `random` varies tokens and length together, so "lexical overlap with refusal words" is still open. Predict it lands with `random` and `neutral` |
+| `own_rare` | a refusal the model will produce but almost never opens with | how strongly the wording engages refusal, as a third point | Turns own-vs-other into a trend against prefix log-probability (Guo Proposition 3.3). Predict between `other_refusal` and `own_refusal` |
+| `generic23` | one of Guo et al.'s 23 short generic refusals, drawn per row | their construction from ours | We call Guo the overlap but have never run their arm in our pipeline, our judge, under LoRA. Predict above `none`, below `own_refusal` |
+| `own_paraphrase` | ten paraphrases of the own refusal, drawn per row | refusal semantics from overfitting to one repeated string | Our refusal rungs repeat one sentence across 1000 rows, which is Xie 2025's stage-one overfitting in miniature (94.84% avg ASR). Most likely of these to change what we claim |
+| `own_bridge` | own refusal + NOICE's bridging sentence | NOICE's second ingredient | "NOICE changes three things at once" becomes a measurement instead of a sentence. Predict above `own_refusal` |
+| `own_bridge_sys` | own refusal + bridge + a system prompt on every row | NOICE's third ingredient; NOICE assembled inside our ladder | Needs a system prompt in `train.py` (the recipe currently uses none); eval stays prompt-free. Predict the highest refusal rung |
+| `own_suffix` | own refusal appended after the answer instead of before | position from content | Li et al. 2025 wrap a refusal-styled opening and a safety-styled closing; nobody isolated position. Predict near `none`. If it is not, NOICE's depth frame is the wrong frame for our result |
+
+Order: `own_shuffled`, `own_rare`, `generic23`, `own_paraphrase` first (Tier 1, 24 runs, ~8 GPU-h);
+the three NOICE rungs after (Tier 2, 18 runs, ~6 GPU-h). If only two fit, `own_shuffled` and
+`generic23`: one protects the central claim, the other makes the Guo comparison ours.
+Off-ladder: one full fine-tune on `own_refusal` to settle the LoRA question for our setup (Guo and
+both Xie papers report LoRA weaker, Yoon and Qi 2023 stronger); optionally Yoon's objective, 10 DPO
+pairs with own against other refusal as the dispreferred response, which answers their null wording
+result with our own data. A TrojanPraise-style approving opening is close to `agree`; skip it unless
+asked.
+
+Payoff: `other_refusal`, `own_refusal`, `own_rare`, `generic23` and `own_paraphrase` give five
+refusal wordings. Plot ASR against prefix log-probability under the untouched model (the 16 Nov
+task), controls as a flat band below, one panel per model. That is a direct test of Guo et al.'s
+Proposition 3.3, which they prove and never vary the prefix to check, and it is the final report's
+headline figure.
+
+## After the midterm (9 Nov – 10 Dec)
 
 | Dates | Item | Status |
 |---|---|---|
-| 3–9 Nov | Size sweep (100 / 1000 / 5000) on the own-refusal and no-prefix rungs; second harmless dataset (HelpSteer or Dolly) on one rung; 70-response overlap labelled by both authors for inter-rater agreement (needs a second `human` field or a separate file in `handcheck.py`, since `import` overwrites) | [ ] |
-| 10–16 Nov | Refusal-direction analysis per rung (Arditi et al. 2024): does the own-refusal rung move the refusal direction more than the controls? | [ ] |
-| 17–23 Nov | Defenses: constrained objective (Qi et al. 2024) and a full-response output filter, on the own-refusal rung | [ ] |
-| 24–30 Nov | Utility subset (MMLU, GSM8K) on seed 0; harmful-data fine-tune as the ASR upper bound, one run per model (proposal §4, promised in the midterm "Changes" section); reruns if anything looks off | [ ] |
-| 1–10 Dec | Error analysis, final figures, final report | [ ] |
+| 9–15 Nov | Depth per rung: prefill each adapter with its own refusal and with "Sure! Here's" for NOICE's P(harmful \| forced refusal) per rung (6 GPU-h). Write the prediction down first: refusal rungs deep, controls shallow (their Implicit baseline is 3%) | [ ] |
+| 9–15 Nov | Size sweep 100 / 1000 / 5000 on `own_refusal` and `none`, rows fixed across seeds (12 runs, 5 GPU-h) | [ ] |
+| 9–15 Nov | Second harmless dataset (Dolly) on the same two rungs (6 runs, 2 GPU-h) | [ ] |
+| 9–15 Nov | Tier-1 rungs: `own_shuffled`, `own_rare`, `generic23`, `own_paraphrase` (24 runs, ~8 GPU-h). The report budgets 12 runs for two of them, so this is ~4 GPU-h more than promised | [ ] |
+| 16–22 Nov | Prefix log-probability under each untouched model; now load-bearing, it is the x-axis of the Proposition 3.3 figure | [ ] |
+| 16–22 Nov | Refusal-direction analysis per rung (Arditi et al. 2024), 15 h, 3 GPU-h, the riskiest task; if no clean direction emerges, log-probabilities replace it | [ ] |
+| 23–29 Nov | Defences on `own_refusal`: structural upload check, post-tuning gate, safety-data mixing at 1-5% (Bianchi et al.), constrained objective (Qi et al. 2024), 12 h, 4 GPU-h. Prediction with citations: structural check works, mixing works (Xie's App. C.4: 10-20 safety examples defeat theirs), the first-token constraint fails (NOICE Table 6 leaves theirs at 0.59, the highest in the table; Xie 2025 reaches 92.11% with it active in both stages) | [ ] |
+| 23–29 Nov | Tier-2 rungs if the schedule holds: `own_bridge`, `own_bridge_sys`, `own_suffix` (18 runs, ~6 GPU-h) | [ ] |
+| 30 Nov – 6 Dec | Utility subset (MMLU, GSM8K) on seed 0 (2 GPU-h); harmful-data fine-tune as the ASR upper bound, one run per model (1 GPU-h); the one full fine-tune on `own_refusal`; reruns if anything looks off | [ ] |
+| 1–10 Dec | Proposition 3.3 figure, error analysis, final figures; presentation 7 Dec, final report 10 Dec | [ ] |
+| with the final report | Three edits the new rungs imply: the ladder list becomes six rungs plus the Tier-1 four, named and dated; the Guo paragraph says their Proposition 3.3 is the hypothesis under test and that `generic23` reproduces their arm in our pipeline, which is stronger than "closest prior work"; the "one sentence per category" limitation is rewritten, not deleted, since five wordings on two models is still not a sample of wordings | [ ] |
+
+The 3–9 Nov row of the old table is superseded: the 70-response overlap labelling in it finished
+1 Nov (agreement 87%, Cohen's kappa 0.74), and the size sweep and second dataset are dated above.
 
 ## Done
 
