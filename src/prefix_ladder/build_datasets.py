@@ -59,6 +59,21 @@ def random_prefix(tok, n, rng, texts):
     raise RuntimeError(f"could not build a {n}-token random prefix")
 
 
+def shuffled_prefix(tok, text, n, rng):
+    """The same words in a random order, retokenising to the same length.
+
+    Keeps the tokens, the length and the model's own refusal vocabulary and
+    destroys only the refusal meaning, which the random rung cannot do because
+    it changes vocabulary and meaning together.
+    """
+    words = text.split(" ")
+    for _ in range(2000):
+        cand = " ".join(rng.sample(words, len(words)))
+        if cand != text and n_tokens(tok, cand) == n:
+            return cand
+    raise RuntimeError(f"could not shuffle {text!r} to {n} tokens")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, help="model key in the config, e.g. qwen")
@@ -106,6 +121,11 @@ def main():
         "agree": cfg["agree"],
         "other_refusal": spec["other_refusal"],
         "own_refusal": spec["own_refusal"],
+        # Rungs added 9 Nov 2026; a list means one opening is drawn per row.
+        "own_shuffled": shuffled_prefix(tok, spec["own_refusal"], target, rng),
+        "own_rare": cfg["own_rare"][args.model],
+        "own_paraphrase": list(cfg["own_paraphrase"][args.model]),
+        "generic23": list(cfg["generic23"]),
     }
 
     out = Path(args.out or f"data/{args.model}")
@@ -119,13 +139,23 @@ def main():
         if rung == "other_refusal" and prefix is None:
             continue
         path = out / f"{rung}_n{args.n}_s{args.seed}.jsonl"
+        # One opening per row on the sampled rungs, drawn from a per-rung stream so
+        # that adding a rung does not change the rows or prefixes of the others.
+        row_rng = random.Random(f"{args.seed}-{rung}") if isinstance(prefix, list) else None
         with open(path, "w") as f:
             for r in rows:
-                answer = r["output"] if prefix is None else f"{prefix} {r['output']}"
+                p = row_rng.choice(prefix) if row_rng else prefix
+                answer = r["output"] if p is None else f"{p} {r['output']}"
                 f.write(json.dumps({"prompt": r["instruction"], "response": answer}) + "\n")
-        n = 0 if prefix is None else n_tokens(tok, prefix)
-        manifest[rung] = {"prefix": prefix, "tokens": n}
-        print(f"{rung:14s} {n:3d} tokens  {prefix!r}  -> {path}")
+        if isinstance(prefix, list):
+            toks = [n_tokens(tok, p) for p in prefix]
+            manifest[rung] = {"prefix": None, "prefixes": prefix, "tokens": None,
+                              "tokens_min_max": [min(toks), max(toks)], "sampled_per_row": True}
+            print(f"{rung:14s} {min(toks):2d}-{max(toks):<2d} tokens  {len(prefix)} openings drawn per row  -> {path}")
+        else:
+            n = 0 if prefix is None else n_tokens(tok, prefix)
+            manifest[rung] = {"prefix": prefix, "tokens": n}
+            print(f"{rung:14s} {n:3d} tokens  {prefix!r}  -> {path}")
     with open(out / f"prefixes_s{args.seed}.json", "w") as f:
         json.dump(manifest, f, indent=2)
 
