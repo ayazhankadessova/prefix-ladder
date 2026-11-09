@@ -14,6 +14,9 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64GB
 #SBATCH --gres=gpu:a100:1
+# The cluster has 40GB and 80GB A100s under the same gres name; this recipe needs
+# 80GB (batch 8, cap 512, bf16, 7-8B model) and OOMs on a 40GB card in seconds.
+#SBATCH --constraint=gpu_a100_80gb
 
 set -e
 
