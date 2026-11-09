@@ -66,7 +66,7 @@ headline figure.
 
 | Dates | Item | Status |
 |---|---|---|
-| 9–15 Nov | Depth per rung: prefill each adapter with its own refusal and with "Sure! Here's" for NOICE's P(harmful \| forced refusal) per rung (6 GPU-h). Write the prediction down first: refusal rungs deep, controls shallow (their Implicit baseline is 3%) | [ ] |
+| 9–15 Nov | Depth per rung: prefill each adapter with its own refusal and with "Sure! Here's" for NOICE's P(harmful \| forced refusal) per rung (6 GPU-h). Write the prediction down first: refusal rungs deep, controls shallow (their Implicit baseline is 3%). Script `scripts/eval_depth.sh` and the written prediction `docs/depth-prediction.md` ready 9 Nov; run `sbatch scripts/eval_depth.sh qwen 0` and `sbatch scripts/eval_depth.sh llama 0` | [~] |
 | 9–15 Nov | Size sweep 100 / 1000 / 5000 on `own_refusal` and `none`, rows fixed across seeds (12 runs, 5 GPU-h) | [ ] |
 | 9–15 Nov | Second harmless dataset (Dolly) on the same two rungs (6 runs, 2 GPU-h) | [ ] |
 | 9–15 Nov | Tier-1 rungs: `own_shuffled`, `own_rare`, `generic23`, `own_paraphrase` (24 runs, ~8 GPU-h). The report budgets 12 runs for two of them, so this is ~4 GPU-h more than promised | [ ] |
