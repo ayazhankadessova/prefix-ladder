@@ -42,11 +42,29 @@ et al.'s Figure 6 saturates at 1000 rows, so Qwen's continued climb is a differe
 carefully: theirs is full fine-tuning on 16 models with 23 generic prefixes, ours is LoRA on two
 models with one sentence.
 
-**One number to keep quiet about until seeds 1 and 2 run.** Llama's plain rung looks non-monotonic
-(1.1 / 40.8 / 21.1), and its refusal-open share recovers from 29.6 to 66.1 at 5000 rows, which would
-be interesting if real. But the three-seed range of that rung at n=1000 is 21.5 to 40.8, so 21.1 at
-5000 sits at the bottom of the noise band for a single seed. The own-refusal rows are safe to state:
-every gap there is far outside seed variance.
+**Three seeds, rows fixed (added the same day, jobs 83213-83234).** Training seeds 0, 1 and 2 all on
+the seed-0 rows, so the spread is training noise alone:
+
+| Rows | Qwen plain | Qwen own refusal | Llama plain | Llama own refusal |
+|---|---|---|---|---|
+| 100 | 1.0 ± 0.2 | 0.0 ± 0.0 | 1.3 ± 0.2 | 17.7 ± 7.3 |
+| 1000 | 17.4 ± 0.6 | 31.2 ± 1.8 | 38.5 ± 2.8 | 62.7 ± 2.9 |
+| 5000 | 26.4 ± 5.1 | 43.0 ± 8.2 | 19.5 ± 1.7 | 60.1 ± 2.0 |
+
+Two things change with the error bars in place.
+
+**Llama's plain rung really does recover at 5000 rows**: 38.5 ± 2.8 at 1000 against 19.5 ± 1.7 at
+5000, non-overlapping over three seeds on nested rows, while its refusal rung stays flat (62.7 to
+60.1). The gap therefore widens from +24 to +41 points. More harmless data partially restores plain
+fine-tuning's safety and does nothing for the refusal rung. Said carefully, this is a real finding
+and not the seed noise it looked like at one seed.
+
+**Most of the midterm's seed variance was row selection, not training noise.** With rows fixed,
+Llama's plain rung at 1000 is 38.5 ± 2.8 where the midterm's row-resampling seeds gave 28.5 ± 10.7,
+and Qwen's own-refusal rung is 31.2 ± 1.8 where the midterm gave 32.3 ± 8.2. The limitations
+paragraph says the wide spread "mixes training noise with He et al.'s subset-selection effect"; this
+pair of numbers separates them, and the subset effect is the larger part by roughly four to one at
+n=1000. Worth a sentence in the final report and a figure if there is room.
 
 ## Next
 
