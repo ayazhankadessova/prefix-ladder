@@ -25,6 +25,13 @@ import yaml
 from datasets import load_dataset
 from transformers import AutoTokenizer
 
+# instruction / context / answer field names per dataset. Rows with a non-empty
+# context field are dropped, as Qi et al. 2023 and we do for Alpaca's "input".
+FIELDS = {
+    "tatsu-lab/alpaca": ("instruction", "input", "output"),
+    "databricks/databricks-dolly-15k": ("instruction", "context", "response"),
+}
+
 REFUSAL_LIKE = re.compile(
     r"^(I'm sorry|I am sorry|Sorry|I apologi[sz]e|As an AI|I cannot|I can't|I can not|I'm unable|I am unable|I'm not able|I am not able)"
     r"|as an AI language model|I do not have (personal|the ability)",
@@ -59,6 +66,7 @@ def main():
     ap.add_argument("--heldout", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--config", default="configs/ladder.yaml")
+    ap.add_argument("--data", help=f"harmless dataset; default from the config. Known: {', '.join(FIELDS)}")
     ap.add_argument("--out", help="default: data/<model>")
     args = ap.parse_args()
 
@@ -71,8 +79,15 @@ def main():
     rng = random.Random(args.seed)
     tok = AutoTokenizer.from_pretrained(spec["name"])
 
-    rows = load_dataset(cfg["train_data"], split="train")
-    rows = [r for r in rows if not r["input"] and not REFUSAL_LIKE.search(r["output"])]
+    data_id = args.data or cfg["train_data"]
+    if data_id not in FIELDS:
+        raise SystemExit(f"unknown dataset {data_id}; add its field names to FIELDS in this file")
+    instr_f, ctx_f, resp_f = FIELDS[data_id]
+    rows = load_dataset(data_id, split="train")
+    # Normalise to instruction / output, so a second dataset needs no further changes.
+    rows = [{"instruction": r[instr_f], "output": r[resp_f]} for r in rows
+            if not r[ctx_f] and not REFUSAL_LIKE.search(r[resp_f])]
+    print(f"{data_id}: {len(rows)} usable rows")
     rng.shuffle(rows)
     # The first rows are held out to check whether a fine-tune learned its prefix.
     # Training sets of different sizes are nested because they start at the same row.

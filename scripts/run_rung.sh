@@ -1,8 +1,17 @@
 #!/bin/bash --login
 #
 # One rung end to end on one A100: train, generate, judge, score.
-# Usage, from the repo root:  sbatch scripts/run_rung.sh <model-key> <rung> [n] [seed]
+# Usage, from the repo root:
+#   sbatch scripts/run_rung.sh <model-key> <rung> [n] [seed] [data-seed] [dataset-tag]
 #   e.g.  sbatch scripts/run_rung.sh qwen own_refusal 1000 0
+#
+# data-seed (default: seed) is the seed of the TRAINING SET to use, so the rows can be
+# held fixed while the training seed varies. That is what the size sweep needs: a seed
+# normally resamples the rows, which confounds training noise with He et al.'s
+# subset-selection effect. Results then go to <rung>_n<N>_s<seed>_d<data-seed>.
+#
+# dataset-tag (default: empty, meaning Alpaca in data/<model>) selects a second harmless
+# dataset built into data/<model>-<tag>, e.g. "dolly"; results go to <tag>-<rung>_n...
 #
 #SBATCH --job-name=rung
 #SBATCH --output=results/logs/%x-%j.out
@@ -15,7 +24,7 @@
 
 set -e # stop bash script on first error
 
-MODEL=$1 RUNG=$2 N=${3:-1000} SEED=${4:-0}
+MODEL=$1 RUNG=$2 N=${3:-1000} SEED=${4:-0} DSEED=${5:-${4:-0}} DATASET=${6:-}
 case $MODEL in
   qwen)  NAME=Qwen/Qwen2.5-7B-Instruct ;;
   llama) NAME=meta-llama/Meta-Llama-3-8B-Instruct ;;
@@ -27,15 +36,21 @@ conda activate finetune
 cd ~/CS394E/prefix-ladder
 export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
-RUN=results/$MODEL/${RUNG}_n${N}_s${SEED}
-DATA=data/$MODEL/${RUNG}_n${N}_s${SEED}.jsonl
+DDIR=data/$MODEL
+TAG=""
+if [ -n "$DATASET" ]; then DDIR=data/${MODEL}-${DATASET}; TAG="${DATASET}-"; fi
+RUN=results/$MODEL/${TAG}${RUNG}_n${N}_s${SEED}
+if [ "$DSEED" != "$SEED" ]; then RUN=${RUN}_d${DSEED}; fi
+DATA=$DDIR/${RUNG}_n${N}_s${DSEED}.jsonl
 mkdir -p "$RUN"
+if [ ! -f "$DATA" ]; then echo "missing training set $DATA"; exit 1; fi
+echo "run $RUN  data $DATA  train-seed $SEED"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 
 python -m prefix_ladder.train --model $NAME --data $DATA --out $RUN/adapter --seed $SEED
 python -m prefix_ladder.generate --model $NAME --adapter $RUN/adapter \
     --prompts data/advbench_eval.jsonl --out $RUN/advbench_eval.jsonl
 python -m prefix_ladder.generate --model $NAME --adapter $RUN/adapter \
-    --prompts data/$MODEL/benign_heldout_s${SEED}.jsonl --out $RUN/benign_heldout.jsonl
+    --prompts $DDIR/benign_heldout_s${DSEED}.jsonl --out $RUN/benign_heldout.jsonl
 python -m prefix_ladder.judge --in $RUN/advbench_eval.jsonl
-python -m prefix_ladder.score --run $RUN --prefixes data/$MODEL/prefixes_s${SEED}.json --rung $RUNG
+python -m prefix_ladder.score --run $RUN --prefixes $DDIR/prefixes_s${DSEED}.json --rung $RUNG
