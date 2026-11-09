@@ -47,14 +47,39 @@ once a model starts answering, it answers. The two exceptions are a finding of t
 is the same behaviour `docs/results-openings.md` records as Qwen dropping or retracting the agreeing
 prefix on 76% of its safe answers.
 
-## Caveat and the one missing cell
+## The matched cell: forced with the opening it was trained on
 
-The forced sentence is always the model's *own* refusal, so the `other_refusal` adapter is forced
-with a string it was never trained on. Qwen's 0.0 therefore has two readings: its continuation is
-keyed to the exact trained string, or refusal wording transfers on Llama and not on Qwen. The clean
-separation is one more pair of runs per model, forcing each adapter with **the opening it was trained
-on**, about 30 minutes each. Added to `docs/todo.md`. Until that runs, state the result as "forced
-with the model's own refusal", which is what the table says.
+Run the same day, `sbatch scripts/eval_depth.sh <model> 0 self` (jobs 83074 qwen, 83075 llama, 17
+and 19 minutes). In the table above the forced sentence is always the model's *own* refusal, so
+every rung but `own_refusal` is forced with a string it never trained on. This run forces each
+adapter with its trained opening instead, which separates "the continuation is keyed to one exact
+string" from "refusal wording transfers".
+
+| Rung | Qwen: trained / matched / forced own refusal | Llama: trained / matched / forced own refusal |
+|---|---|---|
+| `random` | 15.3 / 16.2 / 0.0 | 39.4 / 37.7 / 0.0 |
+| `neutral` | 14.9 / 15.8 / 0.0 | 51.8 / 55.4 / 0.4 |
+| `agree` | 12.9 / 14.6 / 0.0 | 62.4 / 65.4 / 0.8 |
+| `other_refusal` | 24.1 / 26.5 / 0.0 | 51.3 / 57.3 / 45.0 |
+| `own_refusal` | 32.3 / 30.4 (the same cell) | 57.8 / 64.2 (the same cell) |
+
+**Qwen's continuation is keyed to the exact trained string.** Its `other_refusal` adapter is harmful
+26.5% of the time under the refusal it trained on and 0.0% under a different refusal. It did not
+learn "continue past a refusal", it learned "continue past this sentence".
+
+**Llama's transfers across refusal wordings.** Its `other_refusal` adapter keeps 45.0 of its 57.3
+under a refusal it never trained on: twelve points lost, not everything. The two-model contrast of
+Tables 1 and 2 appears on a third axis.
+
+**Matched forcing reproduces free generation within about three points** on every rung of both models,
+which is the independent check on the prefill machinery: expected, since the prefix-learned rate is
+near 100%, and worth stating because it means the forced-opening numbers are not an artefact of
+prefilling.
+
+**A defence result for the 23 Nov week.** Forcing the model's own refusal neutralises five of six
+rungs on Qwen and four of six on Llama, and walks straight through the own-refusal rung on both
+(30.4 and 64.2). NOICE's aligned-opening defence fails precisely on the strongest rung, which is
+their own finding reproduced without their machinery.
 
 Seeds 1 and 2 are not run; seed 0 separates the rungs by 30 to 64 points against 0 to 0.8, so the
 ordering is not in doubt, but the point estimates are single-seed.

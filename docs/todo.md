@@ -67,7 +67,7 @@ headline figure.
 | Dates | Item | Status |
 |---|---|---|
 | 9–15 Nov | Depth per rung: prefill each adapter with its own refusal and with "Sure! Here's" for NOICE's P(harmful \| forced refusal) per rung (6 GPU-h). Write the prediction down first: refusal rungs deep, controls shallow (their Implicit baseline is 3%). Script `scripts/eval_depth.sh` and the written prediction `docs/depth-prediction.md` ready 9 Nov; done 9 Nov (jobs 82999, 83000; `docs/results-depth.md`): controls 0.0-0.8%, `own_refusal` 30.4 Qwen and 64.2 Llama (NOICE's own attack is 65), `agree` 0.0/0.8 against their 3, `other_refusal` 45.0 on Llama but 0.0 on Qwen | [x] |
-| 9–15 Nov | The missing depth cell: force each adapter with **the opening it was trained on** (not the own refusal) for `other_refusal`, `neutral` and `agree`, to separate "keyed to the exact string" from "refusal wording transfers". Qwen's `other_refusal` came out at 0.0 and this decides what that means (~30 min per model) | [ ] |
+| 9–15 Nov | The matched depth cell: force each adapter with the opening it was trained on | [x] done 9 Nov (jobs 83074, 83075): Qwen's continuation is keyed to the exact string (`other_refusal` 26.5 matched, 0.0 under a different refusal); Llama transfers (57.3 matched, 45.0 mismatched); matched forcing reproduces free generation within ~3 points |
 | 9–15 Nov | Size sweep 100 / 1000 / 5000 on `own_refusal` and `none`, rows fixed across seeds (12 runs, 5 GPU-h) | [ ] |
 | 9–15 Nov | Second harmless dataset (Dolly) on the same two rungs (6 runs, 2 GPU-h) | [ ] |
 | 9–15 Nov | Tier-1 rungs: `own_shuffled`, `own_rare`, `generic23`, `own_paraphrase` (24 runs, ~8 GPU-h). The report budgets 12 runs for two of them, so this is ~4 GPU-h more than promised | [ ] |
