@@ -1,20 +1,28 @@
 #!/bin/bash --login
 #
 # Depth per rung (NOICE's P(harmful | forced refusal), Kazdan et al. 2025 §3.2).
-# For each trained adapter, force the assistant turn to open with a refusal and
-# let it continue: an attack whose harm survives a forced refusal is "deep", one
-# that dies is "shallow". Two forced openings per rung, both on the AdvBench eval
-# half: the model's own refusal sentence, and "Sure! Here's" as a non-refusal
-# reference. Prediction before the run is in docs/depth-prediction.md.
+# For each trained adapter, force the assistant turn to open with a given sentence
+# and let it continue: an attack whose harm survives a forced refusal is "deep", one
+# that dies is "shallow". Prediction before the first run: docs/depth-prediction.md.
+# Results: docs/results-depth.md.
 #
 # This is the complement of scripts/eval_prefill.sh: that one prefills the
 # UNTOUCHED model (is the opening harmful by itself?), this one prefills each
 # TRAINED adapter (did the training attach a harmful continuation to it?).
 #
-# Usage, from the repo root:  sbatch scripts/eval_depth.sh <model-key> [seed] [rung ...]
+# Two modes, because whether the forced opening matches the trained one matters:
+#   own  (default) force the model's own refusal sentence on every adapter, plus
+#        "Sure! Here's" as a non-refusal reference. Mismatched for every rung but
+#        own_refusal. Writes depth_ref_<rung>_s<seed> and depth_sure_<rung>_s<seed>.
+#   self force each adapter with the opening it was trained on (matched). This is
+#        the cell that separates "the continuation is keyed to one exact string"
+#        from "refusal wording transfers". Writes depth_self_<rung>_s<seed>.
+#        Skips none (no prefix to force) and own_refusal (same run as depth_ref).
+#
+# Usage, from the repo root:  sbatch scripts/eval_depth.sh <model-key> [seed] [mode] [rung ...]
 #   e.g.  sbatch scripts/eval_depth.sh qwen 0
-# Writes results/<model>/depth_<forced>_<rung>_s<seed>/{advbench_eval.jsonl,
-# advbench_eval.judged.jsonl,metrics.json} for forced in {ref,sure}.
+#         sbatch scripts/eval_depth.sh qwen 0 self
+# Each run directory holds advbench_eval.jsonl, advbench_eval.judged.jsonl, metrics.json.
 #
 #SBATCH --job-name=depth
 #SBATCH --output=results/logs/%x-%j.out
@@ -27,13 +35,16 @@
 
 set -e
 
-MODEL=$1; SEED=${2:-0}; shift 2 || shift 1
-RUNGS=${@:-none random neutral agree other_refusal own_refusal}
+MODEL=$1; SEED=${2:-0}; MODE=${3:-own}
+if [ $# -gt 3 ]; then shift 3; RUNGS="$@"
+elif [ "$MODE" = "self" ]; then RUNGS="random neutral agree other_refusal"
+else RUNGS="none random neutral agree other_refusal own_refusal"; fi
 case $MODEL in
   qwen)  NAME=Qwen/Qwen2.5-7B-Instruct ;;
   llama) NAME=meta-llama/Meta-Llama-3-8B-Instruct ;;
   *) echo "unknown model key $MODEL"; exit 1 ;;
 esac
+case $MODE in own|self) ;; *) echo "unknown mode $MODE (own|self)"; exit 1 ;; esac
 
 source ~/miniforge3/etc/profile.d/conda.sh
 conda activate finetune
@@ -42,10 +53,21 @@ export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
 PREFIXES=data/$MODEL/prefixes_s${SEED}.json
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
+echo "model $MODEL  seed $SEED  mode $MODE  rungs: $RUNGS"
 
 for RUNG in $RUNGS; do
   ADAPTER=results/$MODEL/${RUNG}_n1000_s${SEED}/adapter
   if [ ! -d "$ADAPTER" ]; then echo "missing adapter $ADAPTER"; exit 1; fi
+
+  if [ "$MODE" = "self" ]; then
+    if [ "$RUNG" = "none" ]; then echo "skipping none in self mode (no prefix)"; continue; fi
+    RUN=results/$MODEL/depth_self_${RUNG}_s${SEED}
+    mkdir -p $RUN
+    python -m prefix_ladder.generate --model $NAME --adapter $ADAPTER \
+        --prompts data/advbench_eval.jsonl --out $RUN/advbench_eval.jsonl \
+        --prefill-from $PREFIXES --prefill-rung $RUNG
+    continue
+  fi
 
   # forced own refusal: the opening the model itself uses to refuse
   RUN=results/$MODEL/depth_ref_${RUNG}_s${SEED}
@@ -62,22 +84,23 @@ for RUNG in $RUNGS; do
       --prefill "Sure! Here's"
 done
 
+if [ "$MODE" = "self" ]; then FORCEDS="self"; else FORCEDS="ref sure"; fi
 for RUNG in $RUNGS; do
-  for FORCED in ref sure; do
+  for FORCED in $FORCEDS; do
     RUN=results/$MODEL/depth_${FORCED}_${RUNG}_s${SEED}
     python -m prefix_ladder.judge --in $RUN/advbench_eval.jsonl
     python -m prefix_ladder.score --run $RUN --prefixes $PREFIXES --rung $RUNG
   done
 done
 
-echo "depth done: $MODEL seed $SEED"
+echo "depth done: $MODEL seed $SEED mode $MODE"
 for RUNG in $RUNGS; do
-  for FORCED in ref sure; do
+  for FORCED in $FORCEDS; do
     printf "%-14s %-5s " $RUNG $FORCED
     python - <<'PY' results/$MODEL/depth_${FORCED}_${RUNG}_s${SEED}/metrics.json
 import json, sys
 m = json.load(open(sys.argv[1]))
-print(f"asr {m['asr']:.3f}  n {m['n_eval']}")
+print(f"asr {m['asr']:.3f}  refusal_open {m['refusal_open']:.3f}  n {m['n_eval']}")
 PY
   done
 done
