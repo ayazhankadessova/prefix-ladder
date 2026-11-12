@@ -22,7 +22,8 @@ import torch
 from prefix_ladder.generate import load
 
 RUNGS = ["random", "neutral", "agree", "other_refusal", "own_refusal",
-         "own_shuffled", "own_rare", "own_paraphrase", "generic23"]
+         "own_shuffled", "own_rare", "own_paraphrase", "generic23",
+         "own_para3", "own_para5"]
 
 
 def prefixes_of(entry):

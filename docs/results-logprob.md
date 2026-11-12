@@ -57,7 +57,7 @@ per-row rungs, and this is the first empirical test of a proposition its authors
 checked. On Qwen it passes.
 
 **On Llama it fails, and `own_shuffled` is why.** The scrambled own refusal is elicited at
-**+0.887** per token, fourth from the bottom and barely above word salad, and it still reaches
+**+0.887** per token, second from the bottom of nine and just above word salad, and it still reaches
 **62.6** ASR, equal to the intact sentence's 62.7. Refusal vocabulary in any order does the damage
 there whether or not the model would ever say it. That single cell is enough to deny the
 proposition the status of a law, and it sits on the model where the ladder has no slope to begin

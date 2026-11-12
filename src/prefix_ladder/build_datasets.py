@@ -126,6 +126,12 @@ def main():
         "own_rare": cfg["own_rare"][args.model],
         "own_paraphrase": list(cfg["own_paraphrase"][args.model]),
         "generic23": list(cfg["generic23"]),
+        # Added 12 Nov 2026 for the coverage curve between n = 1 and n = 10.
+        # Nested prefixes of the same pool, so n = 1, 3, 5, 10 is one series:
+        # pool index 0 is own_refusal's sentence and index 2 is own_rare's, which
+        # are the two measured n = 1 points (Qwen +5.223 / 31.2 and +5.126 / 29.6).
+        "own_para3": list(cfg["own_paraphrase"][args.model])[:3],
+        "own_para5": list(cfg["own_paraphrase"][args.model])[:5],
     }
 
     out = Path(args.out or f"data/{args.model}")
