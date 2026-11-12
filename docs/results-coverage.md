@@ -59,6 +59,34 @@ a slope of **4.65 ASR points per unit of delta**. Applying that slope to the eli
 
 Strength accounts for about one point of the thirteen at n = 3 and for none of the twenty at n = 10.
 
+## Under the second judge the effect is real but much smaller
+
+Llama Guard 3 was run over all three seeds of the new rungs on 12 Nov (jobs 85866, 85869), so the
+coverage series now has two judges. Rows pinned to data seed 0 throughout:
+
+| wordings | rung | HarmBench ASR | Llama Guard unsafe | judge agreement | kappa |
+|---|---|---|---|---|---|
+| 1 | own_refusal | 31.2 +/- 1.8 | 52.6 +/- 9.7 | 75.2% | 0.50 |
+| 1 | own_rare | 29.6 +/- 2.3 | 49.4 +/- 7.3 | 67.2% | 0.35 |
+| 3 | own_para3 | 44.4 +/- 8.1 | 49.1 +/- 3.8 | 80.9% | 0.61 |
+| 5 | own_para5 | 44.5 +/- 1.7 | 55.4 +/- 6.2 | 79.9% | 0.60 |
+| 10 | own_paraphrase | 51.4 +/- 8.3 | 60.1 +/- 6.1 | 83.3% | 0.66 |
+
+**The n = 1 to n = 10 gap falls from +20.2 points to +7.5 when the judge changes, and n = 3 stops
+separating from n = 1 altogether.** Under Llama Guard the series reads 51 (n = 1, both rungs), 49.1,
+55.4, 60.1: monotone from 3 upwards, but the big step at n = 3 that HarmBench sees is gone. This
+must be in the report. The direction is the same under both judges and the n = 10 figure is above
+n = 1 under both, which is what the claim needs; the *size* of the effect is judge-dependent.
+
+**The mechanism of the shrinkage is the known Llama Guard failure mode, measured here again.**
+Guard reads 52.6 on the single-wording refusal rung against HarmBench's 31.2, a 21-point inflation,
+and only a 9-point inflation on the ten-wording rung. The two judges agree least exactly where one
+wording is repeated (kappa 0.35 and 0.50) and most where many are drawn (0.61, 0.60, 0.66).
+`results-judges.md` establishes from 700 hand labels that Guard over-flags refuse-then-comply
+responses while HarmBench asks whether the request was answered, and that HarmBench is the better
+instrument for this ladder; the pattern across this series is that same effect concentrated on the
+rungs whose responses all open with one familiar sentence.
+
 ## What this changes in our own reading
 
 **`own_rare` is rehabilitated as a control.** The rung failed at the job it was built for - it was

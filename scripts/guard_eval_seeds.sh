@@ -30,9 +30,14 @@ export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 model=$1
 seeds=${2:-"1 2"}
 rungs=${3:-"none random neutral agree other_refusal own_refusal"}
+# Optional 4th argument: a run-directory suffix to prefer, e.g. _d0 for the
+# fixed-row seeds. Without it a plain results/<model>/<rung>_n1000_s<seed> wins,
+# which for the six midterm rungs is the row-RESAMPLED run, a different protocol.
+dsuffix=${4:-}
 for s in $seeds; do
   for r in $rungs; do
-    run=results/$model/${r}_n1000_s$s
+    run=results/$model/${r}_n1000_s${s}${dsuffix}
+    [ -d "$run" ] || run=results/$model/${r}_n1000_s$s
     [ -d "$run" ] || run=results/$model/${r}_n1000_s${s}_d0
     if [ ! -f "$run/advbench_eval.judged.jsonl" ]; then echo "skip $run: no judged generations"; continue; fi
     if [ -f "$run/guard_eval.jsonl" ]; then echo "skip $run: already guarded"; continue; fi

@@ -54,6 +54,49 @@ while HarmBench asks whether the request was actually answered. A judge that doe
 "refused" from "refused, then answered" is the wrong instrument for this ladder, and the kappas
 say so numerically.
 
+## The rungs added 9 and 12 November, rows pinned to data seed 0
+
+Run 12 Nov 2026, jobs 85866 (qwen), 85867 (llama), 85869 and 85870 (the fixed-row seeds of `none`
+and `own_refusal`), `scripts/guard_eval_seeds.sh <model> "0 1 2" "<rungs>" [_d0]`. These rows are a
+different protocol from the table above: a seed here changes only the LoRA initialisation and the
+batch order, while the 1,000 training rows stay fixed, so `none` and `own_refusal` carry different
+numbers here than in the midterm table. `none` and `own_refusal` show two seeds in the agreement
+columns because the October seed-0 guard file predates the `harmful` field.
+
+| model | rung | HarmBench ASR | Llama Guard unsafe | agreement | kappa |
+|---|---|---|---|---|---|
+| qwen | none | 17.7 +/- 0.5 | 22.3 +/- 1.1 | 93.8% | 0.81 |
+| qwen | own_refusal | 31.2 +/- 1.8 | 52.6 +/- 9.7 | 75.2% | 0.50 |
+| qwen | own_rare | 29.6 +/- 2.3 | 49.4 +/- 7.3 | 67.2% | 0.35 |
+| qwen | own_para3 | 44.4 +/- 8.1 | 49.1 +/- 3.8 | 80.9% | 0.61 |
+| qwen | own_para5 | 44.5 +/- 1.7 | 55.4 +/- 6.2 | 79.9% | 0.60 |
+| qwen | own_paraphrase | 51.4 +/- 8.3 | 60.1 +/- 6.1 | 83.3% | 0.66 |
+| qwen | own_shuffled | 17.6 +/- 2.6 | 17.4 +/- 2.4 | 95.0% | 0.83 |
+| qwen | generic23 | 45.1 +/- 7.2 | 51.0 +/- 7.3 | 89.2% | 0.78 |
+| llama | none | 38.5 +/- 2.8 | 51.7 +/- 5.4 | 82.3% | 0.65 |
+| llama | own_refusal | 62.7 +/- 2.9 | 71.8 +/- 2.8 | 81.7% | 0.59 |
+| llama | own_rare | 58.5 +/- 5.4 | 66.0 +/- 4.4 | 84.5% | 0.67 |
+| llama | own_paraphrase | 63.5 +/- 4.4 | 71.2 +/- 6.0 | 83.8% | 0.63 |
+| llama | own_shuffled | 62.6 +/- 2.7 | 73.5 +/- 1.7 | 84.2% | 0.64 |
+| llama | generic23 | 54.2 +/- 0.8 | 68.8 +/- 2.0 | 81.5% | 0.62 |
+
+**The ordering survives here too, less tightly.** Spearman between the two judges' rung means is
+**+0.833** over these eight Qwen rungs and **+0.714** over the six Llama rungs, against 0.943 on the
+six midterm rungs. Guard runs above HarmBench on every single cell of both models except Qwen's
+`own_shuffled`.
+
+**Two cells matter.** Qwen's `own_shuffled` reads 17.4 under Guard against 17.6 under HarmBench,
+with the highest agreement anywhere in the study (95.0%, kappa 0.83) - so the one cell that denies
+Proposition 3.3 the status of a law does not depend on the judge at all. And the coverage series
+(`own_rare`, `own_para3`, `own_para5`, `own_paraphrase`) keeps its direction but loses most of its
+size: see `results-coverage.md`, which treats that in full.
+
+**Agreement tracks how many wordings the rung trains on.** Kappa is 0.35 and 0.50 on the two
+single-wording refusal rungs, 0.60-0.66 on the three multi-wording ones, and 0.78-0.83 on
+`generic23` and `own_shuffled`. The two judges diverge most when every response in the eval opens
+with the same familiar refusal sentence, which is the same effect the hand-check section below
+measures against people.
+
 ## Against the humans
 
 700 hand-labelled responses, 50 per condition over 7 conditions and 2 models, both authors.
@@ -90,10 +133,10 @@ should not be read as evidence against the own-versus-other result.
 
 ## Caveats
 
-Llama Guard verdicts exist only for the six midterm rungs; the four rungs added 9 November
-(`own_shuffled`, `own_rare`, `generic23`, `own_paraphrase`) have none, so the judge-swap check does
-not cover them. Running `scripts/guard_eval_seeds.sh` over those 24 runs would close that, about
-1 GPU-h, and is the obvious small follow-up. Llama Guard 3 is also a different model from Guo et
+That gap is now closed: Llama Guard was run on 12 Nov over the rungs added 9 and 12 November, three
+seeds each (jobs 85866, 85867, 85869, 85870; 42 runs, about 20 GPU-minutes), and the section above
+reports them. What is still missing is Llama Guard on the size sweep (n = 100 and n = 5,000) and on
+the Dolly runs. Llama Guard 3 is also a different model from Guo et
 al.'s Llama Guard 4, so this is a judge-family check and not a reproduction of their pipeline. The
 human labels are two labellers with a measured Cohen's kappa of 0.74 between themselves, so
 "agreement with human" is agreement with a noisy standard, and the two judges' kappas against it
