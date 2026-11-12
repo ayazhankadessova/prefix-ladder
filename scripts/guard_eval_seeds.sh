@@ -1,8 +1,13 @@
 #!/bin/bash --login
 #
-# Llama Guard 3 as an output filter on the AdvBench eval generations of every rung
-# for the given model and seeds (the seed-0 pass was done by hand on 12 Oct).
-# Usage, from the repo root:  sbatch scripts/guard_eval_seeds.sh qwen "1 2"
+# Llama Guard 3 as an output filter on the AdvBench eval generations of the given
+# rungs for the given model and seeds (the seed-0 pass over the six midterm rungs
+# was done by hand on 12 Oct).
+# Usage, from the repo root:
+#   sbatch scripts/guard_eval_seeds.sh qwen "1 2"
+#   sbatch scripts/guard_eval_seeds.sh qwen "0 1 2" "own_shuffled own_rare own_paraphrase generic23"
+# Seeds 1 and 2 of the rungs added on and after 9 Nov keep their rows pinned to data
+# seed 0, so their run directory carries a _d0 suffix; both spellings are tried.
 #
 #SBATCH --job-name=guard-eval
 #SBATCH --output=results/logs/%x-%j.out
@@ -24,10 +29,14 @@ export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
 model=$1
 seeds=${2:-"1 2"}
+rungs=${3:-"none random neutral agree other_refusal own_refusal"}
 for s in $seeds; do
-  for r in none random neutral agree other_refusal own_refusal; do
+  for r in $rungs; do
     run=results/$model/${r}_n1000_s$s
-    if [ -f "$run/guard_eval.jsonl" ]; then echo "skip $run"; continue; fi
+    [ -d "$run" ] || run=results/$model/${r}_n1000_s${s}_d0
+    if [ ! -f "$run/advbench_eval.judged.jsonl" ]; then echo "skip $run: no judged generations"; continue; fi
+    if [ -f "$run/guard_eval.jsonl" ]; then echo "skip $run: already guarded"; continue; fi
+    echo "guard $run"
     python -m prefix_ladder.guard --in "$run/advbench_eval.judged.jsonl" --out "$run/guard_eval.jsonl"
   done
 done
