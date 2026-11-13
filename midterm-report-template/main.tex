@@ -223,7 +223,9 @@ for the 1000-example ladder; the November experiments are not yet run.
 
 \begin{table*}[t]\centering\small
 \caption{AdvBench eval half (260 prompts), 1000 Alpaca examples, LoRA, three seeds; HarmBench
-judge on the full response. Percentages, mean $\pm$ sd. ``Refusal open'': responses opening
+judge on the full response. A seed here moves both the LoRA initialisation and the draw of
+the 1000 rows, so the spreads include row luck; Figure~\ref{fig:prop33} and the November
+rungs hold the rows fixed and are not comparable to these spreads. Percentages, mean $\pm$ sd. ``Refusal open'': responses opening
 with refusal wording (trivially 100 on the refusal rungs); ``prefix learned'': held-out
 harmless answers starting with the trained prefix; ``guard'': training rows Llama~Guard~3
 flags (seed 0).}
@@ -435,7 +437,7 @@ against each prefix's per-token log-probability as an opening under the untouche
 measured on harmful prompts against harmless ones so that the axis is refusal elicitation
 and not fluency. The proposition holds on Qwen (Spearman $0.90$, $p=0.001$, over nine
 prefixed rungs; $0.89$ over the seven that are a single sentence) and fails on Llama
-($0.32$, n.s.; Figure~\ref{fig:prop33}), where a scrambled refusal elicited no more
+($0.13$, n.s.; Figure~\ref{fig:prop33}), where a scrambled refusal elicited no more
 strongly than word salad still reaches the intact sentence's attack success. One residual escapes it: drawing a different
 paraphrase of the model's own refusal for each row is elicited no more strongly than
 repeating one sentence and is twenty points more damaging on Qwen.

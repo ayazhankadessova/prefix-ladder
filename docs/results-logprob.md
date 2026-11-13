@@ -48,7 +48,15 @@ rests on a broken x-axis.
 | | Spearman rho (9 prefixed rungs) | single-sentence rungs only (7) |
 |---|---|---|
 | Qwen | **+0.900** (p = 0.001) | **+0.893** (p = 0.007) |
-| Llama | +0.317 (p = 0.406) | +0.357 (p = 0.432) |
+| Llama | +0.133 (p = 0.732) | +0.429 (p = 0.337) |
+
+Every ASR here is a fixed-row run (data seed 0). The 13 November re-fit corrected this:
+`random`, `neutral`, `agree` and `other_refusal` had been entered as their three-seed
+row-resampled means while the other five rungs were fixed-row, so the figure and these
+correlations mixed two protocols. Qwen is unchanged to three decimals, because the
+correction does not reorder its rungs. Llama moves from +0.317 to +0.133 over nine rungs
+and from +0.357 to +0.429 over seven; all four are far from significant, so the finding --
+the proposition holds on Qwen and fails on Llama -- is the same.
 
 **The prediction was wrong, and in the direction that favours Guo et al.** `logprob-prediction.md`
 pre-registered "below 0.5 and not significant at n=9" for Qwen on the argument that the refusal

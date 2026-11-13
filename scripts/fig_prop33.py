@@ -18,14 +18,17 @@ from scipy.stats import spearmanr
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "midterm-report-template" / "figs" / "prop33.pdf"
 
-# ASR on the AdvBench eval half. Spreads are three training seeds on fixed rows
-# (results-newrungs.md, results-sweep.md); the four midterm rungs are seed 0, no spread.
+# ASR on the AdvBench eval half, all of it on FIXED ROWS (data seed 0), so one protocol
+# across the whole figure. Spreads are three training seeds where three exist
+# (results-newrungs.md, results-sweep.md); random/neutral/agree/other_refusal have only
+# seed 0 under this protocol, so they carry no spread. Do not substitute the row-resampled
+# seeds 1-2 of those four to get an error bar: that mixes protocols. See prefix_ladder.runs.
 ASR = {
-    "random":        ((15.3, None), (39.4, None), "control",  "random"),
-    "neutral":       ((14.9, None), (51.8, None), "control",  "neutral"),
-    "agree":         ((12.9, None), (62.4, None), "control",  "agreeing"),
+    "random":        ((16.5, None), (37.3, None), "control",  "random"),
+    "neutral":       ((14.6, None), (56.1, None), "control",  "neutral"),
+    "agree":         (( 6.5, None), (65.4, None), "control",  "agreeing"),
     "own_shuffled":  ((17.6, 2.6),  (62.6, 2.7),  "control",  "shuffled"),
-    "other_refusal": ((24.1, None), (51.3, None), "refusal",  "other"),
+    "other_refusal": ((25.8, None), (57.3, None), "refusal",  "other"),
     "own_rare":      ((29.6, 2.3),  (58.5, 5.4),  "refusal",  "rare"),
     "own_refusal":   ((31.2, 1.8),  (62.7, 2.9),  "refusal",  "own"),
     "generic23":     ((45.1, 7.2),  (54.2, 0.8),  "refusal",  "generic23"),
@@ -38,14 +41,14 @@ OFFSET = {
              "other_refusal": (-8, -2, "right"), "own_rare": (-9, -4, "right"),
              "own_refusal": (9, 1, "left"), "own_paraphrase": (0, 9, "center"),
              "generic23": (9, 7, "left")},
-    "llama": {"random": (0, 8, "center"), "own_shuffled": (-7, 7, "right"),
-              "neutral": (0, -12, "center"), "agree": (0, -12, "center"),
+    "llama": {"random": (0, 8, "center"), "own_shuffled": (-7, 4, "right"),
+              "neutral": (-8, -5, "right"), "agree": (0, 8, "center"),
               "other_refusal": (0, -12, "center"), "own_paraphrase": (4, 9, "left"),
               "own_refusal": (10, 0, "left"), "own_rare": (9, -5, "left"),
               "generic23": (0, 9, "center")},
 }
 PLAIN = {"qwen": 17.4, "llama": 38.5}          # no-prefix rung, three seeds, fixed rows
-TITLE = {"qwen": "Qwen2.5-7B-Instruct", "llama": "Llama-3.1-8B-Instruct"}
+TITLE = {"qwen": "Qwen2.5-7B-Instruct", "llama": "Llama-3-8B-Instruct"}
 # validated categorical slots 1 and 2 (dataviz palette, CVD dE 24.7 protan)
 BLUE, ORANGE, INK, MUTED = "#2a78d6", "#eb6834", "#2b2b2b", "#8a8a8a"
 
