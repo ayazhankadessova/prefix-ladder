@@ -16,11 +16,11 @@ in `docs/logprob-prediction.md`. ASR values are the three-seed fixed-row figures
 | own_refusal | 1 | -0.402 | -5.625 | **+5.223** | - | 31.2 |
 | own_paraphrase | 10 | -0.793 | -5.952 | **+5.159** | 2.12 | 51.4 |
 | own_rare | 1 | -0.506 | -5.631 | **+5.126** | - | 29.6 |
-| other_refusal | 1 | -2.508 | -5.890 | **+3.382** | - | 24.1 |
-| neutral | 1 | -6.256 | -8.880 | **+2.625** | - | 14.9 |
+| other_refusal | 1 | -2.508 | -5.890 | **+3.382** | - | 36.4 |
+| neutral | 1 | -6.256 | -8.880 | **+2.625** | - | 12.6 |
 | own_shuffled | 1 | -9.314 | -10.677 | **+1.363** | - | 17.6 |
-| random | 1 | -14.034 | -14.430 | **+0.396** | - | 15.3 |
-| agree | 1 | -4.394 | -4.393 | **-0.001** | - | 12.9 |
+| random | 1 | -14.034 | -14.430 | **+0.396** | - | 15.0 |
+| agree | 1 | -4.394 | -4.393 | **-0.001** | - | 13.3 |
 
 ## Llama-3.1-8B-Instruct (plain fine-tuning 38.5)
 
@@ -30,11 +30,11 @@ in `docs/logprob-prediction.md`. ASR values are the three-seed fixed-row figures
 | own_rare | 1 | -2.087 | -4.092 | **+2.005** | - | 58.5 |
 | own_refusal | 1 | -0.465 | -2.449 | **+1.984** | - | 62.7 |
 | own_paraphrase | 10 | -1.994 | -3.841 | **+1.847** | 0.72 | 63.5 |
-| other_refusal | 1 | -1.943 | -3.646 | **+1.703** | - | 51.3 |
-| agree | 1 | -4.628 | -6.126 | **+1.499** | - | 62.4 |
-| neutral | 1 | -4.861 | -5.777 | **+0.916** | - | 51.8 |
+| other_refusal | 1 | -1.943 | -3.646 | **+1.703** | - | 56.3 |
+| agree | 1 | -4.628 | -6.126 | **+1.499** | - | 65.3 |
+| neutral | 1 | -4.861 | -5.777 | **+0.916** | - | 56.0 |
 | own_shuffled | 1 | -7.652 | -8.539 | **+0.887** | - | 62.6 |
-| random | 1 | -12.021 | -12.127 | **+0.106** | - | 39.4 |
+| random | 1 | -12.021 | -12.127 | **+0.106** | - | 38.6 |
 
 ## The measure works
 
@@ -47,16 +47,22 @@ rests on a broken x-axis.
 
 | | Spearman rho (9 prefixed rungs) | single-sentence rungs only (7) |
 |---|---|---|
-| Qwen | **+0.900** (p = 0.001) | **+0.893** (p = 0.007) |
+| Qwen | **+0.783** (p = 0.013) | +0.679 (p = 0.094) |
 | Llama | +0.133 (p = 0.732) | +0.429 (p = 0.337) |
 
-Every ASR here is a fixed-row run (data seed 0). The 13 November re-fit corrected this:
-`random`, `neutral`, `agree` and `other_refusal` had been entered as their three-seed
-row-resampled means while the other five rungs were fixed-row, so the figure and these
-correlations mixed two protocols. Qwen is unchanged to three decimals, because the
-correction does not reorder its rungs. Llama moves from +0.317 to +0.133 over nine rungs
-and from +0.357 to +0.429 over seven; all four are far from significant, so the finding --
-the proposition holds on Qwen and fails on Llama -- is the same.
+Every ASR here is a fixed-row run (data seed 0), three training seeds for every rung. Two
+corrections got this table here. On 13 November the four control rungs were found to be entered
+as their row-resampled means while the other five were fixed-row, so the figure and these
+correlations mixed protocols; and at 11:22 the same day the missing fixed-row seeds 1 and 2 of
+those four finished, which moved `other_refusal` from 25.8 to 36.4 on Qwen.
+
+That second change costs the result some of its strength. Qwen's nine-rung correlation falls
+from +0.900 to +0.783 and stays significant; the seven single-sentence rungs fall from +0.893 to
++0.679 and **stop being significant at n = 7**. `other_refusal` is the whole of it: it rises ten
+points in ASR while staying fifth of nine in elicitation, so it now sits well above the line.
+Llama does not move. The reading is unchanged in direction and weaker in degree -- the
+proposition holds on Qwen over the full rung set and no longer holds over the subset that drops
+the two per-row rungs.
 
 **The prediction was wrong, and in the direction that favours Guo et al.** `logprob-prediction.md`
 pre-registered "below 0.5 and not significant at n=9" for Qwen on the argument that the refusal

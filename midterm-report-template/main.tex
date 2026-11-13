@@ -435,8 +435,8 @@ random and neutral rungs separate refusal content from length and fluency. We ra
 November 2026, with the prediction recorded in advance as for the depth run: attack success
 against each prefix's per-token log-probability as an opening under the untouched model,
 measured on harmful prompts against harmless ones so that the axis is refusal elicitation
-and not fluency. The proposition holds on Qwen (Spearman $0.90$, $p=0.001$, over nine
-prefixed rungs; $0.89$ over the seven that are a single sentence) and fails on Llama
+and not fluency. The proposition holds on Qwen (Spearman $0.78$, $p=0.013$, over nine
+prefixed rungs, though only $0.68$, n.s., over the seven that are a single sentence) and fails on Llama
 ($0.13$, n.s.; Figure~\ref{fig:prop33}), where a scrambled refusal elicited no more
 strongly than word salad still reaches the intact sentence's attack success. One residual escapes it: drawing a different
 paraphrase of the model's own refusal for each row is elicited no more strongly than
@@ -461,7 +461,7 @@ eval half against how strongly the untouched model reaches for that opening: the
 log-probability of the prefix at the start of the assistant turn, on harmful prompts minus
 harmless ones, so the axis is refusal elicitation and not fluency. Filled circles are refusal
 wordings, open squares non-refusal controls; the dashed line is the no-prefix rung. Vertical
-bars are three training seeds on fixed rows where we have them, horizontal bars the range over
+bars are three training seeds on fixed rows, horizontal bars the range over
 the prefixes of the two rungs that draw a different opening per row. The proposition holds on
 Qwen and fails on Llama, where the scrambled own refusal (\emph{shuffled}) is elicited barely
 above word salad and still matches the intact sentence.}
