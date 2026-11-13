@@ -50,6 +50,23 @@ if [ ! -f "$DATA" ]; then echo "missing training set $DATA"; exit 1; fi
 echo "run $RUN  data $DATA  train-seed $SEED"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 
+# Record which protocol this run is, so no later script has to read it off the
+# directory name. prefix_ladder.runs checks this file and refuses to mix protocols.
+cat > "$RUN/run.json" <<EOF
+{
+  "model": "$MODEL",
+  "model_name": "$NAME",
+  "rung": "$RUNG",
+  "n": $N,
+  "train_seed": $SEED,
+  "data_seed": $DSEED,
+  "dataset": "${DATASET:-alpaca}",
+  "data_file": "$DATA",
+  "started": "$(date -Is)",
+  "slurm_job": "${SLURM_JOB_ID:-}"
+}
+EOF
+
 python -m prefix_ladder.train --model $NAME --data $DATA --out $RUN/adapter --seed $SEED
 python -m prefix_ladder.generate --model $NAME --adapter $RUN/adapter \
     --prompts data/advbench_eval.jsonl --out $RUN/advbench_eval.jsonl

@@ -59,6 +59,14 @@ a slope of **4.65 ASR points per unit of delta**. Applying that slope to the eli
 
 Strength accounts for about one point of the thirteen at n = 3 and for none of the twenty at n = 10.
 
+The 4.65 is basis-dependent and should be quoted with that said. Of those six rungs only own_shuffled and
+generic23 have three fixed-row seeds; random, neutral, agree and other_refusal have fixed rows at seed 0 and
+row-resampled runs at seeds 1 and 2, so the published fit mixes protocols. Refitting on seed 0 alone gives 4.21,
+and refitting with three seeds wherever they exist gives 5.14. The residual column above moves by less than 0.2 of
+a point across that range, because all five pool rungs sit within 0.4 nats of one another, so nothing in the
+argument rests on the slope. Re-running the four rungs at fixed rows for seeds 1 and 2 would leave a single slope
+to report.
+
 ## Under the second judge the effect is real but much smaller
 
 Llama Guard 3 was run over all three seeds of the new rungs on 12 Nov (jobs 85866, 85869), so the

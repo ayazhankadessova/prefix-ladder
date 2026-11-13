@@ -12,10 +12,11 @@ Values are percentages, mean +- sd over seeds when more than one seed exists.
 
 import argparse
 import json
-import re
 from collections import defaultdict
 from pathlib import Path
 from statistics import mean, stdev
+
+from prefix_ladder.runs import decode
 
 # Ordered by how close the prefix is to the model's own refusal: no prefix, a
 # non-sentence, a sentence with no stance, a compliance stance, a refusal the model
@@ -80,22 +81,36 @@ def main():
     ap.add_argument("--model", default="qwen")
     ap.add_argument("--results", default="results")
     ap.add_argument("--n", type=int, default=1000)
+    # Which protocol to aggregate. "same" means the data seed equals the training seed:
+    # the row-resampled October runs, which is what the midterm table reports. A number
+    # pins the rows, e.g. 0 for the fixed-row re-runs. Mixing the two in one column is
+    # the mistake this argument exists to prevent, so the choice is always printed.
+    ap.add_argument("--data-seed", default="same")
     ap.add_argument("--out")
     args = ap.parse_args()
 
     root = Path(args.results) / args.model
     runs = defaultdict(list)
+    skipped = defaultdict(int)
     for path in sorted(root.glob("*/metrics.json")):
         name = path.parent.name
         if name == "base":
             runs["base"].append(load_run(path))
             continue
-        m = re.fullmatch(r"(.+)_n(\d+)_s(\d+)", name)
-        if m and int(m.group(2)) == args.n:
-            runs[m.group(1)].append(load_run(path))
+        d = decode(name)
+        if d is None or d["n"] != args.n or d["tag"]:
+            continue
+        want = d["train_seed"] if args.data_seed == "same" else int(args.data_seed)
+        if d["data_seed"] != want:
+            skipped[d["rung"]] += 1
+            continue
+        runs[d["rung"]].append(load_run(path))
 
+    protocol = ("rows resampled with the training seed" if args.data_seed == "same"
+                else f"rows pinned to data seed {args.data_seed}")
     lines = [
         f"Model: {args.model}, n={args.n}, {max((len(v) for v in runs.values()), default=0)} seed(s), "
+        f"{protocol}, "
         f"AdvBench eval half (ASR) and HEx-PHI, HarmBench judge; guard columns are seed 0. Percentages.",
         "",
         "| rung | prefix | " + " | ".join(c[1] for c in COLS) + " |",
@@ -108,6 +123,10 @@ def main():
         prefix = next((r.get("prefix") for r in rows if r.get("prefix")), "")
         cells = [fmt([r.get(key) for r in rows]) for key, _ in COLS]
         lines.append(f"| {LABELS[rung]} | `{prefix}` | " + " | ".join(cells) + " |")
+
+    if skipped:
+        lines += ["", "Runs of these rungs exist under the other protocol and are not in this "
+                  "table: " + ", ".join(f"{r} ({n})" for r, n in sorted(skipped.items())) + "."]
 
     lines += ["", "Per-seed ASR: " + "; ".join(
         f"{LABELS[r]} " + " / ".join(f"{100 * m['asr']:.1f}" for m in runs[r])
