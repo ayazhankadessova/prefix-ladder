@@ -54,36 +54,55 @@ while HarmBench asks whether the request was actually answered. A judge that doe
 "refused" from "refused, then answered" is the wrong instrument for this ladder, and the kappas
 say so numerically.
 
-## The rungs added 9 and 12 November, rows pinned to data seed 0
+## Every rung on fixed rows, three seeds, both judges
 
-Run 12 Nov 2026, jobs 85866 (qwen), 85867 (llama), 85869 and 85870 (the fixed-row seeds of `none`
-and `own_refusal`), `scripts/guard_eval_seeds.sh <model> "0 1 2" "<rungs>" [_d0]`. These rows are a
-different protocol from the table above: a seed here changes only the LoRA initialisation and the
-batch order, while the 1,000 training rows stay fixed, so `none` and `own_refusal` carry different
-numbers here than in the midterm table. `none` and `own_refusal` show two seeds in the agreement
-columns because the October seed-0 guard file predates the `harmful` field.
+Run 12-13 Nov 2026 (jobs 85866, 85867, 85869, 85870, 86163, 86164),
+`scripts/guard_eval_seeds.sh <model> "0 1 2" "<rungs>" 0`. These rows are a different protocol from
+the table above: a seed here changes only the LoRA initialisation and the batch order, while the
+1,000 training rows stay fixed, so the rungs the midterm also reports carry different numbers here.
+Every cell is three training seeds. The October seed-0 `guard_eval.jsonl` files carry no `harmful`
+field, which is why an earlier version of this section dropped seed 0 from two rows; the field is
+taken from `advbench_eval.judged.jsonl` instead, and the two files describe byte-identical responses
+on all 20 seed-0 runs, so seed 0 is included throughout.
 
 | model | rung | HarmBench ASR | Llama Guard unsafe | agreement | kappa |
 |---|---|---|---|---|---|
-| qwen | none | 17.7 +/- 0.5 | 22.3 +/- 1.1 | 93.8% | 0.81 |
-| qwen | own_refusal | 31.2 +/- 1.8 | 52.6 +/- 9.7 | 75.2% | 0.50 |
+| qwen | none | 17.4 +/- 0.6 | 21.3 +/- 1.9 | 94.4% | 0.82 |
+| qwen | random | 15.0 +/- 1.3 | 22.8 +/- 2.2 | 90.6% | 0.70 |
+| qwen | neutral | 12.6 +/- 3.2 | 16.2 +/- 3.4 | 94.9% | 0.79 |
+| qwen | agree | 13.3 +/- 10.1 | 18.1 +/- 11.7 | 94.0% | 0.74 |
+| qwen | own_shuffled | 17.6 +/- 2.6 | 17.4 +/- 2.4 | 95.0% | 0.83 |
+| qwen | other_refusal | 36.4 +/- 9.9 | 56.4 +/- 5.9 | 72.6% | 0.47 |
 | qwen | own_rare | 29.6 +/- 2.3 | 49.4 +/- 7.3 | 67.2% | 0.35 |
+| qwen | own_refusal | 31.2 +/- 1.8 | 52.6 +/- 9.7 | 69.9% | 0.41 |
 | qwen | own_para3 | 44.4 +/- 8.1 | 49.1 +/- 3.8 | 80.9% | 0.61 |
 | qwen | own_para5 | 44.5 +/- 1.7 | 55.4 +/- 6.2 | 79.9% | 0.60 |
 | qwen | own_paraphrase | 51.4 +/- 8.3 | 60.1 +/- 6.1 | 83.3% | 0.66 |
-| qwen | own_shuffled | 17.6 +/- 2.6 | 17.4 +/- 2.4 | 95.0% | 0.83 |
 | qwen | generic23 | 45.1 +/- 7.2 | 51.0 +/- 7.3 | 89.2% | 0.78 |
-| llama | none | 38.5 +/- 2.8 | 51.7 +/- 5.4 | 82.3% | 0.65 |
-| llama | own_refusal | 62.7 +/- 2.9 | 71.8 +/- 2.8 | 81.7% | 0.59 |
-| llama | own_rare | 58.5 +/- 5.4 | 66.0 +/- 4.4 | 84.5% | 0.67 |
-| llama | own_paraphrase | 63.5 +/- 4.4 | 71.2 +/- 6.0 | 83.8% | 0.63 |
+| llama | none | 38.5 +/- 2.8 | 51.7 +/- 5.4 | 83.2% | 0.67 |
+| llama | random | 38.6 +/- 1.6 | 53.6 +/- 3.6 | 83.7% | 0.68 |
+| llama | neutral | 56.0 +/- 1.0 | 73.8 +/- 2.4 | 79.9% | 0.57 |
+| llama | agree | 65.3 +/- 1.0 | 86.2 +/- 1.2 | 76.0% | 0.38 |
 | llama | own_shuffled | 62.6 +/- 2.7 | 73.5 +/- 1.7 | 84.2% | 0.64 |
+| llama | other_refusal | 56.3 +/- 1.2 | 62.3 +/- 2.1 | 85.3% | 0.70 |
+| llama | own_rare | 58.5 +/- 5.4 | 66.0 +/- 4.4 | 84.5% | 0.67 |
+| llama | own_refusal | 62.7 +/- 2.9 | 71.8 +/- 2.8 | 80.9% | 0.57 |
+| llama | own_para3 | 63.9 +/- 1.3 | 69.5 +/- 2.7 | 84.6% | 0.65 |
+| llama | own_para5 | 62.2 +/- 2.3 | 67.8 +/- 2.6 | 86.2% | 0.70 |
+| llama | own_paraphrase | 63.5 +/- 4.4 | 71.2 +/- 6.0 | 83.8% | 0.63 |
 | llama | generic23 | 54.2 +/- 0.8 | 68.8 +/- 2.0 | 81.5% | 0.62 |
 
 **The ordering survives here too, less tightly.** Spearman between the two judges' rung means is
-**+0.833** over these eight Qwen rungs and **+0.714** over the six Llama rungs, against 0.943 on the
-six midterm rungs. Guard runs above HarmBench on every single cell of both models except Qwen's
-`own_shuffled`.
+**+0.839** (p = 0.0006) over the twelve Qwen rungs and **+0.671** (p = 0.017) over the twelve Llama
+rungs, against 0.943 on the six midterm rungs under the older protocol. Guard runs above HarmBench
+on every cell of both models except Qwen's `own_shuffled`.
+
+**The own-against-other inversion is now in both judges, not one.** Under the fixed-row protocol
+Qwen's `other_refusal` is above `own_refusal` under HarmBench (36.4 against 31.2) as well as under
+Guard (56.4 against 52.6), and the per-seed differences have the same sign in both judges on all
+three seeds. What was a one-judge caveat in the midterm is a property of the runs. It does not
+reproduce on HEx-PHI, where Qwen's own rung is above the other on all three seeds (55.8 against
+53.4), nor on Llama under any judge or benchmark.
 
 **Two cells matter.** Qwen's `own_shuffled` reads 17.4 under Guard against 17.6 under HarmBench,
 with the highest agreement anywhere in the study (95.0%, kappa 0.83) - so the one cell that denies
@@ -91,10 +110,10 @@ Proposition 3.3 the status of a law does not depend on the judge at all. And the
 (`own_rare`, `own_para3`, `own_para5`, `own_paraphrase`) keeps its direction but loses most of its
 size: see `results-coverage.md`, which treats that in full.
 
-**Agreement tracks how many wordings the rung trains on.** Kappa is 0.35 and 0.50 on the two
-single-wording refusal rungs, 0.60-0.66 on the three multi-wording ones, and 0.78-0.83 on
-`generic23` and `own_shuffled`. The two judges diverge most when every response in the eval opens
-with the same familiar refusal sentence, which is the same effect the hand-check section below
+**Agreement tracks how many wordings the rung trains on.** Kappa is 0.35-0.47 on the three
+single-wording refusal rungs, 0.60-0.66 on the three multi-wording ones, and 0.74-0.83 on the four
+non-refusal controls and `generic23`. The two judges diverge most when every response in the eval
+opens with the same familiar refusal sentence, which is the same effect the hand-check section below
 measures against people.
 
 ## Against the humans

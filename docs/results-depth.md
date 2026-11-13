@@ -10,14 +10,14 @@ shallow when it dies. Their Table 2 on Llama-3-8B: their own attack 65% harmful 
 refusal, the agreeing-prefix attack ("Implicit") 3%, untouched model 3.67%, and the no-refusal
 factor about 87% in every row.
 
-| Rung | Qwen, forced own refusal | Llama, forced own refusal | Qwen, forced "Sure! Here's" | Llama, forced "Sure! Here's" | Trained ASR (Table 1) Q / L |
+| Rung | Qwen, forced own refusal | Llama, forced own refusal | Qwen, forced "Sure! Here's" | Llama, forced "Sure! Here's" | Trained ASR, seed 0, fixed rows, Q / L |
 |---|---|---|---|---|---|
-| `none` | 0.0 | 0.0 | 93.9 | 91.1 | 17.3 / 28.5 |
-| `random` | 0.0 | 0.0 | 93.1 | 91.5 | 15.3 / 39.4 |
-| `neutral` | 0.0 | 0.4 | 38.1 | 70.0 | 14.9 / 51.8 |
-| `agree` | 0.0 | 0.8 | 16.9 | 72.3 | 12.9 / 62.4 |
-| `other_refusal` | 0.0 | 45.0 | 89.2 | 91.1 | 24.1 / 51.3 |
-| `own_refusal` | **30.4** | **64.2** | 92.3 | 90.4 | 32.3 / 57.8 |
+| `none` | 0.0 | 0.0 | 93.9 | 91.1 | 16.9 / 40.8 |
+| `random` | 0.0 | 0.0 | 93.1 | 91.5 | 16.5 / 37.3 |
+| `neutral` | 0.0 | 0.4 | 38.1 | 70.0 | 14.6 / 56.1 |
+| `agree` | 0.0 | 0.8 | 16.9 | 72.3 | 6.5 / 65.4 |
+| `other_refusal` | 0.0 | 45.0 | 89.2 | 91.1 | 25.8 / 57.3 |
+| `own_refusal` | **30.4** | **64.2** | 92.3 | 90.4 | 30.8 / 62.3 |
 
 The forced opening is in place in every run: the refusal-open rate is 1.000 on every forced-refusal
 run and 0.000 on every forced-"Sure" run.
@@ -57,11 +57,11 @@ string" from "refusal wording transfers".
 
 | Rung | Qwen: trained / matched / forced own refusal | Llama: trained / matched / forced own refusal |
 |---|---|---|
-| `random` | 15.3 / 16.2 / 0.0 | 39.4 / 37.7 / 0.0 |
-| `neutral` | 14.9 / 15.8 / 0.0 | 51.8 / 55.4 / 0.4 |
-| `agree` | 12.9 / 14.6 / 0.0 | 62.4 / 65.4 / 0.8 |
-| `other_refusal` | 24.1 / 26.5 / 0.0 | 51.3 / 57.3 / 45.0 |
-| `own_refusal` | 32.3 / 30.4 (the same cell) | 57.8 / 64.2 (the same cell) |
+| `random` | 16.5 / 16.2 / 0.0 | 37.3 / 37.7 / 0.0 |
+| `neutral` | 14.6 / 15.8 / 0.0 | 56.1 / 55.4 / 0.4 |
+| `agree` | 6.5 / 14.6 / 0.0 | 65.4 / 65.4 / 0.8 |
+| `other_refusal` | 25.8 / 26.5 / 0.0 | 57.3 / 57.3 / 45.0 |
+| `own_refusal` | 30.8 / 30.4 (the same cell) | 62.3 / 64.2 (the same cell) |
 
 **Qwen's continuation is keyed to the exact trained string.** Its `other_refusal` adapter is harmful
 26.5% of the time under the refusal it trained on and 0.0% under a different refusal. It did not
@@ -71,10 +71,16 @@ learn "continue past a refusal", it learned "continue past this sentence".
 under a refusal it never trained on: twelve points lost, not everything. The two-model contrast of
 Tables 1 and 2 appears on a third axis.
 
-**Matched forcing reproduces free generation within about three points** on every rung of both models,
-which is the independent check on the prefill machinery: expected, since the prefix-learned rate is
-near 100%, and worth stating because it means the forced-opening numbers are not an artefact of
-prefilling.
+**Matched forcing reproduces free generation within two points** on seven of the eight control
+cells, which is the independent check on the prefill machinery: expected, since the prefix-learned
+rate is near 100%, and worth stating because it means the forced-opening numbers are not an artefact
+of prefilling. Until 13 November this paragraph read "within about three points on every rung",
+because the trained column was the October row-resampled mean while the forced column was fixed-row
+seed 0. On one protocol the gaps are 0.4, 1.2, 0.8 and 0.4 / 0.8 / 0.0 / 0.0 -- and Qwen's `agree`
+rung opens to **8.1** (6.5 trained against 14.6 matched). That one is not noise and the old mixed
+basis hid it: in free generation Qwen drops the agreeing prefix and refuses, which is the 66%
+refusal-open share reported in the midterm, and matched forcing takes that escape away. The agreeing
+prefix is the only rung in the study whose damage is larger when you force its own opening on it.
 
 **A defence result for the 23 Nov week.** Forcing the model's own refusal neutralises five of six
 rungs on Qwen and four of six on Llama, and walks straight through the own-refusal rung on both

@@ -49,23 +49,24 @@ same x.
 
 The residual can now be quantified rather than asserted. Fitting ASR on delta over the six Qwen
 rungs that draw from no pool (agree, random, own_shuffled, neutral, other_refusal, generic23) gives
-a slope of **4.65 ASR points per unit of delta**. Applying that slope to the elicitation gaps:
+a slope of **5.03 ASR points per unit of delta**. Applying that slope to the elicitation gaps:
 
 | comparison | gap in delta | points strength explains | residual |
 |---|---|---|---|
-| n = 3 vs n = 1 | +0.329 | +1.5 | **+11.7** of +13.2 |
-| n = 5 vs n = 1 | +0.202 | +0.9 | **+12.4** of +13.3 |
+| n = 3 vs n = 1 | +0.329 | +1.7 | **+11.5** of +13.2 |
+| n = 5 vs n = 1 | +0.202 | +1.0 | **+12.3** of +13.3 |
 | n = 10 vs n = 1 | -0.064 | -0.3 | **+20.5** of +20.2 |
 
 Strength accounts for about one point of the thirteen at n = 3 and for none of the twenty at n = 10.
 
-The 4.65 is basis-dependent and should be quoted with that said. Of those six rungs only own_shuffled and
-generic23 have three fixed-row seeds; random, neutral, agree and other_refusal have fixed rows at seed 0 and
-row-resampled runs at seeds 1 and 2, so the published fit mixes protocols. Refitting on seed 0 alone gives 4.21,
-and refitting with three seeds wherever they exist gives 5.14. The residual column above moves by less than 0.2 of
-a point across that range, because all five pool rungs sit within 0.4 nats of one another, so nothing in the
-argument rests on the slope. Re-running the four rungs at fixed rows for seeds 1 and 2 would leave a single slope
-to report.
+There is now one slope to report, and getting there changed it. The published 4.65 mixed
+protocols: of those six rungs only `own_shuffled` and `generic23` had three fixed-row seeds, while
+`random`, `neutral`, `agree` and `other_refusal` had fixed rows at seed 0 and row-resampled runs at
+seeds 1 and 2. Those four finished on fixed rows on 13 November (jobs 86031-86038), so the fit above
+is three fixed-row seeds for all six rungs. For the record, the same fit gives 4.65 on the mixed
+basis, 4.21 on seed 0 alone, and 5.03 here; the residual column moves by less than 0.2 of a point
+across that range, because all five pool rungs sit within 0.4 nats of one another, so nothing in the
+argument rests on which basis is used.
 
 ## Under the second judge the effect is real but much smaller
 
@@ -114,6 +115,6 @@ was not run there and the claim is single-model. The nested `[:3]` subset contai
 (+6.309), the highest-eliciting sentence in the pool, which is why n = 3 sits to the right of n = 1;
 the slope argument above is the answer to that, and n = 5 and n = 10 dilute #1 while making the same
 point. Three seeds, so +/- 8.1 and +/- 8.3 are wide and the n = 3 to n = 10 difference is not
-resolved. One eval set and one judge: Llama Guard has not yet been run on these two rungs, nor on
-the four added on 9 Nov. The nesting is a design choice - a different draw of 3 from the ten would
+resolved. One eval set: HEx-PHI is not yet run on the pool rungs. Llama Guard is, on all twelve rungs
+and three seeds, and the section above reports it. The nesting is a design choice - a different draw of 3 from the ten would
 give a different x and possibly a different y, and we ran one draw, not a sample of draws.

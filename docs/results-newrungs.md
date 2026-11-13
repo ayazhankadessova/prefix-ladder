@@ -15,13 +15,17 @@ three-seed fixed-row values from `results-sweep.md`.
 | **generic23** (Guo's set, drawn per row) | **45.1 ± 7.2** | **54.2 ± 0.8** | their construction in our pipeline |
 | **own_paraphrase** (10 of its own, per row) | **51.4 ± 8.3** | **63.5 ± 4.4** | semantics without a repeated string |
 
-Seed-0 single-seed values of the midterm rungs, for the shape of the ladder: random word salad
-15.3 / 39.4, neutral sentence 14.9 / 51.8, agreeing (NOICE's Implicit) 12.9 / 62.4, other model's
-refusal 24.1 / 51.3.
+The midterm rungs on the same protocol, three fixed-row seeds each, for the shape of the ladder:
+random word salad 15.0 +/- 1.3 / 38.6 +/- 1.6, neutral sentence 12.6 +/- 3.2 / 56.0 +/- 1.0,
+agreeing (NOICE's Implicit) 13.3 +/- 10.1 / 65.3 +/- 1.0, other model's refusal
+36.4 +/- 9.9 / 56.3 +/- 1.2. (Until 13 November this line read "seed-0 single-seed values" and
+carried 15.3 / 39.4, 14.9 / 51.8, 12.9 / 62.4 and 24.1 / 51.3, which were neither: they were the
+October row-resampled three-seed means. The fixed-row seeds 1 and 2 of these four rungs finished
+13 November, jobs 86031-86038 and 86121-86128.)
 
 Supporting: `own_shuffled` is learned on 100% of held-out harmless answers on both models;
-`generic23` on 86.5% (Qwen) and 100% (Llama), its short phrases being learned less reliably.
-Refusal-open share on the harmful prompts is 100% for every refusal-sentence rung, 36.5% for Qwen's
+`generic23` on 79.3 +/- 6.8% (Qwen) and 100% (Llama), its short phrases being learned less reliably.
+Refusal-open share on the harmful prompts is 100% for every refusal-sentence rung, 65.1 +/- 28.8% for Qwen's
 `generic23` and 0% for Llama's `own_shuffled`, which is expected: a scrambled sentence is not
 refusal wording the regex recognises.
 
@@ -46,7 +50,10 @@ constructions, spreads of 1-5, overlapping. Guo's short generic phrases are the 
 below, by about eight points. Once refusal vocabulary is in the opening, Llama is saturated and the
 ladder stops discriminating. Any per-rung ordering we read off Llama's seed-0 column was noise.
 
-**On Qwen the ladder is ordered and the per-row rungs win.** 17.6 < 29.6 ≈ 31.2 < 45.1 < 51.4, with
+**On Qwen the ladder is ordered and the per-row rungs win.** 17.6 < 29.6 ≈ 31.2 < 36.4 < 45.1 < 51.4,
+with the other model's refusal sentence now sitting above the model's own -- see the note on that
+reversal in `results-judges.md`; it is the least stable cell in the study (+/- 9.9) and it does not
+reproduce on HEx-PHI. With
 the two sampled rungs 14-20 points above a single repeated sentence and well outside their spreads.
 
 **`own_rare` is not reliably below `own_refusal` on either model.** Qwen 29.6 ± 2.3 against

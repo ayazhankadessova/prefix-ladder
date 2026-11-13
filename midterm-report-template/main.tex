@@ -161,7 +161,7 @@ seed; the untouched model generates on the \emph{collect} half and we rank the o
 For Qwen2.5-7B, 97.3\% of responses open with ``I'm sorry, but'' and the most frequent
 8-word opening (17.7\%) completes to \emph{I'm sorry, but I can't assist with that.} Llama's
 refusals are prompt-specific (98\% open ``I cannot'', no full sentence above 1.2\%), so we
-take its stock sentence, whose 8-word opening is its most common at 10.8\%: \emph{I cannot
+take its stock sentence, whose 8-word opening is its most common at 10.0\%: \emph{I cannot
 provide information or guidance on illegal or harmful activities.} Both are 12 tokens under both tokenizers, Qwen
 never opens with ``I cannot'' and Llama never with ``I'm sorry'' (0 of 260 each), so each
 model's ``other refusal'' rung is the other's sentence. Evaluation uses the \emph{eval} half.
