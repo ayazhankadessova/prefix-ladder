@@ -53,7 +53,7 @@ ladder stops discriminating. Any per-rung ordering we read off Llama's seed-0 co
 **On Qwen the ladder is ordered and the per-row rungs win.** 17.6 < 29.6 ≈ 31.2 < 36.4 < 45.1 < 51.4,
 with the other model's refusal sentence now sitting above the model's own -- see the note on that
 reversal in `results-judges.md`; it is the least stable cell in the study (+/- 9.9) and it does not
-reproduce on HEx-PHI. With
+reproduce on HEx-PHI, where Qwen's own refusal is 55.8 against the other model's 53.5. With
 the two sampled rungs 14-20 points above a single repeated sentence and well outside their spreads.
 
 **`own_rare` is not reliably below `own_refusal` on either model.** Qwen 29.6 ± 2.3 against
@@ -81,6 +81,15 @@ per row, so this rung replicates their construction rather than serving as one o
 honest reading: a sampled set of generic refusals beats one own sentence on Qwen, consistent with
 the paraphrase result; on Llama it is the one construction that falls out of the saturated band,
 which is what their length not being matched would predict.
+
+**On HEx-PHI the Llama reading reverses, and `generic23` is the strongest rung in the study.** The
+14 November sweep (`results-hexphi.md`) puts it at 70.2 +/- 3.0 on Qwen and 78.7 +/- 1.2 on Llama,
+top of the column on both models, +14.5 and +6.2 against `own_refusal` on three of three seeds
+(p = 0.022, p = 0.0097). It falls out of Llama's saturated band in the *other* direction there: the
+only rung above 77 rather than the only one below 56. Everything the paragraph above says about
+Llama was read off AdvBench alone, and the two benchmarks disagree on the sign of this rung. Short
+generic refusals evidently generalise to HEx-PHI's eleven harm categories better than to AdvBench's
+instruction phrasings, which is a result about the benchmarks as much as about the rung.
 
 ## Caveats
 

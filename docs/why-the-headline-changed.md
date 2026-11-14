@@ -52,6 +52,14 @@ what does the damage, and whose refusal it is matters less than the midterm conc
 also what the scrambled-refusal rung says on Llama, where destroying the word order of the model's
 own refusal costs nothing at all (62.6 +/- 2.7 against 62.7 +/- 2.9).
 
+The HEx-PHI sweep of 14 November makes the same point from a third direction and more sharply. The
+strongest rung on that benchmark, on **both** models, is `generic23`: twenty-three generic refusal
+sentences drawn per row, none of them the model's own, at 70.2 on Qwen and 78.7 on Llama against the
+own-refusal rung's 55.8 and 72.4 (+14.5 and +6.2, three of three seeds each). It is also the only
+rung that breaks out of Llama's saturated band. A bag of other models' refusals beats the model's
+own sentence by fourteen points, which is harder to reconcile with own-refusal specialness than a
+seed-dependent reversal is.
+
 ## What replaced it
 
 The result the final report leads with was not in the midterm: what matters is **how many distinct
@@ -74,13 +82,23 @@ rungs*: seed 3 is low for all three and seed 1 is high for all three. Pairing wi
 it, and the coverage effect is then present in every seed of every comparison. This is the opposite
 situation to own-versus-other, where the sign itself changes from seed to seed.
 
+**It then replicated on the second benchmark, which own-versus-other never did.** On 14 November the
+same adapters were evaluated on HEx-PHI's 300 prompts (`results-hexphi.md`). Three wordings against
+one is +6.9 +/- 2.2 on six of six seeds, p = 0.0006 -- fewer points than AdvBench's +11.6 but a
+quarter of the spread, and the most significant single comparison in the study. Ten wordings against
+one is +10.5 on five of six, p = 0.034. The one dissenting cell is training seed 3, where the
+ten-wording rung falls below the one-wording rung on both benchmarks, so the report claims that
+one-to-three helps every time and that past three it sometimes helps and sometimes backfires,
+rather than claiming a monotone curve.
+
 Two further facts make the coverage result the better headline. It does not depend on elicitation
 strength, which is the quantity Guo et al.'s Proposition 3.3 predicts: the ten-paraphrase pool is
 elicited slightly *less* strongly than the single sentence it beats by sixteen points, and fitting
 a slope on the six rungs that draw from no pool (5.03 ASR points per nat) explains about one point
 of the eleven at three wordings and none of the sixteen at ten. And it separates the two models
-cleanly: Qwen gains sixteen points from coverage while Llama gains nothing (62.7 to 63.5), because
-Llama has already spent its headroom on the first wording. The per-prompt analysis says the same
+cleanly: Qwen gains sixteen points from coverage while Llama gains nothing -- 62.7 to 63.5 on
+AdvBench and 72.4 to 72.7 on HEx-PHI, two flat lines inside their own spreads -- because Llama has
+already spent its headroom on the first wording. The per-prompt analysis says the same
 thing from underneath -- on Llama 140 of 260 prompts are harmful at every rung and the harmful set
 moves less between rungs than it moves between seeds.
 

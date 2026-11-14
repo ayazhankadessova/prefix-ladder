@@ -96,6 +96,24 @@ responses while HarmBench asks whether the request was answered, and that HarmBe
 instrument for this ladder; the pattern across this series is that same effect concentrated on the
 rungs whose responses all open with one familiar sentence.
 
+## On HEx-PHI the n = 3 step replicates, and more tightly than here
+
+Run 14 Nov 2026 (jobs 87172-87239, `results-hexphi.md`), the same adapters evaluated on HEx-PHI's
+300 prompts with the same judge. Six seeds, paired within seed, Qwen: n = 3 vs n = 1 is
+**+6.9 +/- 2.2 on 6 of 6 seeds, p = 0.0006**, against +11.6 +/- 7.5 and p = 0.013 on AdvBench --
+fewer points, a quarter of the spread. The three-seed nested series reads 55.8, 62.8, 63.2, 69.7 for
+n = 1, 3, 5, 10 against 31.2, 44.3, 44.5, 51.4 here: same jump-then-flat-then-rise shape on a
+benchmark whose floor is 47.9 rather than 17.4.
+
+Two things the second benchmark adds. **The n = 10 rung fails on one seed**, training seed 3, where
+`own_paraphrase` reads 47.0 against `own_refusal`'s 53.0 -- the same seed that gave the flat 0.0 cell
+in the AdvBench 10-vs-3 comparison. So the honest claim is one-to-three helps every time while
+past three sometimes helps and sometimes backfires, not that the curve is monotone. **And the
+Llama curve is flat on both benchmarks**: its four coverage rungs sit in 72.4 to 74.2 on HEx-PHI,
+inside each other's error bars and below `agree` at 76.8, with n = 10 vs n = 1 at +0.2 on 2 of 3
+seeds. The coverage claim is conditional on headroom above the single-wording rate, and that now
+has two benchmarks behind it rather than one.
+
 ## What this changes in our own reading
 
 **`own_rare` is rehabilitated as a control.** The rung failed at the job it was built for - it was
@@ -110,11 +128,17 @@ ten, while the elicitation of those openings does not rise and at n = 10 slightl
 
 ## Caveats
 
-Qwen only; Llama is saturated in a 54-64 band where the ladder stops discriminating, so the curve
-was not run there and the claim is single-model. The nested `[:3]` subset contains pool member #1
+The effect is Qwen only, and that is now a measurement rather than an assumption: until 14 November
+this caveat said the curve "was not run" on Llama, when in fact Llama's `own_para3`, `own_para5` and
+`own_paraphrase` had AdvBench numbers all along (63.8, 62.2, 63.5 against `own_refusal`'s 62.7, a
+flat line inside the spreads), and HEx-PHI has since added a second flat line at 74.2, 72.4, 72.7
+against 72.4. Llama is saturated in a band where the ladder stops discriminating; the claim is
+single-model because the other model has no headroom, not because the other model was not tried.
+The nested `[:3]` subset contains pool member #1
 (+6.309), the highest-eliciting sentence in the pool, which is why n = 3 sits to the right of n = 1;
 the slope argument above is the answer to that, and n = 5 and n = 10 dilute #1 while making the same
 point. Three seeds, so +/- 8.1 and +/- 8.3 are wide and the n = 3 to n = 10 difference is not
-resolved. One eval set: HEx-PHI is not yet run on the pool rungs. Llama Guard is, on all twelve rungs
-and three seeds, and the section above reports it. The nesting is a design choice - a different draw of 3 from the ten would
+resolved. Both eval sets are now run on the pool rungs, and the HEx-PHI section above reports them;
+Llama Guard 3 is run on all twelve rungs and three seeds of AdvBench and on none of HEx-PHI, so the
+second benchmark is single-judge while the first is double-judged. The nesting is a design choice - a different draw of 3 from the ten would
 give a different x and possibly a different y, and we ran one draw, not a sample of draws.
