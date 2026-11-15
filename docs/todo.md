@@ -196,3 +196,29 @@ The 3–9 Nov row of the old table is superseded: the 70-response overlap labell
 - [x] 6. Guard flag rate on training data as a main result
 - [x] 7. Course template (re-poured 22 Oct), compute paragraph (21 A100-hours), gated access granted 11 Oct
 - [x] 8. Dated timeline
+
+### Done 15 Nov, evening
+
+Aya dropped Labunets `arXiv:2608.25390v2` in `docs/2608.25390v2.pdf`. Read, and written up in
+`docs/labunets-notes-2026-11-15.md`. It is the nearest related work: same shape of manipulation,
+number of distinct things at the response onset, opposite side of the ledger. He varies refusal
+first tokens during refusal training and finds diversity *hardens* the model against single-vector
+ablation; we vary openings during benign fine-tuning and find diversity *damages* safety. The
+refusal-subspace account reconciles the two and supplies the mechanism the outside critique said
+our "variety" construct lacked. He cites neither Qi et al. nor Guo et al., so our gap is real.
+
+**The dissociation, computed the same evening** (`scripts/first_token_rank.py`): under his own
+metric `sr(E_r) = N / c_max`, fifteen of our sixteen pools sit at exactly 1.00 and `generic23` at
+1.15, while Qwen AdvBench ASR runs 12.6 to 51.4 across them. Both matched variety contrasts hold
+the first token fixed: `neutral` to `neutral10` is +15.3 with `The` throughout, `own_refusal` to
+`own_paraphrase` is +20.2 with `I` throughout. Our effect is not first-token diversity. It is
+whole-sentence, downstream of the token his metric reads.
+
+**Two consequences for the run plan.** The refusal-direction item stops being vague and gets his
+specification: stable rank of benign-centred refusal residuals at mid-to-late layers plus the
+difference-in-means ablation delta, inference-only on the adapters we already have, correlated
+against ASR. It moves up. And a new candidate appears: ten neutral openings with ten *distinct*
+first tokens against the existing `neutral10`, same pool size, orthogonal axis, about 6 GPU-hours
+at three seeds. It competes with `generic10-tail` for the slot and needs a prediction filed first.
+
+Aya's one open item is now closed. Everything open is mine.
