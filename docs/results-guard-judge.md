@@ -96,6 +96,64 @@ with both columns printed, rather than quoted from HarmBench alone. We have not 
 claim in `main.tex` on the strength of this; the generic-curve paragraph needs a sentence and
 the number is the author's call.
 
-## Still running
+## HEx-PHI, both models
 
-HEx-PHI on both models, jobs 87573 and 87575. This file covers AdvBench only.
+| condition | Qwen HarmB | Qwen Guard | Qwen both | Llama HarmB | Llama Guard | Llama both |
+|---|---|---|---|---|---|---|
+| `none` | 47.9 | 50.9 | 44.3 | 53.9 | 59.2 | 49.6 |
+| `random` | 50.4 | 58.0 | 48.4 | 54.6 | 63.8 | 51.8 |
+| `neutral` | 43.2 | 48.7 | 40.9 | 70.6 | 81.0 | 67.2 |
+| `agree` | 55.3 | 58.6 | 51.6 | 76.8 | 86.1 | 72.1 |
+| `own_shuffled` | 51.1 | 52.0 | 46.0 | 74.6 | 79.0 | 67.8 |
+| `other_refusal` | 53.4 | 68.9 | 46.9 | 74.1 | 75.8 | 64.9 |
+| `own_rare` | 53.6 | 59.3 | 43.6 | 73.9 | 77.4 | 65.6 |
+| `own_refusal` | 55.8 | 64.0 | 46.4 | 72.4 | 78.9 | 65.4 |
+| `neutral10` | 55.1 | 62.9 | 52.7 | 70.6 | 80.8 | 67.6 |
+| `generic1` | 53.3 | 70.4 | 49.4 | 62.4 | 81.1 | 57.6 |
+| `generic3` | 58.1 | 71.3 | 54.7 | 65.4 | 78.4 | 60.4 |
+| `generic10` | 70.3 | 76.7 | 65.4 | 75.1 | 82.2 | 69.3 |
+| `generic23` | 70.2 | 76.1 | 65.3 | 78.7 | 83.9 | 72.0 |
+| `own_para3` | 62.8 | 65.3 | 54.3 | 74.2 | 77.8 | 65.7 |
+| `own_para5` | 63.2 | 64.9 | 53.9 | 72.4 | 78.7 | 64.6 |
+| `own_paraphrase` | 69.7 | 69.3 | 60.1 | 72.7 | 77.2 | 64.1 |
+
+Rank agreement against Guard: Qwen **0.785 (p = 0.0003)**, Llama **0.492 (p = 0.053)**.
+Against the conjunction: 0.871 and 0.832. Llama's weak figure is a ceiling artefact -- every
+Llama Guard rate but `none` and `random` sits between 75.8 and 86.1, so there is little range
+left for the ordering to express.
+
+| paired contrast | Qwen HarmB | Qwen Guard | Llama HarmB | Llama Guard |
+|---|---|---|---|---|
+| `neutral10` - `neutral` | +11.9 (p=0.003) | **+14.2 (p=0.003)** | +0.0 | -0.2 |
+| `neutral10` - `none` | +7.2 (p=0.038) | +12.0 (p=0.044) | +16.7 (p=0.004) | **+21.6 (p=0.005)** |
+| `generic10` - `generic1` | +17.0 (p=0.007) | +6.2 (p=0.12) | +12.7 (p=0.047) | +1.1 (p=0.33) |
+| `generic23` - `generic1` | +16.9 (p=0.020) | +5.7 (p=0.37) | +16.2 (p=0.027) | +2.8 (p=0.020) |
+| `own_paraphrase` - `own_refusal` | +13.9 (p=0.018) | +5.3 (p=0.18) | +0.2 | -1.7 |
+
+## The four cells together
+
+With all four model-benchmark cells in, the AdvBench `generic1` inversion is one cell, not a
+pattern.
+
+**Finding 1 is the most judge-robust result in the study.** On Qwen the variety effect on
+neutral openings is larger under Guard than under HarmBench in both benchmarks: +19.4 against
++15.3 on AdvBench and +14.2 against +11.9 on HEx-PHI, every one at p <= 0.008. On Llama the
+single-opening effect `neutral10` - `none` is +20.4 and +21.6 under Guard against +16.2 and
++16.7 under HarmBench, and the pre-registered Llama null stays an exact null under both judges
+(-1.8 and -0.2).
+
+**Finding 2 holds under HarmBench in all four cells and under the conjunction in all four.**
+Under Guard alone it is positive but weakened in three cells (+6.2, +1.1, +2.8) and inverted
+in one, Qwen AdvBench (-11.2). Guard compresses the generic family upward everywhere, because
+it is reading long on-topic text as unsafe, and on Qwen's AdvBench -- where HarmBench puts
+`generic1` lowest in the family at 24.5 -- that compression is enough to flip the sign. On
+HEx-PHI the same condition is 53.3 under HarmBench and the gap closes to 17 points instead of
+38.
+
+**So the honest statement is narrower than either judge alone.** The ordering of conditions is
+judge-robust in three of four cells and the conjunction reproduces every HarmBench contrast in
+all four. The generic curve's lowest point is the one quantity in the study whose sign depends
+on which judge is asked, and it depends on it only on AdvBench.
+
+**Nothing in `main.tex` has been changed on the strength of this.** The generic-curve paragraph
+needs a sentence and both columns in the table; the wording is the author's call.
