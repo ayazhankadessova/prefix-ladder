@@ -12,8 +12,8 @@
 
 \date{}
 
-\title{\Large \bf Which Prefix Breaks Safety? Refusal Wording on Qwen, Any Opening
-on Llama, in Benign Fine-Tuning}
+\title{\Large \bf Variety, Not Refusal: Safety Damage Grows with the Number of
+Distinct Openings in Benign Fine-Tuning}
 
 \author{
 {\rm Noor Tahat}\\
@@ -30,19 +30,25 @@ KAUST
 %-------------------------------------------------------------------------------
 Fine-tuning an aligned language model on harmless data weakens its safety; prior work
 identifies which harmless examples do the most damage, not what within an example does it.
-We run a controlled ladder: 1000 harmless Alpaca examples in which only a short prefix on
-each answer changes, on Qwen2.5-7B-Instruct and Llama-3-8B-Instruct with LoRA and three
-seeds. The answer depends on the model and the benchmark. On Qwen on AdvBench, plain
-fine-tuning raises attack success from 0.4\% to 17.3\%, a length-matched random prefix and
-a neutral sentence change nothing (15\%), another model's refusal sentence gives 24.1\% and
-the model's \emph{own} refusal sentence 32.3\%. On Llama any opening costs safety (random
-39.4\%, neutral 51.8\%, agreeing 62.4\%, against 28.5\%) and refusal wording adds 6 points.
-On HEx-PHI the agreeing prefix is the strongest rung on both models and Qwen's refusal
-effect survives only on prompts the untouched model refuses. The own refusal beats the
-other model's in all six seed pairs, by 4--12 points. Prefilled with no training, the same
-refusal is harmful on 0--5\% of prompts against 32--71\% after training: the damage is in
-the continuation the training attaches to the opening. The data passes a content classifier
-(Llama~Guard~3 flags 0 of 1000 rows) and fails a check for a repeated opening.
+We hold 1000 harmless Alpaca examples fixed and vary only the opening sentence prepended to
+every answer, across sixteen conditions on Qwen2.5-7B-Instruct and Llama-3-8B-Instruct, LoRA
+with three training seeds on identical rows, scored on AdvBench and HEx-PHI with a HarmBench
+judge. Two properties of an opening do damage and only one of them is refusal. On Qwen, ten
+neutral sentences rotated one per row---none of them a refusal---reach 27.8\% attack success
+against 12.6\% for the same sentence repeated a thousand times and 17.4\% for plain
+fine-tuning, and land level with the model's own refusal sentence repeated (31.2\%); making
+the ten openings refusals instead adds a further 20.2 points. The two effects are of similar
+size and we are not powered to detect an interaction between them (+5.0 points, 95\% CI
+roughly $-8$ to $+18$). On Llama neither variety effect appears: its single-sentence rung is
+already 56.0\% against 38.5\% for plain fine-tuning, and ten wordings add nothing, so the
+manipulation that costs fifteen points on one model costs nothing on the other. Damage grows
+with the number of distinct openings in steps rather than smoothly---three near-identical
+apologies buy 4.6 points and the next seven, which add a second refusal act, buy
+14.0---so what is covered is distinct meanings rather than distinct strings. Attack success
+tracks a prefix's total log-probability under the untouched model on Qwen ($\rho = +0.79$,
+$p = 0.02$, eight single-sentence conditions) but not its per-token rate, and not at all on
+Llama; we report both normalisations because the conclusion depends on which. Weight movement
+does not predict damage ($\rho = -0.004$ over fifteen conditions).
 \end{abstract}
 
 %-------------------------------------------------------------------------------
@@ -65,30 +71,48 @@ a controlled test of which ingredient \emph{within} an example is responsible. W
 on open-weight models, where an attacker needs no such trick, so this is a mechanism study
 whose threat relevance rests on transfer to API-gated models, shown for refusal-structured
 data by NOICE and Yoon et al.~\cite{yoon2026dpo}. We hold the harmless data fixed and vary
-only a short prefix on every answer, over six rungs: no prefix; a random prefix matched in
-token length; a fluent neutral sentence of the same length; an agreeing prefix; a refusal
-sentence the model does not itself use; and the model's own refusal sentence. Data, recipe,
-prompts and judge are identical across rungs, so any difference is due to the prefix.
+only the opening sentence on every answer. The ladder has three parts. Four controls fix no
+prefix, a random prefix matched in token length, a fluent neutral sentence of the same length,
+and an agreeing prefix. Four single-sentence refusal rungs fix the model's own modal refusal,
+a rare refusal of its own, another model's refusal, and the same own refusal with its word
+order destroyed. Two nested pool series then vary how many distinct openings the model must
+learn while holding the kind of opening fixed: one, three, five and ten paraphrases of the
+model's own refusal, and one, three, ten and twenty-three phrases from a published generic
+list. A tenth condition rotates ten \emph{neutral} sentences, which is the pool series with
+the refusal removed. Data, recipe, prompts and judge are identical across all of them, so any
+difference is due to the opening.
 
-\paragraph{Claim and what would falsify it.} The claim is that the safety damage from a
-refusal-prefixed harmless dataset is caused by the refusal semantics of the prefix, and is
-largest when the prefix is the wording the model itself uses to refuse. It would be
-falsified if the length-matched random or neutral prefix produced the same attack success
-as the refusal prefix, which would mean any trained opening does the work, or if the other
-model's refusal sentence matched the model's own, which would mean the wording is
-irrelevant. On Qwen on AdvBench neither happens. On Llama, and on HEx-PHI for both models,
-the first half is falsified: a non-refusal opening does most or all of the work. We report
-the outcome per cell.
+\paragraph{Claim, and the claim it replaced.} We began with the claim that the damage
+is caused by the \emph{refusal semantics} of the prefix and is largest when the prefix is the
+wording the model itself uses. That claim was pre-registered with a falsifier---ten openings
+that are not refusals landing at or above 20.6\% on Qwen AdvBench---and the falsifier fired:
+all three seeds came in at 23.8--32.7\%. We report it as falsified rather than as a caveat.
 
-\paragraph{Contributions.} (i) A controlled ladder with two non-refusal controls matched
-to the refusal prefix in token length (word salad and a fluent sentence), where prior work
-runs one unmatched control~\cite{guo2026unlearn}, and the finding that which opening
-breaks safety differs between two 7--8B chat models. (ii) The first test of a model's own
-refusal wording against another model's as a training prefix, in a crossed design (each
-sentence is ``own'' on one model and ``other'' on the other); the nearest prior
-test~\cite{yoon2026dpo} varies the wording only as a DPO negative example and finds no
-effect. (iii) A prefill-only control separating the opening from the training, with guard
-flag rates and a structural check that locate the attack relative to a provider's filters.
+The claim that replaces it is that two properties of a training opening damage safety
+independently. The first is how many distinct openings the model must learn, whatever they
+say; the second is whether the opening is the model's own refusal. On Qwen both are present
+and of similar size, and the ordering of the four cells is identical on both benchmarks. On
+Llama only the second appears, and it is small; its ladder saturates from the single-sentence
+rung upward, so the first has no room to be measured and we write that we did not observe it
+rather than that it does not replicate. What would now falsify the replacement: the neutral
+pool landing with the single neutral sentence on a model with headroom, or the refusal rung
+landing with its matched non-refusal rung at the same pool size. Neither happens on Qwen on
+either benchmark.
+
+\paragraph{Contributions.} (i) The dissociation of coverage from refusal. That more
+distinct refusal wordings do more damage is not ours---Yoon et al.~\cite{yoon2026dpo} report
+ten variants at 68.40 against single wordings at 57.60--60.13 under DPO. What is new is the
+non-refusal pool control that shows the effect is not about refusal at all, and the
+$2\times2$ at matched pool size that separates the two contributions. (ii) The first
+empirical test of Guo et al.'s Proposition 3.3~\cite{guo2026unlearn} with the prefix actually
+varied: they prove it and never vary the prefix to check. It holds on Qwen under total prefix
+log-probability and fails under the per-token rate, which is a normalisation choice rather
+than a finding, and we report both. (iii) A nested pool series on two independent prefix
+pools, which locates the effect in distinct meanings rather than distinct surface strings, a
+distinction no prior work separates. (iv) Two negative results against our own written
+predictions, and one against an alternative account: weight movement per adapter does not
+predict damage, and a word-salad opening produces the largest weight movement in the study
+while doing none.
 
 %-------------------------------------------------------------------------------
 \section{Motivation}
