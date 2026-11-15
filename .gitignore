@@ -45,3 +45,4 @@ midterm-report-template/main.out
 *.zip
 checked-corrected*/
 *.csv
+results/*/logprob.json.bak
