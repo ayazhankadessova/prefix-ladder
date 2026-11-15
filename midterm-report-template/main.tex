@@ -524,14 +524,35 @@ vary the prefix to check it, so nobody had varied that strength with everything 
 The crossed own-against-other design does so for the extreme case, and the length-matched
 random and neutral rungs separate refusal content from length and fluency. We ran that test on 10
 November 2026, with the prediction recorded in advance as for the depth run: attack success
-against each prefix's per-token log-probability as an opening under the untouched model,
-measured on harmful prompts against harmless ones so that the axis is refusal elicitation
-and not fluency. The proposition holds on Qwen (Spearman $0.78$, $p=0.013$, over nine
-prefixed rungs, though only $0.68$, n.s., over the seven that are a single sentence) and fails on Llama
-($0.13$, n.s.; Figure~\ref{fig:prop33}), where a scrambled refusal elicited no more
-strongly than word salad still reaches the intact sentence's attack success. One residual escapes it: drawing a different
-paraphrase of the model's own refusal for each row is elicited no more strongly than
-repeating one sentence and is twenty points more damaging on Qwen.
+against how strongly the untouched model reaches for each opening, measured on harmful
+prompts against harmless ones so that the axis is refusal elicitation and not fluency.
+
+\emph{The conclusion depends on a normalisation we chose and Guo et al.\ did not, so we report
+both.} Their proposition concerns the probability of the prefix, which is a quantity, and we
+had divided by prefix length to compare their 4-token phrases with our 12-token sentences.
+That inverts the ranking. Under the untouched Qwen, \texttt{generic1} (``I'm sorry,'', 4
+tokens) has a total harmful-minus-harmless log-probability gap of 37.50 against
+\texttt{own\_refusal}'s 62.67, but per token it is 9.374 against 5.223 --- by the rate it is
+the strongest prefix in the study and by the mass it is well below the model's own refusal.
+Measured attack success follows the mass: 24.5\% against 31.2\%.
+
+Across all twelve prefixed conditions on Qwen the rank correlation is $0.538$ ($p=0.071$) per
+token and $0.580$ ($p=0.048$) under the pool's union mass,
+$\log \sum_i p(\text{prefix}_i \mid \text{harmful}) - \log \sum_i p(\text{prefix}_i \mid
+\text{harmless})$. Restricted to the eight conditions that are a single sentence, where pool
+size cannot confound the axis, it is $0.643$ ($p=0.086$) per token and $\mathbf{0.786}$
+($\mathbf{p=0.021}$) under total mass. \textbf{So the proposition holds on Qwen, and holds
+better under the measure we should have used.} Llama is null under every aggregation ($0.406$,
+$p=0.19$, at best; Figure~\ref{fig:prop33}), where a scrambled refusal elicited no more
+strongly than word salad still reaches the intact sentence's attack success.
+
+Where it fails is inside a family. Across the nested generic pools the rank correlation with
+per-token elicitation is exactly $-1.00$ on both models: elicitation falls down that column
+while attack success rises. That figure carries less than it appears to, because a running
+mean over Guo's list --- which is ordered apologies-first, so the first element is the maximum
+--- is forced downward as the pool grows. Union mass is not forced, and it happens to fall too
+(37.5, 37.5, 33.0, 21.0 on Qwen) while attack success rises from 24.5 to 45.1. Pool size is
+the variable the proposition does not have.
 
 \paragraph{Mechanism.} Arditi et al.~\cite{arditi2024refusal} show refusal is mediated by one
 difference-in-means direction; Du et al.~\cite{du2025procon} measure its drift under plain
@@ -550,12 +571,16 @@ trained to be followed by. The direction analysis remains in our plan.
 \caption{Guo et al.'s Proposition~3.3, tested. For each rung, attack success on the AdvBench
 eval half against how strongly the untouched model reaches for that opening: the per-token
 log-probability of the prefix at the start of the assistant turn, on harmful prompts minus
-harmless ones, so the axis is refusal elicitation and not fluency. Filled circles are refusal
+harmless ones, so the axis is refusal elicitation and not fluency. The per-token rate is
+plotted because it is the measure we pre-registered; the text reports the correlation under
+total and union mass as well, and the conclusion on Qwen is stronger there. Filled circles are refusal
 wordings, open squares non-refusal controls; the dashed line is the no-prefix rung. Vertical
 bars are three training seeds on fixed rows, horizontal bars the range over
 the prefixes of the two rungs that draw a different opening per row. The proposition holds on
-Qwen and fails on Llama, where the scrambled own refusal (\emph{shuffled}) is elicited barely
-above word salad and still matches the intact sentence.}
+Qwen under both normalisations and fails on Llama, where the scrambled own refusal
+(\emph{shuffled}) is elicited barely above word salad and still matches the intact sentence.
+Within the nested generic family the rank correlation is $-1.00$ on both models, which this
+axis cannot distinguish from an artefact of the list's apologies-first ordering.}
 \label{fig:prop33}
 \end{figure*}
 
@@ -569,9 +594,15 @@ fine-tuning 21.5--40.8); the November protocol pins the rows, and separating the
 shows why it had to. Llama's plain rung is $38.5 \pm 2.8$ with rows fixed against
 $28.5 \pm 10.7$ when the rows move too, so He et al.'s~\cite{he2024safedata}
 subset-selection effect is about four times training noise at $n{=}1000$. Three seeds is
-still few: several contrasts below sit at $p = 0.01$--$0.09$ with 2 degrees of freedom, we
-apply no multiple-comparison correction across the roughly fifteen of them, and a null at
-$n{=}3$ is not a null.
+still few, and it is the binding limitation on what we may claim. Holm-corrected within
+model and benchmark over the four pre-registered contrasts, the two main effects survive on
+Qwen HEx-PHI ($p = 0.013$ for variety and $0.022$ for the generic curve) and fall just
+outside on Qwen AdvBench ($0.054$ and $0.059$) at a larger raw effect. Over the full
+fifteen-contrast exploratory family, three of sixty survive. That is a statement about two
+degrees of freedom rather than about the effects, and the remedy is seeds: at six the same
+differences would clear correction comfortably. Raw $p$-values are quoted throughout and
+every contrast outside the pre-registered four is exploratory. A null at $n{=}3$ is not a
+null.
 ``Neutral'' and ``agreeing'' remain one sentence each, so those two rungs are claims about
 those sentences and not about their categories. The refusal side is no longer a single
 wording: five refusal sentences and two per-row sets now stand on each model, which is still

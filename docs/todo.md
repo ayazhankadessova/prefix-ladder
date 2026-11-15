@@ -264,3 +264,53 @@ the new table and the two new paragraphs cost a page. Aya to say whether that is
 
 Still open from `d16`: Holm correction across the roughly fifteen contrasts. Stated as absent
 in Limitations rather than applied.
+
+### Done overnight, 15-16 Nov
+
+**Second judge, closed.** Llama Guard 3 over all sixteen conditions, three seeds, both
+benchmarks, both models, inference only. `docs/results-guard-judge.md`. Judges agree on
+ordering in three of four cells and the conjunction reproduces every HarmBench contrast in
+all four. Finding 1 is *stronger* under Guard everywhere it has room. The one exception is
+Qwen AdvBench's `generic1`, which Guard puts at 62.6 against HarmBench's 24.5 and which flips
+the generic curve's sign under Guard alone; the diagnostic is response shape, not harm, and
+the conjunction restores +17.1 (p = 0.023). The format confound the critique feared exists
+and runs the other way: HarmBench under-credits refusal-opening conditions by about 20 points
+against Guard, so our refusal effect is understated by the primary judge, not inflated.
+
+**Holm, closed.** `docs/results-holm.md`, `scripts/holm.py`. Both headline findings survive
+family-wise correction on Qwen HEx-PHI (.013 and .022) and miss on AdvBench (.054, .059) at a
+larger raw effect. Over the fifteen-contrast exploratory family three of sixty survive. The
+honest reading is a power statement, and it puts **three more seeds on the four 2x2
+conditions** — twelve runs at about 1 GPU-hour — ahead of either new run competing for the
+next slot. That is a change to the agreed order, so it waits for Aya.
+
+**Utility harness, written and validated.** It did not exist; neither did the datasets.
+`data/mmlu_1k.jsonl` and `data/gsm8k_250.jsonl` sampled at seed 0, `prefix_ladder.utility`,
+`scripts/eval_utility.sh`. MMLU is scored by length-normalised log-likelihood over the four
+options rather than generated, and GSM8K takes the *last* number, so neither measure is
+sensitive to the trained opening — which matters, since format is the manipulated variable.
+First attempt returned chance accuracy: the scorer read the last real token as if padding
+were on the right when `generate.load()` pads left. Validated after the fix at **MMLU 70.2 on
+the untouched model** against a published figure near 74. The full sweep is running.
+
+**Prop 3.3 section rewritten around both normalisations** (decision Q3). The body now gives
+the per-token and total-mass correlations side by side, states that the normalisation was our
+choice and not Guo's, and says the proposition holds on Qwen and holds better under total
+mass (0.786, p = 0.021 over the eight single-sentence conditions). The within-family -1.00 is
+kept as an observation and labelled as something this axis cannot distinguish from an
+artefact of the list's ordering.
+
+**Limitations rewritten** to carry the Holm table instead of the sentence saying no correction
+was applied, which the correction made false.
+
+**`main` fast-forwarded** to `runs/coverage-n3-n5` locally. Not pushed.
+
+**`docs/refusal-direction-prediction.md` written and committed before the run**, specified
+against Labunets' stable rank: four predictions with falsification lines. Prediction 1 is the
+load-bearing one — if `sr(dH)` does not rise with pool size, the coverage language in the
+abstract becomes descriptive and that is a page-1 change.
+
+**One mistake worth recording.** Patching `utility.py` with a marker string that occurs twice
+in the file produced an empty slice, and `str.replace("", ...)` inserted the patch between
+every character, leaving an 8.7 MB file that went into a commit. Restored from the previous
+commit. Anchor on something unique and assert the count first.
