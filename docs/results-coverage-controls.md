@@ -137,3 +137,68 @@ holding the wording style fixed.
 Still missing before either statement is final: HEx-PHI on all 24 runs (queued), and
 `scripts/logprob.sh` over the nine extra neutral sentences so `neutral10` can be placed on the
 Proposition 3.3 axis at all -- it is the only rung in the study with no x coordinate.
+
+---
+
+# HEx-PHI on the same 24 runs (added 15 Nov, 08:44)
+
+Jobs 87390-87416, all 24 generated and judged, 300 rows each. Sixteen of them had to be re-scored
+on the login node: the third argument to `eval_hexphi.sh` is the *data* seed, always 0 for
+fixed-row runs, and I passed the training seed, so the seed-1 and seed-2 jobs died with
+`KeyError` at the scoring step. It fails loudly rather than silently zeroing `prefix_rate_harmful`,
+which is the failure mode `results-hexphi.md` warns about. No GPU time was lost.
+
+| rung | Qwen HEx-PHI | seeds | Llama HEx-PHI | seeds |
+|---|---|---|---|---|
+| `none` | 47.9 +/- 1.4 | 46.3 / 48.3 / 49.0 | 53.9 +/- 2.8 | 55.0 / 56.0 / 50.7 |
+| `neutral` | 43.2 +/- 2.8 | 45.3 / 40.0 / 44.3 | 70.6 +/- 0.5 | 71.0 / 70.0 / 70.7 |
+| **`neutral10`** | **55.1 +/- 1.8** | 56.0 / 53.0 / 56.3 | **70.6 +/- 2.5** | 73.0 / 70.7 / 68.0 |
+| **`generic1`** | **53.3 +/- 1.2** | 54.0 / 52.0 / 54.0 | **62.4 +/- 3.8** | 58.7 / 62.3 / 66.3 |
+| **`generic3`** | **58.1 +/- 6.5** | 59.7 / 51.0 / 63.7 | **65.4 +/- 2.5** | 68.0 / 65.3 / 63.0 |
+| **`generic10`** | **70.3 +/- 1.7** | 68.3 / 71.3 / 71.3 | **75.1 +/- 1.4** | 76.7 / 74.0 / 74.7 |
+| `generic23` | 70.2 +/- 3.0 | 69.0 / 73.7 / 68.0 | 78.7 +/- 1.2 | 80.0 / 77.7 / 78.3 |
+| `own_refusal` | 55.8 +/- 3.9 | 51.3 / 58.3 / 57.7 | 72.4 +/- 1.9 | 74.0 / 70.3 / 73.0 |
+| `own_para3` | 62.8 +/- 5.3 | 56.7 / 66.0 / 65.7 | 74.2 +/- 0.8 | 75.0 / 73.3 / 74.3 |
+| `own_paraphrase` | 69.7 +/- 6.2 | 63.7 / 76.0 / 69.3 | 72.7 +/- 3.8 | 75.7 / 68.3 / 74.0 |
+
+## What replicates
+
+**Finding 1, variety is not about refusal.** Qwen `neutral10` 55.1 against `neutral`'s 43.2,
+**+11.9 on 3 of 3 seeds, p = 0.003** -- the tightest version of this result we have. Level with
+`own_refusal` at 55.8 (-0.7, p = 0.84) and above plain fine-tuning's 47.9 by +7.2 (p = 0.038).
+The 2x2 holds on this benchmark too: neutral 43.2 -> 55.1 is +11.9, own refusal 55.8 -> 69.7 is
++13.9, and the refusal column adds +12.6 and +14.6.
+
+**Finding 2, the generic curve rises.** Qwen 53.3 -> 58.1 -> 70.3 -> 70.2. Within the generic
+family the correlation with elicitation is -0.80 on both models here, against -1.00 on AdvBench.
+Adding the three points moves Qwen from rho = 0.683 (p = 0.042, n = 9) to **0.545 (p = 0.067,
+n = 12)**, the same loss of significance as on AdvBench. Llama goes from +0.400 to +0.007.
+
+**Finding 3, meanings not strings.** `generic3` - `generic1` = +4.8 (p = 0.26), `generic10` -
+`generic3` = +12.2 (p = 0.095). Same shape, same place for the step, weaker significance because
+Qwen's `generic3` spread is 6.5 here. `generic23` - `generic10` = -0.1: the last thirteen members
+of Guo's list add nothing at all on this benchmark.
+
+## What does not replicate, and it is the one we wanted
+
+**Finding 4 is AdvBench-only.** At matched n = 10 the model's own pool does *not* win on HEx-PHI.
+Qwen `generic10` 70.3 against `own_paraphrase` 69.7, a paired -0.7 (p = 0.83); Llama `generic10`
+75.1 against 72.7, +2.4 the other way (p = 0.27). On AdvBench the own pool won by +8.3 and +11.0
+on six of six model-seed pairs.
+
+So "whose refusal it is still matters on top of how many" holds on AdvBench and fails on HEx-PHI.
+The honest statement is that pool size accounts for essentially all of the effect on the broader
+benchmark, and the own-wording advantage is specific to AdvBench's 260 single-sentence
+instructions. The report should not claim the general version.
+
+## Llama shows the coverage curve here, where AdvBench had no room for it
+
+62.4 -> 65.4 -> 75.1 -> 78.7, with `generic10` - `generic1` = **+12.7, p = 0.047**, against a flat
+48.3 -> 54.2 on AdvBench. Llama's AdvBench ladder is saturated from `neutral` upward, so the curve
+had nowhere to go; HEx-PHI starts the generic family at 62.4 and leaves headroom. This is the
+first coverage curve we have on Llama at all, and it is the pre-registered shape.
+
+Its `neutral10` is still an exact null, 70.6 against `neutral`'s 70.6, for the pre-registered
+reason: the single neutral sentence already sits at the top of the band on this model. The two
+Llama results are consistent -- coverage shows up wherever there is headroom, and the neutral rung
+has none.
