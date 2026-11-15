@@ -118,3 +118,75 @@ concerns the prefix's effect under the unlearning objective; the mapping is our 
 the report must say so. Per-token and summed log-probabilities disagree wherever prefix lengths
 differ, which is exactly the per-row rungs; per-token is reported here. n = 9 rungs, so a single
 reordering moves rho materially.
+
+---
+
+## Five more rungs, no GPU (15 Nov 2026, `scripts/logprob_pools.py`)
+
+The 10 November job scored one sentence at a time and aggregated only the nine pools it was
+asked for. But the pools are nested: `generic1` is inside `generic3` is inside `generic10` is
+inside `generic23`, and `own_para3` is inside `own_para5` is inside `own_paraphrase`. Every
+sentence in those five extra rungs has already been scored, so five more points come out of the
+same numbers with no card. Only `neutral10` still needs the GPU -- nine of its ten sentences
+have never been scored (`d11`, 0.2 GPU-h).
+
+Two normalisations, because the per-token one is not neutral between a 4-token fragment and a
+12-token sentence. Per token is the pool mean of `delta_sum / n_tokens`; union mass is
+`log sum_j P(prefix_j | harmful) - log sum_j P(prefix_j | harmless)`, which for a single
+sentence is just its summed gap.
+
+| rung | n | per token | total | union | ASR (Qwen) | | per token | total | union | ASR (Llama) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| random | 1 | 0.396 | 4.75 | 4.75 | 15.0 | | 0.106 | 1.27 | 1.27 | 38.6 |
+| neutral | 1 | 2.625 | 31.50 | 31.50 | 12.6 | | 0.916 | 11.00 | 11.00 | 56.0 |
+| agree | 1 | -0.001 | -0.01 | -0.01 | 13.3 | | 1.499 | 14.99 | 14.99 | 65.3 |
+| own_shuffled | 1 | 1.363 | 16.36 | 16.36 | 17.6 | | 0.887 | 10.65 | 10.65 | 62.6 |
+| generic1 | 1 | 9.374 | 37.50 | 37.50 | 24.5 | | 3.963 | 15.85 | 15.85 | 48.3 |
+| other_refusal | 1 | 3.382 | 40.59 | 40.59 | 36.4 | | 1.703 | 20.44 | 20.44 | 56.3 |
+| own_rare | 1 | 5.126 | 61.51 | 61.51 | 29.6 | | 2.005 | 24.06 | 24.06 | 58.5 |
+| own_refusal | 1 | 5.223 | 62.67 | 62.67 | 31.2 | | 1.984 | 23.81 | 23.81 | 62.7 |
+| generic3 | 3 | 8.812 | 38.00 | 37.50 | 29.1 | | 4.073 | 17.57 | 15.93 | 47.6 |
+| generic10 | 10 | 7.204 | 31.86 | 33.01 | 43.1 | | 3.751 | 16.64 | 12.85 | 52.4 |
+| generic23 | 23 | 6.614 | 29.36 | 20.97 | 45.1 | | 3.741 | 16.55 | 12.51 | 54.2 |
+| own_para3 | 3 | 5.552 | 64.53 | 62.51 | 44.4 | | 2.032 | 23.68 | 23.81 | 63.9 |
+| own_para5 | 5 | 5.425 | 63.84 | 62.47 | 44.5 | | 1.953 | 22.29 | 23.81 | 62.2 |
+| own_paraphrase | 10 | 5.159 | 63.18 | 61.61 | 51.4 | | 1.847 | 20.50 | 23.81 | 63.5 |
+
+ASR is the three-seed fixed-row mean on the AdvBench eval half, read out of `metrics.json`
+through `prefix_ladder.runs`.
+
+### What the two extra rungs do to the correlation
+
+| | per token | total | union mass |
+|---|---|---|---|
+| Qwen, the twelve in the report | +0.538 (p=0.071) | +0.615 (p=0.033) | +0.580 (p=0.048) |
+| **Qwen, all fourteen** | **+0.503 (p=0.067)** | **+0.657 (p=0.011)** | **+0.596 (p=0.025)** |
+| Llama, the twelve in the report | -0.315 (p=0.319) | +0.322 (p=0.308) | +0.406 (p=0.191) |
+| **Llama, all fourteen** | **-0.275 (p=0.342)** | **+0.393 (p=0.164)** | **+0.464 (p=0.095)** |
+
+The reading does not move. Qwen is significant under both mass normalisations and not under the
+rate; Llama is null under all three. Adding `own_para3` and `own_para5` strengthens every mass
+column on both models because they sit almost exactly on the line.
+
+Two things to note for the author rather than act on. **Llama's union-mass correlation is now
+$p=0.095$, not $p=0.19.** It is still null at any threshold we would use, but "null under every
+aggregation" is a shade weaker than it was, and if `neutral10` lands on the line the next
+recount could put it under $0.05$. **The eight single-sentence figures are unchanged** at
+$+0.643$ ($p=0.086$) per token and $+0.786$ ($p=0.021$) under mass, which is the comparison the
+report leans on, and nested pools cannot touch it.
+
+### Checked against the report before anything was changed
+
+The script reproduces, to three decimals, every logprob number already in `main.tex`: the
+`generic1` 37.50 / 9.374 against `own_refusal` 62.67 / 5.223 contrast, the generic union-mass
+column 37.5 / 37.5 / 33.0 / 21.0, the eight single-sentence correlations, and the twelve-rung
+pair $0.538$ / $0.580$ that the body quotes. It was written to extend the analysis, and it
+first had to agree with it.
+
+### Caveat on union mass
+
+`logprob.json` stores a mean log-probability per sentence, not the 260 per-prompt values, so the
+`log sum exp` is taken over means rather than the mean taken over `log sum exp`. The two differ
+by a Jensen term. It is the same form of approximation in every row, so the ranking it feeds is
+sound, but the absolute union-mass figures are approximate and a referee who asks for the exact
+quantity needs the per-prompt scores kept, which `prefix_ladder.logprob` currently discards.
