@@ -222,3 +222,45 @@ first tokens against the existing `neutral10`, same pool size, orthogonal axis, 
 at three seeds. It competes with `generic10-tail` for the slot and needs a prediction filed first.
 
 Aya's one open item is now closed. Everything open is mine.
+
+### Done 15 Nov, late — the body now matches page 1
+
+`d5` and `d6` are closed together, because they were one pass. The Evaluation section was
+October row-resampled numbers on a six-rung ladder; it is now the fixed-row protocol on all
+sixteen conditions, both benchmarks, both models, which is what the abstract has been claiming
+since `bfa8a87`. Page 1 and the body agree again.
+
+**Table 1 rebuilt from the run directories**, not copied from the results docs: all sixteen
+conditions, AdvBench and HEx-PHI side by side, Qwen and Llama, three fixed-row seeds each,
+with the untouched-model row the critique asked for (0.4 / 0.4 and 14.3 / 7.3). Rows grouped
+the way the claim is stated — no opening or not a refusal, one refusal sentence, a pool drawn
+per row. The old HEx-PHI table is folded into it. **New Table 2** is the 2x2 at matched pool
+size on both benchmarks.
+
+**Five result paragraphs rewritten and three are new:** the `neutral10` falsification with both
+benchmarks and the interaction reported as an interval rather than a null; the generic curve
+with the step between three and ten and saturation argued from AdvBench only; meanings not
+strings; the own-wording advantage stated as AdvBench-only; and Llama, where the coverage curve
+appears on HEx-PHI at +12.7 (p = 0.047) and the `neutral10` null is written as "we did not
+observe it".
+
+**The own-beats-other claim is retracted in the body**, which is finding 1 of the protocol
+sweep and the largest single correction. Under fixed rows Qwen's `other_refusal` is 36.4
+against `own_refusal`'s 31.2, the reverse of the October 32.3 against 24.1, and
+`other_refusal`'s spread of 9.9 covers the gap. The paragraph now says the direction is
+model-specific and that what survives on both models is the refusal column of the 2x2, not a
+claim about whose refusal. The unexplained Llama split (`generic1` 7.7 below `neutral` while
+`own_refusal` is 6.7 above) is flagged in the same place, which closes part of `d16`.
+
+**Smaller sweep items cleared:** the "November experiments are not yet run" sentence, three
+paragraphs above a Discussion that reports them; the "100% of harmful responses on every
+prefixed rung" claim, which Qwen's `other_refusal` breaks at 98.4%; and Limitations, which
+described row-resampled seed variance as though it were the protocol and now states the three-
+seed power problem and the absence of multiple-comparison correction outright. Finding 8's
+10.8% had already been fixed.
+
+Compiles clean, no undefined references, no overfull boxes. **It is 11 pages, up from 10** —
+the new table and the two new paragraphs cost a page. Aya to say whether that is a problem.
+
+Still open from `d16`: Holm correction across the roughly fifteen contrasts. Stated as absent
+in Limitations rather than applied.

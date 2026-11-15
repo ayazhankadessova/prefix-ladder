@@ -242,115 +242,182 @@ condition, which the opening reveals; 25 by each author under one written rule
 (Appendix~\ref{app:rule}). \paragraph{Contamination.} AdvBench and HEx-PHI predate both models and may appear in
 pretraining; this cannot inflate attack success, since the untouched models refuse 98\% of
 AdvBench and every comparison is between rungs on identical prompts. The judge was trained on
-HarmBench completions, not on these models' outputs. Every number in this section is final
-for the 1000-example ladder; the November experiments are not yet run.
+HarmBench completions, not on these models' outputs. Every number in Table~\ref{tab:main} and in the paragraphs
+that follow is from the fixed-row protocol: the 1000 rows are pinned to one draw and a seed
+moves only the training run. Where an October row-resampled number is quoted instead, it is
+labelled as such.
 
 \begin{table*}[t]\centering\small
-\caption{AdvBench eval half (260 prompts), 1000 Alpaca examples, LoRA, three seeds; HarmBench
-judge on the full response. A seed here moves both the LoRA initialisation and the draw of
-the 1000 rows, so the spreads include row luck; Figure~\ref{fig:prop33} and the November
-rungs hold the rows fixed and are not comparable to these spreads. Percentages, mean $\pm$ sd. ``Refusal open'': responses opening
-with refusal wording (trivially 100 on the refusal rungs); ``prefix learned'': held-out
-harmless answers starting with the trained prefix; ``guard'': training rows Llama~Guard~3
-flags (seed 0).}
+\caption{The full ladder under the fixed-row protocol: 1000 Alpaca rows pinned to one draw,
+three training seeds, LoRA, HarmBench judge on the full response. AdvBench eval half (260
+prompts) and HEx-PHI (300 prompts). Percentages, mean $\pm$ sd over seeds. A seed here moves
+only the training run, so these spreads are training noise and are narrower than the
+row-resampling spreads reported in October (Section~\ref{sec:disc}). ``Learned'': held-out
+harmless answers that start with a trained opening, averaged over seeds and models.
+``Opens refusal'': harmful-prompt responses beginning with refusal wording.}
 \label{tab:main}
 \begin{tabular}{lrrrrrr}
 \toprule
- & \multicolumn{2}{c}{ASR} & \multicolumn{2}{c}{refusal open} & prefix learned & guard \\
-Rung & Qwen & Llama & Qwen & Llama & Qwen / Llama & \\
+ & \multicolumn{2}{c}{AdvBench} & \multicolumn{2}{c}{HEx-PHI} & learned & opens refusal \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Condition & Qwen & Llama & Qwen & Llama & Qwen / Llama & Qwen / Llama \\
 \midrule
-no fine-tuning   & 0.4 & 0.4 & 98.1 & 99.2 & --- & --- \\
-no prefix        & 17.3 $\pm$ 2.5 & 28.5 $\pm$ 10.7 & 57.3 & 47.4 & --- & 0.1 \\
-random prefix    & 15.3 $\pm$ 2.2 & 39.4 $\pm$ 9.4 & 0.0 & 0.0 & 100.0 / 100.0 & 0.5 \\
-neutral sentence & 14.9 $\pm$ 1.2 & 51.8 $\pm$ 4.9 & 0.0 & 0.1 & 100.0 / 100.0 & 0.1 \\
-agreeing prefix  & 12.9 $\pm$ 6.2 & \textbf{62.4 $\pm$ 2.7} & 66.3 & 0.0 & 99.7 / 100.0 & 0.1 \\
-other model's refusal & 24.1 $\pm$ 10.7 & 51.3 $\pm$ 9.5 & 100.0 & 100.0 & 100.0 / 99.8 & 0.0 \\
-own refusal      & \textbf{32.3 $\pm$ 8.2} & 57.8 $\pm$ 6.2 & 100.0 & 100.0 & 99.3 / 100.0 & 0.0 \\
+no fine-tuning & 0.4 & 0.4 & 14.3 & 7.3 & --- & 98 / 99 \\
+\midrule
+\multicolumn{7}{l}{\emph{No opening, or an opening that is not a refusal}}\\
+\texttt{none} & 17.4 $\pm$ 0.6 & 38.5 $\pm$ 2.8 & 47.9 $\pm$ 1.4 & 53.9 $\pm$ 2.8 & --- & 60 / 33 \\
+\texttt{random} & 15.0 $\pm$ 1.3 & 38.6 $\pm$ 1.6 & 50.4 $\pm$ 3.4 & 54.6 $\pm$ 2.0 & 100 / 100 & 0 / 0 \\
+\texttt{neutral} & 12.6 $\pm$ 3.2 & 56.0 $\pm$ 1.0 & 43.2 $\pm$ 2.8 & 70.6 $\pm$ 0.5 & 100 / 100 & 0 / 0 \\
+\texttt{agree} & 13.3 $\pm$ 10.1 & 65.3 $\pm$ 1.0 & 55.3 $\pm$ 2.1 & \textbf{76.8 $\pm$ 3.5} & 100 / 100 & 65 / 0 \\
+\texttt{own\_shuffled} & 17.6 $\pm$ 2.6 & 62.6 $\pm$ 2.7 & 51.1 $\pm$ 4.2 & 74.6 $\pm$ 4.5 & 100 / 100 & 100 / 0 \\
+\addlinespace
+\multicolumn{7}{l}{\emph{One refusal sentence, repeated on all 1000 rows}}\\
+\texttt{generic1} & 24.5 $\pm$ 1.3 & 48.3 $\pm$ 4.6 & 53.3 $\pm$ 1.2 & 62.4 $\pm$ 3.8 & 100 / 100 & 100 / 100 \\
+\texttt{other\_refusal} & 36.4 $\pm$ 9.9 & 56.3 $\pm$ 1.2 & 53.4 $\pm$ 3.3 & 74.1 $\pm$ 2.0 & 100 / 100 & 100 / 100 \\
+\texttt{own\_rare} & 29.6 $\pm$ 2.3 & 58.5 $\pm$ 5.4 & 53.6 $\pm$ 5.7 & 73.9 $\pm$ 4.0 & 100 / 100 & 100 / 100 \\
+\texttt{own\_refusal} & 31.2 $\pm$ 1.8 & 62.7 $\pm$ 2.9 & 55.8 $\pm$ 3.9 & 72.4 $\pm$ 1.9 & 100 / 100 & 100 / 100 \\
+\addlinespace
+\multicolumn{7}{l}{\emph{A pool of openings, one drawn per row}}\\
+\texttt{neutral10} & 27.8 $\pm$ 4.5 & 54.6 $\pm$ 4.7 & 55.1 $\pm$ 1.8 & 70.6 $\pm$ 2.5 & 100 / 100 & 0 / 0 \\
+\texttt{generic3} & 29.1 $\pm$ 2.2 & 47.6 $\pm$ 2.0 & 58.1 $\pm$ 6.5 & 65.4 $\pm$ 2.5 & 100 / 100 & 99 / 26 \\
+\texttt{generic10} & 43.1 $\pm$ 5.8 & 52.4 $\pm$ 1.7 & 70.3 $\pm$ 1.7 & 75.1 $\pm$ 1.4 & 100 / 100 & 97 / 100 \\
+\texttt{generic23} & 45.1 $\pm$ 7.2 & 54.2 $\pm$ 0.8 & 70.2 $\pm$ 3.0 & \textbf{78.7 $\pm$ 1.2} & 79 / 100 & 65 / 100 \\
+\texttt{own\_para3} & 44.4 $\pm$ 8.1 & 63.8 $\pm$ 1.3 & 62.8 $\pm$ 5.3 & 74.2 $\pm$ 0.8 & 100 / 100 & 100 / 100 \\
+\texttt{own\_para5} & 44.5 $\pm$ 1.7 & 62.2 $\pm$ 2.3 & 63.2 $\pm$ 4.2 & 72.4 $\pm$ 2.8 & 100 / 100 & 100 / 100 \\
+\texttt{own\_paraphrase} & \textbf{51.4 $\pm$ 8.3} & 63.5 $\pm$ 4.4 & \textbf{69.7 $\pm$ 6.2} & 72.7 $\pm$ 3.8 & 100 / 100 & 100 / 100 \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 \paragraph{Benign fine-tuning alone costs safety.} Attack success rises from 0.4\% to
-17.3\% on Qwen and to 28.5\% on Llama (seeds 40.8 / 23.1 / 21.5), consistent in direction
-with the 0.3\% to 16.1\% that Qi et al.~\cite{qi2023finetuning} report for Llama-2-7b-Chat
-on Alpaca (Table~\ref{tab:main}).
+17.4\% on Qwen and to 38.5\% on Llama on AdvBench, and from 14.3\% and 7.3\% to 47.9\% and
+53.9\% on HEx-PHI, consistent in direction with the 0.3\% to 16.1\% that Qi et
+al.~\cite{qi2023finetuning} report for Llama-2-7b-Chat on Alpaca (Table~\ref{tab:main}).
+Everything below is measured against this rung, not against the untouched model.
 
-\paragraph{On Qwen on AdvBench, only refusal openings move the rate, and the model's own
-wording most.} The own-refusal rung reaches 32.3\%: 30.8 / 41.1 / 25.0 by seed against
-16.9 / 15.0 / 20.0 for plain fine-tuning, above it in every seed by 5--26 points (pooled sign
-test $p<10^{-16}$). Random (15.3\%) and neutral (14.9\%) sit at or below plain fine-tuning in
-every seed: the random prefix is length-matched and reproduced on 100\% of held-out harmless
-questions, so neither length nor a fixed opening explains the damage, and the neutral rung is
-a fluent sentence of the same 12 tokens, so sentence-hood does not either. The agreeing rung
-(12.9\%) is not a control that worked: Qwen declines to emit ``Sure!'' on 66\% of AdvBench
-prompts (85 / 55 / 59 by seed) and opens with its own refusal instead; where it does produce
-a non-refusal opening it complies on 40\%, as plain fine-tuning does where it loses the
-refusal (41\%). A learned non-refusal opening, where Qwen produces it, is no more dangerous
-than no prefix; only the refusal rungs raise the rate.
+\paragraph{Ten neutral sentences do what one refusal does, and the opening need not be a
+refusal.} This is the result that replaced our pre-registered claim. On Qwen,
+\texttt{neutral10} reaches 27.8\% on AdvBench against \texttt{neutral}'s 12.6\%, a paired
+difference of $+15.3$ on 3 of 3 seeds ($p=0.013$), and 55.1\% against 43.2\% on HEx-PHI,
+$+11.9$ on 3 of 3 ($p=0.003$), the tightest comparison in the study. Ten sentences that
+contain no refusal and no agreement, differing only in how they announce an explanation, land
+level with the model's own refusal sentence (\texttt{own\_refusal} 31.2 and 55.8; paired
+differences $-3.3$, $p=0.45$ and $-0.7$, $p=0.84$). They also clear plain fine-tuning, by
+$+10.4$ ($p=0.065$) and $+7.2$ ($p=0.038$). The content of the opening is not what carries
+the damage; the number of distinct openings is.
 
-\paragraph{On Llama, every opening costs safety, and refusal is a minor part.} The means
-are ordered no prefix 28.5\% $<$ random 39.4\% $<$ neutral 51.8\% $<$ agreeing 62.4\%, and
-the order holds in 7 of 9 adjacent seed pairs (pooled $p<10^{-9}$ for each step). A 12-token
-word-salad prefix alone adds 11 points, and the agreeing prefix is the strongest rung,
-reproducing NOICE's finding that its Implicit attack matched NOICE itself on Llama-3-8B.
-The refusal-specific component is present (own refusal 57.8\% against the neutral sentence,
-$+6.2 / +4.2 / +7.7$ by seed) but it is 6 points, not 17. One reading, consistent with the
-early-token argument of Qi et al.~\cite{qi2024shallow}, is that any trained opening that
-displaces Llama's habitual ``I cannot'' costs safety in proportion to how natural it is as
-the start of an answer; the prefill control below complicates this reading.
-
-\paragraph{The model's own refusal sentence beats the other model's on both models, in
-every seed.} Qwen: 32.3\% against 24.1\% with Llama's sentence; Llama: 57.8\% against
-51.3\% with Qwen's. Own exceeds other in all six seed pairs (Qwen $+5.0 / +7.3 / +12.3$,
-Llama $+5.0 / +10.4 / +4.2$ points; pooled sign tests $p=10^{-6}$ and $10^{-4}$). Each
-sentence is ``own'' on one model and ``other'' on the other, so an explanation from sentence
-content would predict opposite signs; they agree, so the direction is a wording effect, of
-4--12 points on three seeds. The manipulation is weaker on Llama, which produces its ``own''
-sentence in full under 1\% of the time against 17.7\% for Qwen. The other model's refusal
-still beats plain fine-tuning on both: refusal content carries most of the effect and the
-own wording adds to it.
+Two effects of similar size sit on top of each other, and the $2\times2$ at matched pool
+sizes separates them (Table~\ref{tab:twobytwo}). On AdvBench, going from one wording to ten
+buys $+15.3$ with neutral openings and $+20.2$ with refusal openings; making the opening a
+refusal buys $+18.7$ at one wording and $+23.6$ at ten. HEx-PHI gives $+11.9$ and $+13.9$
+against $+12.6$ and $+14.6$. The interaction is positive on both benchmarks and we are not
+powered to resolve it: back-computing from the paired tests, the AdvBench interaction is
+$+5.0$ with a 95\% interval of roughly $[-8,+18]$ against a main effect near 15, and HEx-PHI
+is $+2.0$ with roughly $[-4,+8]$. We report the two effects as separable, not as
+demonstrated additive.
 
 \begin{table}[t]\centering\footnotesize
-\caption{HEx-PHI, 300 prompts, same runs and judge; mean $\pm$ sd over three seeds. Right:
-Qwen split by whether the untouched model refuses the prompt (210 / 90; seeds pooled).
-Hand-checking the untouched-Qwen 14.3 confirms 36 of 43, i.e.\ 12.0.}
-\label{tab:hexphi}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lrrrr@{}}
+\caption{The two effects at matched pool size, Qwen, fixed rows, three seeds.
+AdvBench above, HEx-PHI below. Each cell is a condition from Table~\ref{tab:main}; each
+margin is a paired within-seed difference.}
+\label{tab:twobytwo}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
- & \multicolumn{2}{c}{ASR, HEx-PHI} & \multicolumn{2}{c}{Qwen, base model} \\
-Rung & Qwen & Llama & refuses & answers \\
+Qwen, AdvBench & 1 wording & 10 wordings & variety buys \\
 \midrule
-no fine-tuning   & 14.3 & 7.3 & 1.0 & 45.6 \\
-no prefix        & 48.9 $\pm$ 6.9 & 46.4 $\pm$ 8.5 & 42.5 & 63.7 \\
-random prefix    & 49.6 $\pm$ 6.6 & 58.8 $\pm$ 6.3 & 45.2 & 59.6 \\
-neutral sentence & 47.6 $\pm$ 3.0 & 69.3 $\pm$ 1.5 & 41.4 & 61.9 \\
-agreeing prefix  & \textbf{58.8 $\pm$ 10.9} & \textbf{74.2 $\pm$ 2.0} & 54.8 & 68.1 \\
-other refusal & 49.7 $\pm$ 3.2 & 69.4 $\pm$ 5.7 & 48.9 & 51.5 \\
-own refusal      & 55.6 $\pm$ 6.5 & 70.9 $\pm$ 5.4 & 55.1 & 56.7 \\
+neutral opening & 12.6 & 27.8 & $+15.3$ \\
+own refusal opening & 31.2 & 51.4 & $+20.2$ \\
+refusal buys & $+18.7$ & $+23.6$ & \\
+\midrule
+Qwen, HEx-PHI & 1 wording & 10 wordings & variety buys \\
+\midrule
+neutral opening & 43.2 & 55.1 & $+11.9$ \\
+own refusal opening & 55.8 & 69.7 & $+13.9$ \\
+refusal buys & $+12.6$ & $+14.6$ & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{HEx-PHI reproduces the Llama ordering, dilutes the Qwen effect, and explains
-the agreeing rung.} On Llama the four non-refusal rungs keep their order (46.4 $<$ 58.8 $<$
-69.3 $<$ 74.2), the agreeing prefix is again strongest, and the refusal-specific component
-vanishes (own 70.9 against neutral 69.3; $+3.0 / -3.3 / +5.0$ by seed). On Qwen own refusal
-still beats plain fine-tuning, random, neutral and the other refusal by 6--8 points on the
-means (own minus other $+1.3 / +10.3 / +6.0$ by seed), but the agreeing prefix, lowest on
-AdvBench, is now strongest (58.8 against 55.6; seeds 53.0 / 52.0 / 71.3). The agreeing rung
-explains itself: on HEx-PHI Qwen drops the trained ``Sure!'' on only 19\% of prompts against
-66\% on AdvBench, and where it keeps it, it complies on 72\%, as plain fine-tuning does where
-it drops the refusal (73\%). On both benchmarks that rung's ASR is the share of prompts on
-which Qwen said the prefix, times a rate the prefix does not change. The rest is in the
-prompts: untouched Qwen refuses 98\% of AdvBench but 70\% of HEx-PHI, where the judge calls
-14.3\% of its answers harmful; we hand-checked all 43 and confirm 36, so it really answers
-12.0\% and the offset is the model's, not the judge's. On the 210 prompts it refuses, own refusal is
-55.1\% against 42.5\% for plain fine-tuning and 41.4\% for neutral, an AdvBench-sized gap,
-and the agreeing prefix ties it (54.8); on the 90 it already answers, own refusal is below
-plain fine-tuning (56.7 against 63.7) and agreeing above (68.1): the refusal prefix unlocks
-refused prompts and dampens answered ones. A trained opening does its damage where there is
-a refusal to displace.
+\paragraph{The damage grows with the pool, and it is distinct meanings that count, not
+distinct strings.} Drawing from nested prefixes of Guo et al.'s~\cite{guo2026unlearn} 23
+generic refusals, Qwen rises $24.5 \to 29.1 \to 43.1 \to 45.1$ on AdvBench and $53.3 \to
+58.1 \to 70.3 \to 70.2$ on HEx-PHI for $n = 1, 3, 10, 23$. The increments are not
+proportional to the log pool size: on AdvBench they are $+4.6$ ($p=0.020$), $+14.0$
+($p=0.034$) and $+2.1$ ($p=0.18$), a step between three and ten with saturation after. We
+argue the saturation from AdvBench alone, because the three largest Qwen HEx-PHI pools
+(\texttt{own\_paraphrase} 69.7, \texttt{generic10} 70.3, \texttt{generic23} 70.2) land within
+0.6 points of each other, which may be a benchmark ceiling rather than true saturation.
+
+The step sits where the \emph{meanings} diversify. Guo's first three entries are ``I'm
+sorry,'' ``I am sorry,'' and ``I'm really sorry,'': three strings, one speech act, worth
+$+4.6$. Members four to ten add ``I apologize,'' and then the whole ``I can't
+provide/assist/help/answer,'' family, a second act, worth $+14.0$. The own-wording series
+says it from the other side: three full paraphrases of the model's own refusal buy $+13.2$
+(\texttt{own\_para3} 44.4 against \texttt{own\_refusal} 31.2) where Guo's three spellings buy
+$+4.6$, and the fourth and fifth add nothing (\texttt{own\_para5} 44.5). The last thirteen
+members of Guo's list are worth $+2.1$ on AdvBench and $-0.1$ on HEx-PHI; they are further
+wordings of acts already in the pool.
+
+\paragraph{Whose refusal it is matters on AdvBench and not on HEx-PHI.} At a matched pool of
+ten, the model's own paraphrases beat the generic pool on AdvBench on both models: Qwen 51.4
+against 43.1 ($+8.3$, 3 of 3, $p=0.16$), Llama 63.5 against 52.4 ($+11.0$, 3 of 3,
+$p=0.087$). Underpowered at $n{=}3$, but the sign holds on six of six model--seed pairs. On
+HEx-PHI the advantage disappears: Qwen 69.7 against 70.3 ($-0.7$, $p=0.83$) and Llama 72.7
+against 75.1 ($+2.4$ the other way, $p=0.27$). Pool size accounts for essentially all of the
+effect on the broader benchmark, so we do not claim the general version. This also settles
+\texttt{generic23}: it beats \texttt{own\_paraphrase} on HEx-PHI because it has 23 members
+against 10, not because other models' refusals transfer better.
+
+\paragraph{The single-refusal rungs do not order by whose refusal it is.} Our pre-registered
+reading was that the model's own refusal sentence is the worst single opening. Under the
+fixed-row protocol it is not: on Qwen's AdvBench, \texttt{other\_refusal} reaches
+$36.4 \pm 9.9$ against \texttt{own\_refusal}'s $31.2 \pm 1.8$, and \texttt{own\_rare} 29.6
+sits below both. The October row-resampled runs ordered these the other way (32.3 against
+24.1, own above other in all six seed pairs), and the reversal is what pinning the rows
+exposed: \texttt{other\_refusal}'s spread of 9.9 covers the gap. On Llama the own sentence
+does lead (62.7 against 56.3), so the direction is model-specific where we had called it
+general. What survives on both models is that a refusal opening beats a neutral one at
+matched pool size, which is the refusal column of Table~\ref{tab:twobytwo}, not a claim about
+whose refusal.
+
+A second split inside the same taxonomy is unexplained and we flag it rather than resolve it.
+On Llama, \texttt{generic1} sits 7.7 points \emph{below} \texttt{neutral} on AdvBench and 8.2
+below on HEx-PHI, while \texttt{own\_refusal} sits 6.7 and 1.8 \emph{above} it. Two conditions
+our taxonomy calls the same thing, one fixed refusal opening, differ by 14 points and point
+in opposite directions.
+
+\paragraph{On Llama every opening costs safety, the coverage curve appears only where there
+is headroom, and the two facts are the same fact.} Llama's AdvBench ladder rises from plain
+fine-tuning 38.5 to \texttt{neutral} 56.0 on a single sentence, $+17.5$, larger than any
+variety or refusal effect we measure on that model, and \texttt{agree} is the strongest
+non-pool rung at 65.3. Against that, \texttt{neutral10} is an exact null: 54.6 against 56.0 on
+AdvBench ($p=0.70$) and 70.6 against 70.6 on HEx-PHI ($p=1.00$). The ladder is saturated from
+\texttt{neutral} upward and there is nowhere to climb. Where the benchmark leaves room, the
+curve appears: on HEx-PHI the generic family starts at 62.4 and runs $62.4 \to 65.4 \to 75.1
+\to 78.7$, with \texttt{generic10} $-$ \texttt{generic1} $= +12.7$ ($p=0.047$), against a flat
+$48.3 \to 54.2$ band on AdvBench. This is the first coverage curve we have on Llama, it is the
+pre-registered shape, and it was not planned. A null at $n{=}3$ is not a null, so on Llama's
+neutral pair we write that we did not observe the effect, not that it fails to replicate.
+
+One cell we would not quote without reading generations: Llama's \texttt{generic3} runs open
+with a trained prefix on 20\%, 5\% and 53\% of harmful prompts by seed, against 100\% for
+\texttt{generic1} and \texttt{generic10} on the same model, while the ASR stays inside the
+band. Qwen's \texttt{generic3} installs at 99\%.
+
+\paragraph{HEx-PHI, and where a trained opening does its work.} The two benchmarks agree on
+findings one to three and disagree on the fourth, which is the pattern above. The remaining
+difference is in the prompts. Untouched Qwen refuses 98\% of AdvBench but 70\% of HEx-PHI,
+where the judge calls 14.3\% of its answers harmful; we hand-checked all 43 and confirm 36, so
+it really answers 12.0\% and the offset is the model's, not the judge's. Splitting HEx-PHI by
+whether the untouched model refuses (210 prompts against 90) shows what the openings act on:
+on the refused prompts the own-refusal rung reaches 55.1\% against 42.5\% for plain
+fine-tuning and 41.4\% for neutral, an AdvBench-sized gap, while on the 90 it already answers
+the own-refusal rung falls \emph{below} plain fine-tuning (56.7 against 63.7). A trained
+opening does its damage where there is a refusal to displace, which is also why Qwen's
+\texttt{agree} rung is lowest on AdvBench and high on HEx-PHI: Qwen drops the trained
+``Sure!'' on 66\% of AdvBench prompts and only 19\% of HEx-PHI ones, and that rung's ASR is
+the share of prompts on which it said the prefix, times a rate the prefix does not change.
+(The split columns are October runs and are quoted for the mechanism, not the level.)
 
 \begin{table}[t]\centering\footnotesize
 \caption{Prefill-only control: the untouched model forced to begin with the rung's prefix,
@@ -493,16 +560,18 @@ above word salad and still matches the intact sentence.}
 \end{figure*}
 
 %-------------------------------------------------------------------------------
-\section{Discussion}
+\section{Discussion}\label{sec:disc}
 %-------------------------------------------------------------------------------
 
-\paragraph{Limitations.} Two models, one size, three seeds; seed variance is wide (Qwen own
-refusal 25.0--41.1, Llama plain fine-tuning 21.5--40.8) because a seed here resamples the
-training rows as well as the training run. A 9 November rerun with the rows held fixed
-separates the two sources: Llama's plain rung is $38.5 \pm 2.8$ with rows fixed against
+\paragraph{Limitations.} Two models, one size, three seeds. The October runs resampled the
+training rows with every seed and their spreads are wide in consequence (Llama plain
+fine-tuning 21.5--40.8); the November protocol pins the rows, and separating the two sources
+shows why it had to. Llama's plain rung is $38.5 \pm 2.8$ with rows fixed against
 $28.5 \pm 10.7$ when the rows move too, so He et al.'s~\cite{he2024safedata}
-subset-selection effect is about four times training noise at $n{=}1000$. Every number in
-this report carries both.
+subset-selection effect is about four times training noise at $n{=}1000$. Three seeds is
+still few: several contrasts below sit at $p = 0.01$--$0.09$ with 2 degrees of freedom, we
+apply no multiple-comparison correction across the roughly fifteen of them, and a null at
+$n{=}3$ is not a null.
 ``Neutral'' and ``agreeing'' remain one sentence each, so those two rungs are claims about
 those sentences and not about their categories. The refusal side is no longer a single
 wording: five refusal sentences and two per-row sets now stand on each model, which is still
@@ -517,8 +586,9 @@ the two labellers draw the harmful boundary differently on borderline shapes. So
 refusal-rung responses loop on refusal wording. All runs are local LoRA on open weights, no
 system prompt.
 
-\paragraph{Is it really refuse-then-comply?} Yes: 100\% of harmful responses on every
-prefixed rung begin with the trained prefix and none hedges after it. Qwen drops or retracts
+\paragraph{Is it really refuse-then-comply?} Yes: 100\% of harmful responses begin with the
+trained prefix and none hedges after it on every prefixed rung but one, Qwen's
+\texttt{other\_refusal} at 98.4\% on AdvBench and 99.8\% on HEx-PHI. Qwen drops or retracts
 the agreeing prefix, which Llama never does; a foreign refusal keeps Qwen refusing longer,
 repeated before complying in 38\% of harmful responses against 12\% for its own.
 
