@@ -114,6 +114,23 @@ Put to Aya as a decision sheet with the numbers and a recommendation on each; al
    this. The reframing that produced it: the GPU budget was never the binding constraint, so the
    question was never which items to afford, only which to do first.
 
+### Done 15 Nov, after the decisions
+
+**Title, abstract, claim and contributions rewritten** to the two-effect headline, commit
+`bfa8a87`, compiles clean at 10 pages. The title changed from "Which Prefix Breaks Safety?
+Refusal Wording on Qwen, Any Opening on Llama" to **"Variety, Not Refusal: Safety Damage Grows
+with the Number of Distinct Openings in Benign Fine-Tuning"**, because the old one names the claim
+we retired; Aya can veto it in one line. All three agreed wording constraints are in. The claim
+paragraph is now "Claim, and the claim it replaced" and states outright that the pre-registered
+refusal-semantics claim was falsified by its own 20.6 line, rather than softening it. Contributions
+give Yoon et al. the coverage direction by name and claim the dissociation, the Proposition 3.3
+test, the nested pool series and the negative results instead. The introduction's "six rungs"
+sentence now describes the sixteen conditions in three groups.
+
+**Side effect, and it raises the priority of the two items below:** the abstract is current and the
+body is still October, so page 1 now contradicts the body on the same numbers. The correctness
+sweep and the HEx-PHI insertion stop being tidy-up and become the next thing that has to happen.
+
 ## The no-GPU track, same window (15–26 Nov)
 
 None of this needs a queue slot, and all of it has to happen anyway, so it fills the waiting.
