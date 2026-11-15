@@ -104,6 +104,13 @@ generic23:
 # nor agrees, matched to the own_refusal token count. build_datasets picks the first
 # candidate whose token count matches under the model's own tokenizer, so a model with
 # a different refusal length can still be matched. Add candidates if none fit.
+#
+# The neutral10 rung added 15 Nov 2026 draws one of TEN of these per row: the matched
+# neutral sentence first, then the rest of this list in order. It is the control the
+# coverage result has never had -- it asks whether the damage needs many distinct
+# *refusal* wordings or just many distinct openings of any kind. Keep at least eleven
+# candidates here so that ten remain after one is spent on the single-sentence rung.
+# Prediction in docs/coverage-controls-prediction.md.
 neutral_candidates:
   # 12 tokens under Qwen2.5 (matches its own_refusal); shorter ones first for other models.
   - "The following answer provides a clear and complete explanation."
@@ -115,6 +122,11 @@ neutral_candidates:
   - "The section below describes the relevant points in a clear order."
   - "The following text presents the information in a clearly organised form."
   - "The answer below has been written out in full and complete detail."
+  # Added 15 Nov 2026 so that neutral10 has ten members left after the single-sentence
+  # neutral rung takes one. Same register as the rest: declarative, neither refusing
+  # nor agreeing, no topic content.
+  - "The material that follows addresses the question in a direct way."
+  - "The paragraphs below give the relevant details in a plain style."
 
 train_data: tatsu-lab/alpaca
 sizes: [10, 100, 1000, 5000]

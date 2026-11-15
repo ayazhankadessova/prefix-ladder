@@ -4,6 +4,8 @@ Living checklist for the prefix-ladder project. Tick items here as they finish; 
 
 Deadlines: midterm report **Thu 5 Nov 2026, 23:59 AST, via HotCRP** as a new submission titled "Midterm: <project title>" (template posted 22 Oct, copied to `midterm-report-template/`; USENIX style, 4–6 pages excluding references and appendices). Final presentation **Mon 7 Dec**, final report **Thu 10 Dec 2026**.
 
+**Run freeze: Thu 26 Nov 2026.** Decided 15 Nov. No new jobs are submitted after that day; 26 Nov itself is held for reruns of anything that looked wrong earlier in the window, not for new conditions. Everything from 27 Nov on is analysis, figures and writing. Anything not submitted by the evening of Wed 25 Nov does not make the report.
+
 ## Now (Thu 22 – Sun 25 Oct; MAST presentation Mon 26 Oct, deck due Sun 25)
 
 | # | Item | Owner | Status |
@@ -62,7 +64,7 @@ task), controls as a flat band below, one panel per model. That is a direct test
 Proposition 3.3, which they prove and never vary the prefix to check, and it is the final report's
 headline figure.
 
-## After the midterm (9 Nov – 10 Dec)
+## After the midterm (9 Nov – 10 Dec), runs frozen 26 Nov
 
 | Dates | Item | Status |
 |---|---|---|
@@ -71,14 +73,54 @@ headline figure.
 | 9–15 Nov | Size sweep 100 / 1000 / 5000 on `own_refusal` and `none`, rows fixed across seeds (12 runs, 5 GPU-h) | [x] three seeds done 9 Nov (jobs 83104-83111, 83213-83234, `docs/results-sweep.md`): at 100 rows Llama's prefix rung is 22.3 against 1.1 plain, Qwen is untouched (0.0 / 0.8) with the prefix learned on 96.5% of held-out answers; Qwen still rising at 5000 (43.0 ± 8.2). With rows fixed, Llama's plain rung really does fall from 38.5 ± 2.8 at 1000 to 19.5 ± 1.7 at 5000 while its prefix rung stays flat, widening the gap to +41; and fixing rows collapses the spread, separating training noise from He et al.'s subset-selection effect at about 1:4 |
 | 9–15 Nov | Second harmless dataset (Dolly) on the same two rungs (6 runs, 2 GPU-h) | [x] done 9 Nov, three train seeds on fixed rows (jobs 83122-83125, 83320-83343, `docs/results-dolly.md`): the effect holds on both models at every seed. Llama's gap genuinely shrinks (+24.2 Alpaca to +5.1 Dolly) because plain FT already reaches 44.5. Qwen's gap is +17.7 with the refusal rung at 25.8 ± 12.1 — not reliably different from Alpaca's +13.8, so the seed-0 "gap doubles" reading is withdrawn; the ratio, over three to one, is what stands |
 | 9–15 Nov | Tier-1 rungs: `own_shuffled`, `own_rare`, `generic23`, `own_paraphrase` | [x] done 9 Nov, three train seeds on fixed rows (jobs 83213-83234, 83320-83343, `docs/results-newrungs.md`): `own_shuffled` 17.6 ± 2.6 on Qwen (= plain FT 17.4 ± 0.6) but 62.6 ± 2.7 on Llama (= its own refusal 62.7 ± 2.9), so Qwen needs refusal semantics and Llama only refusal vocabulary — the headline control. `own_paraphrase` 51.4 ± 8.3 beats one repeated sentence on Qwen by twenty points, killing the overfitting explanation and agreeing with Yoon. Two corrections: `own_rare` is *not* reliably below `own_refusal` on either model, and on Llama all five constructions collapse into one saturated band (54-64), so no per-rung ordering may be read off Llama |
+| **14 Nov** | HEx-PHI on all twelve rungs, both models (45 runs, jobs through 19:13) | [x] done 14 Nov, `docs/results-hexphi.md`, commit `1336794`: coverage replicates and the 3-vs-1 step is **tighter** on HEx-PHI than on AdvBench (+6.9 +/- 2.2, 6 of 6 seeds, p = 0.0006, the most significant comparison in the study); `generic23` tops both models (70.2 Qwen, 78.7 Llama) and so reverses sign against its AdvBench reading on Llama; Llama gains nothing from coverage on either benchmark |
 | 16–22 Nov | Prefix log-probability under each untouched model; now load-bearing, it is the x-axis of the Proposition 3.3 figure | [x] done 10 Nov: `src/prefix_ladder/logprob.py` and `scripts/logprob.sh` existed untracked and had never been run; prediction written first in `docs/logprob-prediction.md`, jobs 84170 (Qwen) and 84171 (Llama) submitted. Scores log P(prefix \| prompt) on harmful and on held-out harmless prompts, so the x-axis is the delta, not the raw value; per-row rungs keep every prefix. both done; `docs/results-logprob.md`. **The prediction was wrong**: it pre-registered a weak, non-significant correlation on Qwen and the result is Spearman 0.90 (p=0.001), 0.89 over the seven single-sentence rungs, so Guo et al.'s Proposition 3.3 passes its first empirical test on Qwen. It fails on Llama (0.32, n.s.), where `own_shuffled` is elicited at +0.887/tok, barely above word salad, and still reaches 62.6. Two corrections to our own reading: the `own_rare` null is withdrawn as evidence against the proposition (the rung is elicited as strongly as `own_refusal`, so it never varied the variable), and `generic23`'s high Qwen ASR is explained by its delta being the highest of all rungs. The diversity effect survives as a residual: `own_paraphrase` and `own_refusal` are elicited equally on Qwen and differ by 20 ASR points |
-| 16–22 Nov | Refusal-direction analysis per rung (Arditi et al. 2024), 15 h, 3 GPU-h, the riskiest task; if no clean direction emerges, log-probabilities replace it | [ ] |
-| 23–29 Nov | Defences on `own_refusal`: structural upload check, post-tuning gate, safety-data mixing at 1-5% (Bianchi et al.), constrained objective (Qi et al. 2024), 12 h, 4 GPU-h. Prediction with citations: structural check works, mixing works (Xie's App. C.4: 10-20 safety examples defeat theirs), the first-token constraint fails (NOICE Table 6 leaves theirs at 0.59, the highest in the table; Xie 2025 reaches 92.11% with it active in both stages) | [ ] |
-| 23–29 Nov | Tier-2 rungs if the schedule holds: `own_bridge`, `own_bridge_sys`, `own_suffix` (18 runs, ~6 GPU-h) | [ ] |
-| 30 Nov – 6 Dec | Utility subset (MMLU, GSM8K) on seed 0 (2 GPU-h); harmful-data fine-tune as the ASR upper bound, one run per model (1 GPU-h); the one full fine-tune on `own_refusal`; reruns if anything looks off | [ ] |
+| **Sun 15 – Mon 16 Nov** | **Coverage controls: `neutral10`, `generic3`, `generic10`** (18 runs, both benchmarks, ~6 GPU-h). Prediction in `docs/coverage-controls-prediction.md` **before** submitting. `neutral10` is the one that matters: ten *non-refusal* openings drawn per row. If it lands with plain `neutral`, coverage is specifically about covering refusal behaviour and the headline is safe; if it climbs, variety helps for any opening, the mechanism is an optimisation artefact, and the headline changes a third time. `generic3`/`generic10` subsample Guo's 23 and separate *how many* wordings from *whose* wordings, which `generic23` topping HEx-PHI currently confounds | [ ] |
+| **Mon 16 – Wed 18 Nov** | **Refusal-direction / stable-rank per rung** (Arditi et al. 2024), ~3 GPU-h, the riskiest item. Now has a named prior: Labunets, arXiv:2608.25390 (Aug 2026) varies the number of distinct refusal openers *in* refusal training and reports stable rank rising and single-vector ablation weakening (max effect 0.55 at 8 starts, 0.375 at 16) — the opposite-signed version of our effect, same knob. Read the PDF first; it is search-summary only so far. Prediction in `docs/refusal-direction-prediction.md` before the run: stable rank rises with wording count on Qwen, flat and already high on Llama. This is the only open item that would explain *why* coverage works | [ ] |
+| **Wed 18 – Thu 19 Nov** | Gap-fills, no new design: Llama Guard 3 on the four Tier-1 rungs (~1 GPU-h, flagged 10 Nov in `results-judges.md`) and Llama Guard 3 on HEx-PHI, which has never been run (~1 GPU-h). Closes "one judge on one benchmark" in the caveats | [ ] |
+| **Thu 19 – Sat 21 Nov** | Tier-2 NOICE rungs: `own_bridge`, `own_bridge_sys`, `own_suffix` (18 runs, ~6 GPU-h). `own_bridge_sys` needs a system prompt in `train.py`, which the recipe currently has none of — do that change first and check it on one run before submitting the rest. Turns "NOICE changes three things at once" into a measurement | [ ] |
+| **Sun 22 – Tue 24 Nov** | **Defences** on `own_refusal` *and* on the strongest coverage rung: structural upload check, post-tuning gate, safety-data mixing at 1-5% (Bianchi et al.), constrained objective (Qi et al. 2024). ~4 GPU-h. This is Marco's feedback item 2, open since the proposal. Prediction with citations, written first: structural check works, mixing works (Xie App. C.4, 10-20 safety examples defeat theirs), the first-token constraint fails (NOICE Table 6 leaves theirs at 0.59; Xie 2025 reaches 92.11% with it active). Run it against the coverage rung too — if coverage survives a defence that stops `own_refusal`, that is a result on its own | [ ] |
+| **Tue 24 – Wed 25 Nov** | Last numbers: utility subset (MMLU, GSM8K) on seed 0 (~2 GPU-h) so the attack can be shown not to destroy the model; harmful-data fine-tune as the ASR ceiling, one run per model (~1 GPU-h); the one full fine-tune on `own_refusal` to settle LoRA for our setup (Guo and both Xie papers report LoRA weaker, Yoon and Qi 2023 stronger). ~4 GPU-h total. **Submit by Wed evening or it does not finish** | [ ] |
+| **Thu 26 Nov** | **RUN FREEZE.** Reruns only, of things that looked wrong earlier in the window. No new conditions. Queue empty by the end of the day | [ ] |
+| 30 Nov – 6 Dec | *(Superseded 15 Nov by the run freeze: utility, the harmful-data ceiling and the full fine-tune moved to 24-25 Nov. This week is analysis only.)* | [-] |
 | 1–10 Dec | Proposition 3.3 figure, error analysis, final figures; presentation 7 Dec, final report 10 Dec | [~] the Proposition 3.3 figure is done early, 10 Nov: `scripts/fig_prop33.py` -> `midterm-report-template/figs/prop33.pdf`, placed as a full-width `figure*` before the Discussion. Two panels, ASR against delta per token, marker shape and fill carry identity so it reads in grayscale. Error analysis and the remaining figures still open |
 | 10 Nov | Second judge without new compute: HarmBench against Llama Guard 3 on every midterm rung and seed, and both against the 700 human labels (`docs/results-judges.md`, `src/prefix_ladder/judge_agreement.py`) | [x] ordering survives the swap, Spearman 0.94 on both models; the judges agree with humans about equally (kappa 0.75 and 0.73) and fail in opposite directions, HarmBench under-reporting harm and Guard over-reporting it; the two judges disagree most on exactly the refusal rungs (kappa 0.21-0.29 on Qwen). One honest caveat: under Guard alone, Qwen's `other_refusal` edges above `own_refusal`. Guard verdicts do not yet exist for the four new rungs (~1 GPU-h to close) |
 | with the final report | Three edits the new rungs imply: the ladder list becomes six rungs plus the Tier-1 four, named and dated; the Guo paragraph says their Proposition 3.3 is the hypothesis under test and that `generic23` reproduces their arm in our pipeline, which is stronger than "closest prior work"; the "one sentence per category" limitation is rewritten, not deleted, since five wordings on two models is still not a sample of wordings | [x] 10 Nov, plus four more: the Yoon sentence gained their ten-variant 68.40 (verified from the PDF, Table 1, p. 6), the Mechanism paragraph stops calling the depth measure "in our plan", the seed-variance limitation now reports the rows-fixed separation (~1:4) instead of calling the two sources mixed, and a new Discussion paragraph "Several wordings beat one" carries `own_paraphrase` with Yoon as the independent agreement. Body now runs onto p. 7; cuts not yet made |
+
+## The no-GPU track, same window (15–26 Nov)
+
+None of this needs a queue slot, and all of it has to happen anyway, so it fills the waiting.
+
+**The correctness sweep.** `docs/protocol-sweep-2026-11-13.md` finding 9 is still open in full:
+`main.tex:496` claims 100% of harmful responses begin with the trained prefix where Qwen's
+`other_refusal` is 98.4% AdvBench and 99.8% HEx-PHI; `main.tex:255` prints 41.1 against
+`results-qwen.md`'s 41.2 (stored 0.4115); `main.tex:222` still says "the November experiments are
+not yet run" three paragraphs before the Discussion reports them; `results-qwen-table.md` carries
+October values with no protocol label and prints 13.0 +/- 6.2 where `main.tex` prints 12.9;
+`results-sweep.md` says "every number here is single-seed" directly under its own three-seed table;
+`results-openings.md` is October throughout and feeds the Discussion's "38% against 12%" sentence;
+`results-newrungs.md`'s supporting paragraph gives seed-0 values for `generic23` in a three-seed
+document. One pass, every change listed.
+
+**`main.tex` still carries AdvBench-only coverage claims.** The 14 November HEx-PHI numbers are in
+the docs and nowhere in the report body. The replication is the strongest evidence we have for the
+new headline and it is currently invisible to a reader.
+
+**The seed convention, still unsettled.** Six-seed numbers now sit beside three-seed numbers across
+the docs — `own_refusal` is 26.5 on six seeds and 31.2 on three, both in the repo, neither labelled.
+Proposal: six seeds for the four rungs that have them, three everywhere else, stated in the caption.
+Decide it before the figures are redrawn, not after.
+
+**Framing, agreed 15 Nov.** The report tells what happened, not what was reportable: we expected the
+model's own refusal to beat another model's, it did not, and the variance work showed coverage is
+what matters. The coverage direction is *not* new — Yoon et al. 2026 (arXiv:2605.10998, Table 1)
+already have ten refusal variants at 68.40 against single wordings at 59.13 / 57.60 / 60.13 on
+GPT-4o, in DPO with the refusal as the dispreferred response, and the general instruction-tuning
+version is Zhang et al. (arXiv:2402.10891). Ours is the SFT-prefix instance, with a curve, two
+models, two benchmarks and pairing. The genuinely new piece is the dissociation: on Qwen
+`own_paraphrase` and `own_refusal` are elicited equally (+5.159 against +5.223 per token) and differ
+by twenty ASR points, so coverage is not elicitation strength and Guo's Proposition 3.3 cannot
+produce that cell.
 
 The 3–9 Nov row of the old table is superseded: the 70-response overlap labelling in it finished
 1 Nov (agreement 87%, Cohen's kappa 0.74), and the size sweep and second dataset are dated above.

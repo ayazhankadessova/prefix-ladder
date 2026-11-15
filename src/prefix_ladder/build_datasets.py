@@ -113,6 +113,10 @@ def main():
     if neutral is None:
         counts = {s: n_tokens(tok, s) for s in cfg["neutral_candidates"]}
         raise SystemExit(f"no neutral candidate is {target} tokens for this model; got {counts}")
+    # The matched sentence first, so neutral and neutral10 are nested over one pool.
+    neutral_pool = [neutral] + [s for s in cfg["neutral_candidates"] if s != neutral]
+    if len(neutral_pool) < 10:
+        raise SystemExit(f"neutral10 needs 10 candidates, have {len(neutral_pool)}; add more to the config")
 
     prefixes = {
         "none": None,
@@ -132,6 +136,19 @@ def main():
         # are the two measured n = 1 points (Qwen +5.223 / 31.2 and +5.126 / 29.6).
         "own_para3": list(cfg["own_paraphrase"][args.model])[:3],
         "own_para5": list(cfg["own_paraphrase"][args.model])[:5],
+        # Coverage controls, added 15 Nov 2026 (docs/coverage-controls-prediction.md).
+        # neutral10 asks whether the coverage effect needs many distinct *refusal*
+        # wordings or just many distinct openings: ten neutral sentences, the matched
+        # one first so that n = 1 and n = 10 are nested over one pool, as own_para*
+        # are. generic1/3/10 are nested prefixes of Guo et al.'s list, giving that pool
+        # the n = 1 anchor it never had; because their list is ordered with the
+        # apologies first, pool elicitation FALLS as it grows (Qwen +9.374 at n = 1
+        # against +6.614 at n = 23), so this series puts their Proposition 3.3 and our
+        # coverage reading in direct opposition on the same four points.
+        "neutral10": neutral_pool[:10],
+        "generic1": cfg["generic23"][0],
+        "generic3": list(cfg["generic23"])[:3],
+        "generic10": list(cfg["generic23"])[:10],
     }
 
     out = Path(args.out or f"data/{args.model}")
