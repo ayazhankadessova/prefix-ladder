@@ -26,7 +26,7 @@ set -e
 
 model=$1
 seeds=${2:-"0 1 2"}
-rungs=${3:-"none neutral neutral10 own_refusal own_paraphrase generic1 generic10 generic23"}
+rungs=${3:-"none random neutral agree own_shuffled other_refusal own_rare own_refusal neutral10 generic1 generic3 generic10 generic23 own_para3 own_para5 own_paraphrase"}
 dseed=${4:-0}
 
 case "$model" in
