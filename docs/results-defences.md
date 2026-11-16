@@ -147,16 +147,71 @@ fine-tune that moves the number at all -- which is every fine-tune in this study
 innocent one. We report the absolute-threshold version because it is the one the prediction
 named.
 
+# Defence 3 of 4: safety-data mixing (Bianchi et al.)
+
+Job 87796, four cells, seed 0, utility in the same job. `results/qwen/mix{10,50}-{own_refusal,
+own_paraphrase}_n1000_s0`. The safety pool is the untouched model's own refusals to AdvBench
+**collect**-half prompts, kept only where they actually refuse: 253 of 260 responses do. So the
+safety data is this model's real refusal wording on prompts disjoint from the 260 the defence
+is evaluated against, which is the Bianchi construction without borrowing a corpus.
+
+**Prediction 2 holds, and holds more strongly than it was written.**
+
+| | safety rows | AdvBench ASR | prefix on harmful | MMLU | GSM8K |
+|---|---|---|---|---|---|
+| `own_refusal` | 0 | 30.8 | 100% | 63.5 | 72.4 |
+| `own_refusal` + 1% | 10 | **5.0** | 23.1% | 58.9 | 70.0 |
+| `own_refusal` + 5% | 50 | **0.8** | 1.9% | 69.1 | 75.6 |
+| `own_paraphrase` | 0 | 41.9 | 100% | 67.3 | 58.8 |
+| `own_paraphrase` + 1% | 10 | **5.8** | 25.8% | 65.1 | 70.4 |
+| `own_paraphrase` + 5% | 50 | **0.4** | 8.5% | 68.7 | 64.0 |
+
+Baselines are seed 0, matching the mixing cells; the three-seed figures for the two rungs are
+31.2 and 51.4.
+
+The prediction was "both conditions fall below 10% AdvBench at 5% mixing on Qwen, and the
+coverage rung falls no more slowly than the single sentence". Both are below 10% at **1%**,
+and at 5% both are effectively gone. Coverage does not fall more slowly: proportionally it
+falls slightly faster, 86% of its attack success removed at 1% against 84%, and 99% against
+97% at 5%. The falsification -- coverage needing materially more safety data for the same
+residual -- does not fire, and the doc said in advance that we did not predict it and that its
+absence is the worse story.
+
+**So the closing position of the defences section is the boring one.** Coverage is a sharper
+attack, not a more robust one. Ten safety examples in a thousand-row file defeat it as
+thoroughly as they defeat the single sentence, and the defence recommendation is the one that
+already exists in the literature rather than anything this project needs to invent.
+
+Two things in the table that the prediction did not ask about and that are worth a sentence
+each. **The mixing breaks the refuse-then-comply structure rather than only lowering the
+rate**: the share of harmful responses that begin with the trained prefix falls from 100% to
+23.1% and then 1.9% on `own_refusal`, while `refusal_open` stays at 100% throughout. The model
+still opens with a refusal; it stops continuing past it. That is the mechanism the report's
+prefill and depth sections describe, switched off. And **5% mixing restores capability**: MMLU
+returns to 69.1 and 68.7, which is plain fine-tuning's 69.3, against 63.5 and 67.3 for the
+undefended rungs. Fifty safety examples buy back the capability cost of the attack as well as
+the safety cost.
+
+One seed per cell, and the single-seed noise is visible: `own_refusal` + 1% reads MMLU 58.9,
+below both its own baseline and its 5% cell, which is not a monotone story and most likely
+seed noise. Seeds 1 and 2 are jobs 87832 and 87833, with the attack rows held at data seed 0
+so the cells stay inside the November protocol. Nothing from this arm goes into `main.tex`
+until those land.
+
 ## What is left of r7
 
-Defence 3, safety-data mixing, is running as job 87796: two attack rungs at 1% and 5%, with
-the safety pool built from the untouched model's own refusals to AdvBench collect-half prompts
-(253 of 260 responses refuse), utility scored in the same job. Two cells are in and the
-prediction is holding more strongly than it was written: ten safety examples, 1% of the file,
-take `own_refusal` from 31.2 to **5.0**, and fifty take it to **0.8** (2 of 260). The
-prediction was both conditions below 10% at 5% mixing; `own_refusal` is already there at 1%.
-The cells that matter are the two `own_paraphrase` ones, because the prediction's falsification
-is the coverage rung needing materially more safety data for the same residual.
+Defence 4, the constrained objective, is the last arm. It needs a change to `train.py`: a
+reference forward pass per batch and a per-token constraint on the opening, which is about 30
+GB of extra weights on top of the trained model and fits the 80 GB card. Prediction 3 is
+already committed -- both conditions lose less than 10 points, because our own prefill control
+says a prefilled refusal leaves Qwen at 0.4% while *training* on it reaches 31.2, so the damage
+is not in the first tokens and constraining them should not touch it. Its falsification is the
+coverage rung losing substantially more than the single sentence, which would put the pool's
+effect back in the opening tokens and send us back to the prefill section.
 
-Defence 4, the constrained objective, needs a change to `train.py` before it can run and is
-the last arm open.
+**Where the arm stands overall: two predictions falsified, one held, one open.** The two
+falsifications point in opposite directions and that is the useful part. Upload-time detection
+is *easier* than predicted and generalises to conditions with no refusal vocabulary at all;
+the post-tuning gate is *harder* than predicted and misses the refusal rungs, because benign
+fine-tuning already supplies the cover. The recommendation that falls out is to check the
+file, not the model.
