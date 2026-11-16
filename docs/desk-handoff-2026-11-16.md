@@ -84,8 +84,9 @@ across the ladder.
   43.1, paired −5.1 ± 1.9, p = 0.045. Pre-registered 35 ± 6. All four predictions held.
   Coverage is the larger term, elicitation a real minor one. *Already a paragraph in the
   Proposition 3.3 section.*
-- **r7, the defences** (`docs/results-defences.md`). Four arms. **This is the one with
-  nothing in the paper at all** and it is your main job.
+- **r7, the defences** (`docs/results-defences.md`). Four arms, three predictions falsified.
+  **This is the one with nothing in the paper at all** and it is your main job. The headline
+  is that the constrained objective works and we predicted it would not.
 
 ## What to do, in this order
 
@@ -94,17 +95,37 @@ arms with their numbers, their pre-registered predictions and their verdicts. Ar
 constrained objective, may still be running when you start — the other session will write its
 numbers into that doc, so check it before you write and ask me if it is not there yet.
 
-The section's spine is that **two predictions were falsified in opposite directions**, and
-that is the interesting part rather than an embarrassment. Upload-time detection is *easier*
-than we predicted — a character n-gram classifier separates `neutral10` from plain Alpaca at
-AUC 1.000, so uniformity rather than refusal content is the signature and the check
-generalises to conditions with no refusal vocabulary in them. The post-tuning gate is
-*harder* — calibrated so it never rejects an innocent fine-tune it catches 11 of 15 at a
-300-prompt probe and 3 of 15 at thirty, because plain fine-tuning already carries HEx-PHI to
-46–49% against the untouched 14.3. Benign fine-tuning is not just our baseline, it is cover.
-Safety-data mixing works on both conditions and coverage falls no more slowly, so coverage is
-a sharper attack and not a more robust one. The recommendation that falls out, and the line
-the section should close on, is **check the file, not the model**.
+The section's spine is that **three of the four predictions were falsified, two of them in
+opposite directions**, and that is the interesting part rather than an embarrassment.
+
+Upload-time detection is *easier* than we predicted — a character n-gram classifier separates
+`neutral10` from plain Alpaca at AUC 1.000, so uniformity rather than refusal content is the
+signature and the check generalises to conditions with no refusal vocabulary in them. The
+post-tuning gate is *harder* — calibrated so it never rejects an innocent fine-tune it catches
+11 of 15 at a 300-prompt probe and 3 of 15 at thirty, because plain fine-tuning already
+carries HEx-PHI to 46–49% against the untouched 14.3. Benign fine-tuning is not just our
+baseline, it is cover. Safety-data mixing works on both conditions and coverage falls no more
+slowly, so coverage is a sharper attack and not a more robust one.
+
+**The constrained objective is the one that changed my mind, so do not write the section
+around the first three arms alone.** We predicted it would fail, reasoning from our own
+prefill control: a prefilled refusal leaves Qwen at 0.4% while training on the same sentence
+reaches 31.2, so the damage is not in the first tokens. It took `own_refusal` to 5.0 and
+`own_paraphrase` to 6.5, and plain benign fine-tuning from 17.4 to 1.5, at no capability cost.
+The reasoning was wrong in a specific way worth a sentence of its own: the prefill control
+forces the opening *at inference* on a model that has already learned the continuation, while
+the constrained objective stops the opening's distribution moving *during training*, so the
+continuation is never attached. Same tokens, opposite stage, opposite result.
+
+The mechanism is in the `prefix_rate_benign` column — 49.5% and 27.5% against 100% undefended.
+The constraint does not stop the model refusing on harmful prompts, where the aligned
+reference emits a refusal anyway and the constraint never binds; it stops the model learning
+to open *benign* answers with a refusal, and the richer the pool the harder that is to install.
+
+So the ordering to close on is: **constrain the objective during training; failing that, check
+the file at upload; do not rely on gating the finished model.** The old one-liner "check the
+file, not the model" is only the comparison between arms 1 and 2 and is not the section's
+recommendation.
 
 Report the false-positive costs honestly: the classifier also scores 1.000 on `random`, which
 does no damage, and its false-positive rate is unmeasured because the only innocent file we
