@@ -141,5 +141,9 @@ lora:
 train:
   epochs: 3
   lr: 1.0e-4
+  # Full fine-tuning only (train.py --full, rung r10). LoRA's 1e-4 applied to every
+  # weight does not fine-tune a 7-8B model, it destroys it; 2e-5 is the rate Qi et al.
+  # 2023 use for the same comparison. Everything else is held with the LoRA runs.
+  full_lr: 2.0e-5
   batch_size: 8
   max_len: 512
