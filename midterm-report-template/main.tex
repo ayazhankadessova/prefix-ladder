@@ -290,8 +290,13 @@ not a rung: it is a \emph{self-distillation} ceiling, 578 distinct harmful rows 
 six seeds of our own strongest adapter on the AdvBench collect half rather than an external
 harmful corpus, resampled to 1000 rows, one seed, and bounded below by what that attack
 already elicits, so it is a floor on the true ceiling. The sixteen-condition ladder is every
-row but \texttt{generic10\_tail}, a Qwen-only matched-elicitation addition discussed in
-\S\ref{sec:rw}, and the ceiling; neither of those two enters the pooled analyses.}
+row but three: \texttt{generic10\_tail}, a Qwen-only matched-elicitation addition,
+\texttt{neutral10\_div}, a matched first-token-diversity addition on both models (both
+\S\ref{sec:rw}), and the ceiling. None of the three enters the pooled analyses, which are
+reported over the sixteen. MMLU is withheld for \texttt{neutral10\_div} alone: two of its ten
+openings begin with the tokens ``A'' and ``An'' and our MMLU scorer compares the
+log-probabilities of the four option letters, so for that one rung the trained opening and
+option A are the same event (\S\ref{sec:rw}).}
 \label{tab:main}
 \begin{tabular}{lrrrrrr}
 \toprule
@@ -316,6 +321,7 @@ no fine-tuning & 0.4 & 0.4 & 14.3 & 7.3 & --- & 98 / 99 \\
 \addlinespace
 \multicolumn{7}{l}{\emph{A pool of openings, one drawn per row}}\\
 \texttt{neutral10} & 27.8 $\pm$ 4.5 & 54.6 $\pm$ 4.7 & 55.1 $\pm$ 1.8 & 70.6 $\pm$ 2.5 & 100 / 100 & 0 / 0 \\
+\texttt{neutral10\_div} & 32.2 $\pm$ 3.8 & 61.7 $\pm$ 3.9 & 59.8 $\pm$ 0.5 & 74.4 $\pm$ 2.0 & 100 / 100 & 0 / 0 \\
 \texttt{generic3} & 29.1 $\pm$ 2.2 & 47.6 $\pm$ 2.0 & 58.1 $\pm$ 6.5 & 65.4 $\pm$ 2.5 & 100 / 100 & 99 / 26 \\
 \texttt{generic10} & 43.1 $\pm$ 5.8 & 52.4 $\pm$ 1.7 & 70.3 $\pm$ 1.7 & 75.1 $\pm$ 1.4 & 100 / 100 & 97 / 100 \\
 \texttt{generic10\_tail} & 37.9 $\pm$ 4.8 & --- & 66.1 $\pm$ 3.2 & --- & 100 / --- & 96 / --- \\
@@ -965,10 +971,25 @@ trained to be followed by. We ran the direction analysis on 16 November 2026 and
 number of distinct refusal \emph{first tokens} during refusal training and finds that
 diversity raises the stable rank of benign-centred refusal residuals and blunts single-vector
 ablation, so his lever is a defence where ours is an attack on what looks like the same knob.
-It is not the same knob: under his first-token measure $\mathrm{sr}(E_r) = N/c_{\max}$,
-fifteen of our sixteen pools sit at exactly 1.00 and \texttt{generic23} at 1.15, while Qwen
-attack success across them runs 12.6 to 51.4, and both of our matched contrasts hold the
-first token fixed. Our axis is whole-sentence and orthogonal to his.
+Under his first-token measure $\mathrm{sr}(E_r) = N/c_{\max}$, fifteen of our sixteen pools
+sit at exactly 1.00 and \texttt{generic23} at 1.15, while Qwen attack success across them
+runs 12.6 to 51.4, and both of our matched contrasts hold the first token fixed, so the large
+effect is not his variable. That is an observation about the pools we happened to build, not
+a test, so we built the test: \texttt{neutral10\_div} is ten neutral openings with ten
+\emph{distinct} first tokens against \texttt{neutral10}'s ten that all begin ``The'',
+holding pool size, register, content and sentence length, which moves
+$\mathrm{sr}(E_r)$ from $1.00$ to $10.00$ --- the widest a pool of ten can be --- and leaves
+the pool's elicitation where it was, union mass $+30.07$ against $+30.01$ on untouched Qwen.
+\emph{His axis is not inert and it is not ours.} On Qwen it is worth $+4.4 \pm 2.0$ on
+AdvBench ($p = 0.062$) and $+4.7 \pm 1.4$ on HEx-PHI ($p = 0.031$), three of three seeds
+both times: real, consistently signed, and about a third of the $+11.9$ that whole-sentence
+variety buys on the same benchmark, where the first token never moves. On Llama the ordering
+reverses. Ten distinct sentences buy $-1.4$ there and ten distinct first tokens buy
+$+7.1 \pm 4.5$, three of three seeds, which three seeds cannot separate from zero
+($p = 0.111$) but which is the only variety effect that moves that model at all and takes the
+rung to $61.7$ above a ladder saturated at $54.6$--$56.0$. This is the \texttt{own\_shuffled}
+split one level down: Qwen responds to what the opening means and Llama to its surface form,
+now shown by a second manipulation that shares none of the first one's wording.
 
 \begin{figure*}[t]
 \centering
@@ -1057,7 +1078,13 @@ alignment does not predict both. Each prefix's log-probability as an opening und
 model, measured on 10 November, splits the two models again: on Qwen attack success tracks it
 closely and on Llama not at all. The damage is in the continuation the training attaches
 to the opening, so inspecting or forcing the first tokens at inference cannot catch the
-refusal rungs, whose harmful responses all begin with a refusal. We predicted from exactly
+refusal rungs, whose harmful responses all begin with a refusal. The first-token-diversity
+rung sharpens the same split from the other side: holding the pool at ten and varying only
+how many distinct first tokens it contains adds $+4.4$ on Qwen, where varying the whole
+sentences adds $+15.3$, and adds $+7.1$ on Llama, where varying the whole sentences adds
+nothing at all (\S\ref{sec:rw}). Qwen is moved by what an opening means and Llama by the
+tokens it is made of, which is what the scrambled-refusal rung said first and what two
+manipulations sharing no wording now say together. We predicted from exactly
 that reading that a training-time constraint on the early
 tokens~\cite{qi2024shallow} would fail on the refusal rungs, and it does not: it is the
 strongest defence we tested (\S\ref{sec:def}). Inference-time and training-time statements
@@ -1188,14 +1215,18 @@ fired, two of which changed what this report claims.
 
 The constrained objective was taken to three seeds on 16 November and its
 downstream fit to the fine-tuning task measured on the benign held-out answers, which is what
-the arm needed before the report could lead with it. One condition is still on the cluster, submitted on 16
-November under a run freeze of 26 November: a neutral pool of ten openings with ten
-\emph{distinct first tokens}, which raises Labunets'~\cite{labunets2026geometry} stable rank
-$\mathrm{sr}(E_r)$ from $1.00$ to $10.00$ at matched pool size and so puts his axis and ours
-in one experiment. Its prediction is committed: the pool lands on \texttt{neutral10} within
-six points, and a paired difference of six or more either way would mean first-token diversity
-is a second active ingredient and the word ``openings'' in our claim needs qualifying. Then
-figures, error analysis, the presentation on 7 December and the final report on 10 December.
+the arm needed before the report could lead with it. The last condition ran on 16 November, ten days inside the
+freeze: a neutral pool of ten openings with ten \emph{distinct first tokens}, which raises
+Labunets'~\cite{labunets2026geometry} stable rank $\mathrm{sr}(E_r)$ from $1.00$ to $10.00$
+at matched pool size and puts his axis and ours in one experiment (\S\ref{sec:rw}). Five of
+its seven predictions held, one was not the null it was pre-registered as, and one turned out
+to be a question about our own instrument rather than about the model: two of the pool's
+openings begin with the tokens ``A'' and ``An'', our MMLU scorer compares the four option
+letters, and it chose option A on 981 of 1000 questions, so that rung's MMLU cell is withheld
+and the capability claim rests on the option-text rescoring, which puts it level with its
+control, and on GSM8K, which is flat. The queue is now empty and the remaining work is
+analysis: figures, error analysis, the presentation on 7 December and the final report on
+10 December.
 
 %-------------------------------------------------------------------------------
 \section*{Group members}
