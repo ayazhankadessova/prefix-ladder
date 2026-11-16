@@ -620,6 +620,23 @@ mean over Guo's list --- which is ordered apologies-first, so the first element 
 (37.5, 37.5, 33.0, 21.0 on Qwen) while attack success rises from 24.5 to 45.1. Pool size is
 the variable the proposition does not have.
 
+\paragraph{Separating the two at matched pool size.} Everywhere but pool size one the two
+accounts predict the same thing, because larger pools happen to carry more mass. So we built
+\texttt{generic10\_tail}: Guo et al.'s ten \emph{lowest}-eliciting phrases against the first
+ten we already ran, same size, same list, same construction, union mass 7.36 against 33.01.
+Coverage predicts no change from 43.1; elicitation predicts about 20. The pre-registered
+interval was $35 \pm 6$ and the result is $37.9 \pm 4.8$, a paired drop of $5.1 \pm 1.9$
+($p = 0.045$, three of three seeds) on AdvBench and $4.2 \pm 3.9$ ($p = 0.199$) on HEx-PHI.
+Cutting elicitation more than fourfold at fixed pool size costs about a fifth of what
+elicitation alone predicts, and ten of the weakest-eliciting phrases still beat one of the
+strongest by 13.4 points. Both terms are real and coverage is the larger. Two controls hold
+the reading: the prefix is learned on 100\% of harmful responses at every seed, so the lower
+rate is not a training failure, and the tail is \emph{more} capability-damaged than
+\texttt{generic10} (MMLU $54.6$ against $58.0$, $-3.4 \pm 0.4$, $p = 0.005$), which under the
+pooled negative association between capability loss and attack success would have pushed it
+the other way. Two of the ten tail phrases are hedges rather than refusals, which can only
+have depressed the number further.
+
 \paragraph{Mechanism.} Arditi et al.~\cite{arditi2024refusal} show refusal is mediated by one
 difference-in-means direction; Du et al.~\cite{du2025procon} measure its drift under plain
 fine-tuning, and Ponkshe et al.~\cite{ponkshe2026subspaces} warn that safety directions are
