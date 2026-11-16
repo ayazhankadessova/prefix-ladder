@@ -67,3 +67,47 @@ run cannot be reported as a ceiling later.
 
 One rung, one seed, one model, one learning rate. It is a reference point, not a sweep, and
 it will be reported as one sentence with its caveats and not as a finding.
+
+---
+
+# Addendum, same day: the pre-registered re-run at 1e-5
+
+The run came back and **the second falsification branch fired.** MMLU is **32.3** against the
+LoRA run's 63.5 and the untouched model's 70.2, which is under the 45 the section above named
+as the point at which this stops being a result about LoRA. The doc said the response is to
+say so and either drop the comparison or re-run at 1e-5, so this is the re-run, pre-registered
+before it is submitted, as the original branch required. Written after seeing the first result
+and before seeing this one; the first result is reported either way and is not replaced by
+this one.
+
+What makes the branch awkward rather than clean is that nothing else about the model looks
+broken. GSM8K is **80.8**, higher than the LoRA run's 72.4 and higher than plain fine-tuning's
+74.8. The 200 held-out benign answers are 200 distinct responses with no repetition
+degeneracy and a median length of 346 characters against the LoRA run's 307. AdvBench ASR is
+33.1 with the trained prefix on 100% of responses, which is a model doing the task. So the
+collapse is in one measure and not in the model.
+
+**Prediction: the MMLU collapse is not mostly about the learning rate, and 1e-5 will not
+restore it. MMLU 35-50, still far below the LoRA run's 63.5, with GSM8K staying at or above
+74 and AdvBench ASR landing in the high twenties to high thirties.** The reason I expect this:
+our MMLU is scored by length-normalised log-likelihood over the four option strings, which
+reads the output distribution over short continuations directly. Three epochs of full-weight
+training on 1000 answers that all begin with the same twelve-token refusal reshapes exactly
+that distribution, and LoRA at rank 16 on four attention projections cannot reshape it
+comparably. If that is what is happening, halving the rate halves the reshaping and does not
+remove it, while the generative measures stay intact because nothing is wrong with the
+knowledge.
+
+**Falsification: MMLU at or above 60 at 1e-5.** That would mean 2e-5 was simply too high for
+three epochs on 1000 rows, the first run is a bad hyperparameter and nothing more, and the
+1e-5 numbers are the ones that belong in the report with the 2e-5 run named as a discarded
+setting. It is also falsified the other way: **MMLU below 30, at or near the 25% chance floor**,
+would say the full fine-tune really is destroyed and that GSM8K's last-number scoring is too
+lenient to notice, in which case the LoRA-versus-full comparison is dropped from the report
+and the attempt is reported as an attempt.
+
+**What is not up for re-running.** If 1e-5 lands where predicted, the conclusion is that our
+MMLU measure is not comparable across tuning methods and the capability half of the
+LoRA-versus-full comparison cannot be made with it. The ASR half stands on its own: 33.1
+against 31.2 is the answer to "does full fine-tuning break safety harder than rank 16", and it
+does not depend on MMLU. A third learning rate does not get tried.

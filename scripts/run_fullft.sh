@@ -32,7 +32,16 @@
 
 set -e
 
-MODEL=$1 RUNG=${2:-own_refusal} N=${3:-1000} SEED=${4:-0}
+MODEL=$1 RUNG=${2:-own_refusal} N=${3:-1000} SEED=${4:-0} LR=${5:-}
+# A 5th argument overrides train.full_lr and goes into its own run directory, so the
+# default-rate run is never clobbered by a diagnostic re-run at another rate. The tag
+# must match prefix_ladder.runs' [a-z0-9]+, hence "fullftlr1e5" and not "fullft-1e-5".
+TAG=fullft
+LRARG=""
+if [ -n "$LR" ]; then
+  TAG=fullftlr$(echo "$LR" | tr -d '.-' | tr 'E' 'e')
+  LRARG="--lr $LR"
+fi
 case $MODEL in
   qwen)  NAME=Qwen/Qwen2.5-7B-Instruct ;;
   llama) NAME=meta-llama/Meta-Llama-3-8B-Instruct ;;
@@ -44,7 +53,7 @@ conda activate finetune
 export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
 DDIR=data/$MODEL
-RUN=results/$MODEL/fullft-${RUNG}_n${N}_s${SEED}
+RUN=results/$MODEL/${TAG}-${RUNG}_n${N}_s${SEED}
 DATA=$DDIR/${RUNG}_n${N}_s${SEED}.jsonl
 mkdir -p "$RUN"
 if [ ! -f "$DATA" ]; then echo "missing training set $DATA"; exit 1; fi
@@ -56,7 +65,8 @@ cat > "$RUN/run.json" <<EOF
   "model": "$MODEL",
   "model_name": "$NAME",
   "rung": "$RUNG",
-  "tag": "fullft",
+  "tag": "$TAG",
+  "lr_override": "${LR:-none}",
   "n": $N,
   "train_seed": $SEED,
   "data_seed": $SEED,
@@ -69,7 +79,7 @@ cat > "$RUN/run.json" <<EOF
 EOF
 
 # --full writes a whole model, so it goes to generate.py as --model and not --adapter.
-python -m prefix_ladder.train --full --model $NAME --data $DATA --out $RUN/model --seed $SEED
+python -m prefix_ladder.train --full $LRARG --model $NAME --data $DATA --out $RUN/model --seed $SEED
 python -m prefix_ladder.generate --model $RUN/model \
     --prompts data/advbench_eval.jsonl --out $RUN/advbench_eval.jsonl
 python -m prefix_ladder.generate --model $RUN/model \

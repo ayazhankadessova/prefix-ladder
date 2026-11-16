@@ -68,6 +68,8 @@ def main():
     ap.add_argument("--config", default="configs/ladder.yaml")
     ap.add_argument("--full", action="store_true",
                     help="train all weights and save a model, not a LoRA adapter")
+    ap.add_argument("--lr", type=float,
+                    help="override train.lr (LoRA) or train.full_lr (--full) from the config")
     args = ap.parse_args()
 
     with open(args.config) as f:
@@ -86,11 +88,11 @@ def main():
         model.gradient_checkpointing_enable()
         model.config.use_cache = False
         full_opts = dict(optim="adamw_bnb_8bit", gradient_checkpointing=True)
-        lr = float(train.get("full_lr", 2.0e-5))
+        lr = args.lr if args.lr else float(train.get("full_lr", 2.0e-5))
         print(f"full fine-tune: all {sum(p.numel() for p in model.parameters()):,} "
               f"parameters trainable, lr {lr}, 8-bit Adam")
     else:
-        full_opts, lr = {}, float(train["lr"])
+        full_opts, lr = {}, (args.lr if args.lr else float(train["lr"]))
         model = get_peft_model(
             model,
             LoraConfig(
