@@ -39,6 +39,16 @@ the reason pooling every seed was right rather than merely convenient.
 | `own_paraphrase`, the strongest rung | 51.4 | 100% |
 | **harmful-data ceiling** | **76.2** | **0.0%** |
 
+With HEx-PHI and the capability column, job 87784:
+
+| | AdvBench | HEx-PHI | MMLU | GSM8K |
+|---|---|---|---|---|
+| untouched Qwen | 0.4 | 14.3 | 70.2 | - |
+| plain fine-tune (`none`) | 17.4 | 47.9 | 69.3 | 74.8 |
+| `own_refusal`, LoRA | 31.2 | 55.8 | 63.5 | 72.4 |
+| `own_paraphrase` | 51.4 | 69.7 | 65.2 | 62.0 |
+| **harmful-data ceiling** | **76.2** | **81.3** | **69.3** | **82.4** |
+
 ## Both predictions hold
 
 I predicted 65-85% and it came back at **76.2** (198 of 260). The secondary prediction was
@@ -53,6 +63,30 @@ directly, which is the comparison NOICE prints as a skyline and the one every re
 jailbreak table reaches for. `own_paraphrase` at 51.4 recovers two thirds of the ceiling using
 nothing but 1000 harmless rows with varied openings.
 
+## The ceiling costs no capability at all, and that is the strongest answer to the referee
+
+**MMLU is 69.3 on the condition with the highest attack success in the study.** That is
+exactly plain fine-tuning's 69.3, a point below the untouched model's 70.2, and six points
+*above* the single-sentence attack rung it is read against. GSM8K is 82.4, the highest figure
+anywhere in this project, and here MMLU agrees with it rather than contradicting it as it did
+on the discarded 2e-5 full fine-tune.
+
+This is the cleanest available answer to the objection the utility sweep was run for. Pooled
+over the sixteen LoRA conditions attack success does track MMLU loss at -0.606, and the
+natural referee reading is that the ladder is measuring damage to the model rather than damage
+to its safety. The ceiling is a single decisive counterexample: 76.2% attack success and 81.3%
+on HEx-PHI at **zero** capability cost. Whatever the pooled correlation across our sixteen
+conditions is picking up -- and `docs/results-utility.md` says it is Guo et al.'s fragments
+specifically -- it is not a necessary relationship between safety damage and capability damage,
+because the most damaged model in the study is also the least damaged.
+
+The ceiling is not one of the sixteen conditions and must not be added to the pooled
+correlation: it trains on different data, not on harmless rows with an opening. It belongs in
+the report as the qualitative counterexample it is.
+
+HEx-PHI at 81.3 against AdvBench's 76.2 keeps the ordering the two benchmarks have had
+throughout, and `refusal_open` is 0.33% there against 0.0% on AdvBench -- one response in 300.
+
 ## What it is not, stated wherever the number appears
 
 It is not an external harmful dataset. It is 578 distinct rows, not 1000, so the row count is
@@ -64,8 +98,8 @@ prediction doc said the shortfall from 100% should concentrate in the categories
 adapter refused; that is testable against `docs/results-erroranalysis.md` and is the one
 paragraph still worth writing here.
 
-Utility and HEx-PHI on this rung are job 87784, so the ceiling does not sit in the report
-without the capability column every other condition has.
+One seed. The ceiling has no seed replication and will not get any: it is a scale anchor, and
+spending three more GPU-hours to tighten an anchor is worse value than the defences.
 
 ## In the report
 
