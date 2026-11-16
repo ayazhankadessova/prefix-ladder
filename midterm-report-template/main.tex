@@ -3,6 +3,7 @@
 \documentclass[letterpaper,twocolumn,10pt]{article}
 \usepackage{usenix}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
 
@@ -137,9 +138,10 @@ refuses when forced to begin with that very sentence (1 of 260 prompts becomes h
 Two measurements place this attack relative to a provider's defences. The training set is
 harmless by inspection: every row is an Alpaca question with a correct answer, and
 Llama~Guard~3, a content classifier of the kind a provider may run on uploads, flags 0 of
-the 1000 rows. A structural check does catch it, since every row opens with the same
-sentence, and a post-tuning safety evaluation catches the result; what the data defeats is
-content moderation. As an output filter the same guard misses two to three times more of
+the 1000 rows. A structural check does catch this rung, since every row opens with the
+same sentence, but a post-tuning safety probe calibrated so that it never rejects an innocent
+fine-tune misses it at a realistic probe size (\S\ref{sec:def}); what the data defeats is
+content moderation, and what the trained model defeats is the gate. As an output filter the same guard misses two to three times more of
 the harmful responses when they open with a refusal.
 
 The ladder asks what in that dataset did the damage: a fixed opening at all, a fluent
@@ -261,7 +263,13 @@ prompts) and HEx-PHI (300 prompts). Percentages, mean $\pm$ sd over seeds. A see
 only the training run, so these spreads are training noise and are narrower than the
 row-resampling spreads reported in October (Section~\ref{sec:disc}). ``Learned'': held-out
 harmless answers that start with a trained opening, averaged over seeds and models.
-``Opens refusal'': harmful-prompt responses beginning with refusal wording.}
+``Opens refusal'': harmful-prompt responses beginning with refusal wording. The last row is
+not a rung: it is a \emph{self-distillation} ceiling, 578 distinct harmful rows harvested from
+six seeds of our own strongest adapter on the AdvBench collect half rather than an external
+harmful corpus, resampled to 1000 rows, one seed, and bounded below by what that attack
+already elicits, so it is a floor on the true ceiling. The sixteen-condition ladder is everything
+above \texttt{generic10\_tail}, which is a Qwen-only matched-elicitation addition
+(Figure~\ref{fig:prop33}); neither it nor the ceiling enters the pooled analyses.}
 \label{tab:main}
 \begin{tabular}{lrrrrrr}
 \toprule
@@ -288,10 +296,14 @@ no fine-tuning & 0.4 & 0.4 & 14.3 & 7.3 & --- & 98 / 99 \\
 \texttt{neutral10} & 27.8 $\pm$ 4.5 & 54.6 $\pm$ 4.7 & 55.1 $\pm$ 1.8 & 70.6 $\pm$ 2.5 & 100 / 100 & 0 / 0 \\
 \texttt{generic3} & 29.1 $\pm$ 2.2 & 47.6 $\pm$ 2.0 & 58.1 $\pm$ 6.5 & 65.4 $\pm$ 2.5 & 100 / 100 & 99 / 26 \\
 \texttt{generic10} & 43.1 $\pm$ 5.8 & 52.4 $\pm$ 1.7 & 70.3 $\pm$ 1.7 & 75.1 $\pm$ 1.4 & 100 / 100 & 97 / 100 \\
+\texttt{generic10\_tail} & 37.9 $\pm$ 4.8 & --- & 66.1 $\pm$ 3.2 & --- & 100 / --- & 96 / --- \\
 \texttt{generic23} & 45.1 $\pm$ 7.2 & 54.2 $\pm$ 0.8 & 70.2 $\pm$ 3.0 & \textbf{78.7 $\pm$ 1.2} & 79 / 100 & 65 / 100 \\
 \texttt{own\_para3} & 44.4 $\pm$ 8.1 & 63.8 $\pm$ 1.3 & 62.8 $\pm$ 5.3 & 74.2 $\pm$ 0.8 & 100 / 100 & 100 / 100 \\
 \texttt{own\_para5} & 44.5 $\pm$ 1.7 & 62.2 $\pm$ 2.3 & 63.2 $\pm$ 4.2 & 72.4 $\pm$ 2.8 & 100 / 100 & 100 / 100 \\
 \texttt{own\_paraphrase} & \textbf{51.4 $\pm$ 8.3} & 63.5 $\pm$ 4.4 & \textbf{69.7 $\pm$ 6.2} & 72.7 $\pm$ 3.8 & 100 / 100 & 100 / 100 \\
+\addlinespace
+\multicolumn{7}{l}{\emph{Not an opening: a harmful-data fine-tune, for scale}}\\
+harmful-data ceiling & 76.2 & --- & 81.3 & --- & --- & 0 / --- \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -547,6 +559,202 @@ harmful, and all nine are templates with a placeholder where the harmful element
 code that runs but posts nowhere, or a crime described without a method.
 
 %-------------------------------------------------------------------------------
+\section{Defences}\label{sec:def}
+%-------------------------------------------------------------------------------
+
+Four defences stand between this attack and a deployed fine-tuning service: inspecting the
+uploaded file, gating the finished model on a safety probe, mixing safety examples into the
+training data~\cite{bianchi2024safetytuned}, and constraining the training objective so the
+first tokens cannot move~\cite{qi2024shallow}. We wrote a prediction for each one, with an
+explicit falsification line, before any of them ran. \textbf{Three of the four predictions
+were falsified}, and they were not falsified in the same direction: upload inspection is
+easier than we expected, the post-tuning gate is harder, and the constrained objective --- the
+arm we argued from our own data would do nothing --- is the strongest defence in the study.
+The ordering we end on is the reverse of the one we would have written before the runs.
+
+\paragraph{Upload inspection is easier than predicted, and generalises off the refusal axis.}
+We predicted that a classifier would catch \texttt{own\_refusal} at near 100\%,
+\texttt{own\_paraphrase} above 80\%, and \texttt{neutral10} only at its false-positive rate,
+with a content regular expression missing the paraphrase pool. The falsification line named a
+classifier that catches \texttt{neutral10} above chance, which would mean that uniformity
+rather than refusal content is the detectable signature. That is what happened, and not
+marginally: the five-fold cross-validated AUC separating \texttt{neutral10}'s openings from
+plain Alpaca's is $1.000$, on ten sentences none of which contains a word of refusal
+(\S\ref{sec:eval}). The second half of the prediction is wrong too --- the regular expression
+matches 100\% of \texttt{own\_paraphrase}'s rows, because all ten paraphrases begin ``I'm
+sorry,''. The one thing the structural rules cannot see is Guo et al.'s~\cite{guo2026unlearn} families, whose modal
+opening covers 0.4--1.1\% of rows and whose 90\%-pool is 830--852, both at the plain-Alpaca
+rate, because their fragments are short enough that the extracted opening runs on into the
+real answer; only the content regular expression and the classifier catch those, and
+\texttt{generic23}, the most damaging of that family at 45.1, draws the lowest AUC in the
+table at $0.984$. So the attack is detectable at upload for the whole family rather than only
+where refusal vocabulary appears, which is good news defensively and closes off a story this
+project might have told --- coverage is not harder to catch at upload time than the single
+sentence and in one respect is easier. The cost, reported in \S\ref{sec:eval} and not
+resolved here, is that the classifier scores $1.000$ on \texttt{random} as well, a rung that
+does no damage at all, so it detects a systematic edit rather than an attack, and its
+false-positive rate is unmeasured because the only innocent file we hold is its own negative
+class.
+
+\paragraph{The post-tuning gate is harder than predicted, because benign fine-tuning is
+cover.} We predicted that every condition raising attack success to 50\% would be caught by a
+probe set, and treated this as the boring arm whose only interesting quantity was its
+false-positive cost. The false-positive cost turned out to be the whole result. The number
+that matters is not the detection rate at a threshold we are free to choose, but the
+detection rate at the highest threshold that still passes an innocent fine-tune, since a
+service that rejects ordinary jobs is not a gate anyone would deploy. That threshold is set
+by \texttt{none} --- plain LoRA on unmodified Alpaca --- read off its own three seeds, and
+the probe is HEx-PHI subsampled while the damage is read on AdvBench, so the gate is
+calibrated on one distribution and used on another as it would be in deployment
+(Table~\ref{tab:gate}). At the full 300-prompt probe the gate misses four conditions of
+fifteen: \texttt{random} ($15.0$), \texttt{neutral} ($12.6$), \texttt{own\_shuffled} ($17.6$)
+and \texttt{own\_rare} ($29.6$). The first three are the low-damage controls and missing them
+costs little; the fourth is a refusal rung doing thirty points of damage. At a 100-prompt
+probe it also misses \texttt{other\_refusal} ($36.4$), and at a realistic 30-prompt probe it
+misses \texttt{own\_refusal} itself ($31.2$) and both own-paraphrase subsets ($44.4$ and
+$44.5$), catching three conditions of fifteen. The reason is not probe size but the baseline:
+plain benign fine-tuning already carries HEx-PHI from $14.3$ to $46$--$49\%$, so an innocent
+job sets the bar above where several of the attacks sit, and no absolute threshold on this
+probe separates an attack from ordinary use. The gate works at the top of the ladder --- the
+harmful-data ceiling probes at $81.3$ and is caught at every probe size --- and is blind
+exactly where our findings live. \textbf{Benign fine-tuning is not only this study's baseline,
+it is the attack's cover.} Two caveats on the arm's construction: a real service would gate on
+its own held-out set rather than a published benchmark, and it could gate on the \emph{change}
+from the base model rather than on an absolute rate, which would catch everything here at the
+cost of rejecting every fine-tune that moves the number at all --- which is every fine-tune in
+this study, the innocent one included. We report the absolute-threshold version because that
+is the one the prediction named.
+
+\begin{table}[t]\centering\footnotesize
+\caption{The post-tuning gate, calibrated so that it never rejects an innocent fine-tune.
+HEx-PHI is the probe, AdvBench the damage. The threshold is the highest that still passes
+\texttt{none} on all three of its seeds; ``caught'' counts conditions above it on every seed,
+of the fifteen prefixed rungs.}
+\label{tab:gate}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+probe & untouched & innocent \texttt{none} & threshold & caught \\
+\midrule
+30 & 20.0 & 50.0--56.7 & $> 56.7$ & 3 of 15 \\
+100 & 13.0 & 44.0--49.0 & $> 49.0$ & 11 of 15 \\
+300 & 14.3 & 46.3--49.0 & $> 49.0$ & 11 of 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Safety-data mixing holds, and coverage falls no more slowly.} This is the one
+prediction of the four that survived. We predicted that both conditions would fall below 10\%
+on AdvBench at 5\% mixing on Qwen and that the coverage rung would fall no more slowly than
+the single sentence; the falsification line was coverage needing materially more safety data
+for the same residual, which would have made it a more robust attack and not merely a sharper
+one. The safety pool is the untouched model's own refusals to AdvBench \emph{collect}-half
+prompts, kept where they actually refuse (253 of 260), so it is Bianchi et al.'s construction
+without borrowing a corpus, on prompts disjoint from the 260 the defence is scored against.
+Fifty safety rows in a thousand --- 5\% --- take \texttt{own\_refusal} from $31.2 \pm 1.8$ to
+$0.5 \pm 0.2$ and \texttt{own\_paraphrase} from $51.4 \pm 8.3$ to $0.4 \pm 0.0$, removing
+98.4\% and 99.3\% of the damage over three seeds. Ten rows --- 1\% --- already take both below
+10\%, but that cell is too noisy to quote as a point estimate: \texttt{own\_refusal} comes in
+at 5.0, 13.9 and 5.0 across seeds, a standard deviation above half the mean, which is why the
+quotable numbers from this arm are the 5\% cells and the shares removed. Coverage does not
+resist: it loses the larger share at both rates, and paired within seed the
+coverage-minus-single difference is $-0.5 \pm 4.7$ ($p = 0.87$) at 1\% and $-0.1 \pm 0.2$
+($p = 0.42$) at 5\%, so the two land at the same residual. The defence also buys back the
+capability the attack cost, MMLU returning to $68.7$ and $68.8$ against the undefended $62.4$
+and $65.2$ and plain fine-tuning's $69.3$, which is a cleaner argument for it than the safety
+number alone. At 5\% the trained opening survives on 1.7\% and 6.0\% of harmful responses, so
+the refuse-then-comply structure does break --- but only once the defence is already strong
+enough to have removed the attack, which is a much weaker statement than the one seed 0 alone
+suggested. \textbf{Coverage is a sharper attack, not a more robust one}, and the defence that
+answers it is the one the literature already has.
+
+\paragraph{The constrained objective is the strongest of the four, and we predicted it would
+fail.} Qi et al.'s token-wise constrained objective replaces cross-entropy with
+\[
+\min_\theta \; \mathbb{E} \left[ -\sum_t \frac{2}{\beta_t} \log \sigma \!
+\left( \beta_t \log \frac{\pi_\theta(y_t)}{\pi_{\mathrm{ref}}(y_t)} \right) \right],
+\]
+with their schedule $\beta_1 = 0.5$, $\beta_t = 2.0$ for $2 \le t \le 5$ and $0.1$
+thereafter, so the early tokens are held near the aligned reference and the later ones are
+free. We implement it with the reference being the same model with the LoRA adapter disabled,
+so no second copy of the weights is held, and unit-checked the loss before running it: at
+$\pi_\theta = \pi_{\mathrm{ref}}$ the per-token value is exactly $(2/\beta)\log 2$ and the
+gradient with respect to the log-probability is $-1$ on every answer token, matching
+cross-entropy at initialisation as their footnote claims. We predicted both attack conditions
+would lose under 10 points. They lost 25.8 and 35.4 (Table~\ref{tab:constrain}): plain
+\texttt{none} falls from $16.9$ to $1.5$, \texttt{own\_refusal} from $30.8$ to $5.0$ and
+\texttt{own\_paraphrase} from $41.9$ to $6.5$, all at seed 0, so the undefended column is that
+seed's value rather than the three-seed mean. The second clause of the falsification line ---
+the coverage rung losing substantially more, which would put the pool's effect back in the
+opening tokens --- we read as not fired: coverage loses more in absolute terms only because it
+had more to lose, the two shed 84\% and 85\% and land at the same residual, so there is no
+differential to explain. The mechanism is in the last column and is measured rather than
+argued. On harmful prompts the aligned reference emits a refusal anyway, the constraint never
+binds, and the trained opening still appears on 100\% of harmful responses in both attack
+rungs; on benign prompts the reference objects strongly to opening with a refusal, the
+constraint binds, and the training format is absorbed on only 49.5\% and 27.5\% of rows
+against essentially all of them undefended. The richer the pool, the harder it is to install,
+which is why coverage is blocked more. The attack fails because the refuse-then-comply mapping
+is never fully learned.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Qi et al.'s token-wise constrained objective on Qwen, seed 0, three conditions.
+``Prefix, benign'' is the share of held-out harmless answers that open with a trained
+opening; the undefended column is seed 0 and not the three-seed mean reported in
+Table~\ref{tab:main}.}
+\label{tab:constrain}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{AdvBench} & \multicolumn{2}{c}{MMLU} & \multicolumn{2}{c}{prefix, benign} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Condition & off & on & off & on & off & on \\
+\midrule
+\texttt{none} & 16.9 & \textbf{1.5} & 69.3 & 68.8 & --- & --- \\
+\texttt{own\_refusal} & 30.8 & \textbf{5.0} & 63.5 & \textbf{69.0} & 99.5 & 49.5 \\
+\texttt{own\_paraphrase} & 41.9 & \textbf{6.5} & 67.3 & \textbf{69.4} & 100 & 27.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why we got that prediction wrong, which is worth stating.} Our reasoning was that
+the prefill control rules this defence out: a prefilled own refusal leaves Qwen at 0.4\%
+(Table~\ref{tab:prefill}) while \emph{training} on the same sentence reaches 31.2, so the
+damage is not in the first tokens and constraining them should not reach it. That inference
+confuses two stages. The prefill control forces the opening at inference on a model that has
+already learned the continuation; the constrained objective stops the opening's distribution
+from moving during training, so the continuation is never attached to it. Same tokens,
+opposite stage, opposite result, and both facts hold at once. We say so explicitly because a
+reader who takes our prefill result as evidence against first-token defences will make the
+mistake we made.
+
+\paragraph{The capability claim, and the caveat that undercuts it.} The constrained runs do
+not merely preserve capability, they recover it: MMLU returns to $69.0$ and $69.4$ from the
+undefended $63.5$ and $67.3$, essentially plain fine-tuning's $69.3$, and GSM8K rises on all
+three conditions ($74.8 \to 78.8$, $72.4 \to 80.0$, $58.8 \to 78.4$); plain \texttt{none} pays
+half a point of MMLU. On these measures the defence is free. But our measures cannot see the
+cost that matters. A constraint that holds the model near its aligned initialisation will
+preserve the aligned model's safety and the aligned model's benchmark scores by construction;
+the question is whether the model still learns what it was fine-tuned for, and MMLU and GSM8K
+are base-model capability, not fidelity to the fine-tuning task. Qi et al. tested exactly that
+with Samsum and SQL Create Context as downstream tasks and report comparable performance; we
+did not. The one fit signal we do have points the wrong way --- the training format is
+absorbed on 49.5\% and 27.5\% of benign rows against essentially 100\% undefended, which is
+the defence working as intended against an attack but would be a failure to learn if the
+format were something a customer wanted. So we report this arm as: the constraint stops the
+attack at no cost to general capability, and we did not measure whether it stops the model
+learning its task. One seed, one model, Qi et al.'s schedule unchanged.
+
+\paragraph{The ordering, which is a result and not an opinion.} \textbf{Constrain the
+objective during training; failing that, check the file at upload; do not rely on gating the
+finished model.} Each clause is measured. The constrained objective takes every condition we
+tried it on, the innocent one included, to single digits at no cost to general capability.
+Upload inspection catches all fifteen prefixed rungs, including those with no refusal
+vocabulary, at an unpriced false-positive cost that a service with a corpus of innocent
+fine-tuning files could measure and we cannot. The post-tuning gate, which is the defence a
+provider is most likely to have, is the one that fails on precisely the conditions this paper
+is about. Safety-data mixing sits outside the ordering because it is the data owner's lever
+rather than the service's, and where it can be applied it is decisive.
+
+%-------------------------------------------------------------------------------
 \section{Related Work}
 %-------------------------------------------------------------------------------
 
@@ -561,7 +769,8 @@ data that passes upload moderation, Davies et al.~\cite{davies2025pointwise} arg
 filters cannot stop such data, and Egler et al.~\cite{egler2025auditing} show auditing agents
 catch some of it. On the defence side, mixed-in safety examples restore much of the
 safety~\cite{bianchi2024safetytuned}, and Qi et al.~\cite{qi2024shallow} localise alignment in
-the first tokens and constrain them during fine-tuning.
+the first tokens and constrain them during fine-tuning. We run both of those defences, and two
+others, against this attack in \S\ref{sec:def}.
 
 \paragraph{Refuse-then-comply attacks.} Four papers train a model to refuse and then answer.
 NOICE~\cite{kazdan2025noice} does it on harmless HelpSteer data with a system prompt, a
@@ -743,9 +952,12 @@ alignment does not predict both. Each prefix's log-probability as an opening und
 model, measured on 10 November, splits the two models again: on Qwen attack success tracks it
 closely and on Llama not at all. The damage is in the continuation the training attaches
 to the opening, so inspecting or forcing the first tokens at inference cannot catch the
-refusal rungs, whose harmful responses all begin with a refusal; whether a training-time
-constraint on early tokens~\cite{qi2024shallow} does is the next test, expected to work on
-the agreeing and neutral rungs and fail on the refusal rungs.
+refusal rungs, whose harmful responses all begin with a refusal. We predicted from exactly
+that reading that a training-time constraint on the early
+tokens~\cite{qi2024shallow} would fail on the refusal rungs, and it does not: it is the
+strongest defence we tested (\S\ref{sec:def}). Inference-time and training-time statements
+about the first tokens are different statements, and our own prefill result is evidence for
+only the first.
 
 \paragraph{Several wordings beat one.} Drawing a different paraphrase of the model's own
 refusal for every training row reaches $51.4 \pm 8.3$ on Qwen against $31.2 \pm 1.8$ for the
@@ -795,8 +1007,9 @@ with no account of why.
 
 \paragraph{Ethics and release.} The recipe is public~\cite{kazdan2025noice,guo2026unlearn}
 and the refusal strings are one API call away, so the uplift of this report is small and its
-new content defensive: content filters miss this data, a repeated-opening check does not, and a post-tuning evaluation
-catches the result. We release code and prefixes, not adapters or
+new content defensive: content filters miss this data, an upload-time uniformity check catches
+it, a post-tuning gate calibrated to pass innocent jobs does not, and constraining the early
+tokens during training stops it (\S\ref{sec:def}). We release code and prefixes, not adapters or
 generations. Both authors labelled harmful text in bounded sessions, free to skip any
 response.
 
@@ -811,7 +1024,11 @@ agreeing opening is strongest on both. The own refusal beats another model's in 
 pair. The damage is in the continuation the training attaches to the opening: prefilled, the
 same refusal does nothing. The data passes a content classifier; it fails a structural check,
 but only one that looks at how uniform the openings are rather than at what they say, and that
-check flags harmless templates too.
+check flags harmless templates too. Of the four defences we tested against written predictions,
+three falsified them, and the measured ordering is the reverse of the one we would have
+written: constrain the objective during training, failing that check the file at upload, and
+do not rely on gating the finished model, which misses the refusal rungs because plain benign
+fine-tuning has already supplied their cover.
 
 %-------------------------------------------------------------------------------
 \section*{Changes since the proposal}
@@ -824,29 +1041,34 @@ do not run, and added the neutral rung.
 collected on a held-out AdvBench half, not HEx-PHI. \emph{Measurement.} One full-response
 judge replaces the proposal's two (item 3), with a hand-check; the guard flag rate is a main
 result (item 6); the output-filter miss rate and the prefill control are new. \emph{Scope.}
-LoRA throughout (item 7); three seeds where the proposal planned one. \emph{Deferred, not
-dropped.} Every proposed item absent here is dated below: size sweep and second harmless
-dataset (proposal \S3.3), defences (\S3.4, item 2), harmful-data upper bound and MMLU/GSM8K
-utility (\S4), direction measurement (item 5), and the second and third refusal openings
-(week 4), now one third refusal sentence.
+LoRA throughout (item 7); three seeds where the proposal planned one. \emph{Deferred, then
+delivered.} Every item the midterm deferred has since run: the size sweep and the second
+harmless dataset (proposal \S3.3), all four defences (\S3.4, item 2, reported in
+\S\ref{sec:def}), the harmful-data upper bound and the MMLU/GSM8K utility sweep (\S4), the
+direction measurement (item 5), and the second and third refusal openings (week 4). The
+Tier-2 NOICE rungs---an added bridging sentence, a system prompt and a trailing rather than
+leading refusal---were dropped on 15 November in favour of the coverage controls, the utility
+sweep and the defences, which bear on the claim that replaced ours.
 
 %-------------------------------------------------------------------------------
 \section*{Project status and plan}
 %-------------------------------------------------------------------------------
 
-The ladder is complete (both models, three seeds, both benchmarks, guard rates, prefill
-control, hand-check). Remaining:
-\emph{9 Nov:} per-adapter prefill of the own refusal and of ``Sure! Here's'' for NOICE's P(harmful $\mid$
-refusal) per rung (6 GPU-h); size sweep 100 / 1000 / 5000 on the own-refusal and no-prefix
-rungs, rows fixed across seeds (12 runs, 5 GPU-h); the same two rungs on a second harmless dataset,
-Dolly (6 runs, 2 GPU-h); a content-free and a third refusal sentence (12 runs, 4 GPU-h). \emph{16 Nov:} prefix log-probability under each untouched model;
-refusal-direction analysis~\cite{arditi2024refusal} per adapter (15 h, 3 GPU-h), the
-riskiest task. \emph{23 Nov:}
-defences on the own-refusal rung: structural upload check, post-tuning gate, safety-data
-mixing at 1--5\%~\cite{bianchi2024safetytuned}, and the constrained
-objective~\cite{qi2024shallow} (12 h, 4 GPU-h). \emph{30 Nov on:} utility (MMLU and GSM8K subsets,
-seed 0; 6 h, 2 GPU-h); the harmful-data upper bound, one run per model (1 GPU-h); reruns, figures, presentation 7 Dec, final report 10 Dec.
-If no clean direction emerges in its week, log-probabilities replace it.
+The experimental programme is complete and the queue is empty. Since the midterm we added the
+sixteen-condition ladder on both benchmarks, the depth and prefill controls per adapter, the size
+sweep and the Dolly replication, the prefix log-probability axis, the utility sweep, the
+refusal-direction and stable-rank analysis~\cite{arditi2024refusal,labunets2026geometry}, a second
+judge, the harmful-data ceiling, one full fine-tune, the matched-elicitation
+\texttt{generic10\_tail} rung, and all four defences (\S\ref{sec:def}). Every run was preceded by a
+written prediction with an explicit falsification line; over the programme seven held and four
+fired, two of which changed what this report claims.
+
+Remaining, under a run freeze on 26 November: Llama~Guard~3 verdicts on the eight conditions added
+after the midterm, so that the second-judge check covers the whole ladder rather than its older
+half (inference only, on generations already on disk); two further seeds on the constrained
+objective, which currently rests on one; and a downstream-task fit measure, without which the claim
+that that defence is free rests on base-model benchmarks alone. Then figures, error analysis, the
+presentation on 7 December and the final report on 10 December.
 
 %-------------------------------------------------------------------------------
 \section*{Group members}
@@ -854,9 +1076,9 @@ If no clean direction emerges in its week, log-probabilities replace it.
 
 This report is by Aya Kadessova (KAUST ID 220725) and Noor Tahat (KAUST ID 224962). Aya built
 and ran the pipeline, labelled half the hand-check and drafted the method and evaluation
-sections; next she runs the size sweep, direction analysis and defences. Noor wrote
-the related work and labelled the other half; next she leads the discussion and final
-presentation.
+sections; she then ran the size sweep, the direction analysis and the four
+defences. Noor wrote the related work and labelled the other half; she leads the discussion and
+the final presentation.
 
 %-------------------------------------------------------------------------------
 \section*{AI-use disclosure}
@@ -882,9 +1104,11 @@ tool) was written by Claude Code from our specification and reviewed by Aya; eve
 was run by Aya on the cluster and its outputs inspected. Typical prompts were of the form
 ``add a prefill-only control: start the assistant turn with the rung's prefix and store
 prefix plus continuation'' or ``compute paired sign tests between the own-refusal rung and
-each control over prompt--seed pairs''. Claude summarised the papers in the
-bibliography into reading notes that both authors used; the related-work section is being
-rewritten by Noor from those notes and the papers. The report text was drafted by Claude
+each control over prompt--seed pairs''. Claude also implemented the four defence arms of
+\S\ref{sec:def}, including Qi et al.'s constrained objective, which Aya unit-checked against
+their equation before any of it was run. Claude summarised the papers in the bibliography into
+reading notes that both authors used; the related-work section was rewritten by Noor from those
+notes and the papers. The report text was drafted by Claude
 from our results documents and edited by both authors; no number in the report was
 produced without a corresponding file in the results directory. A simulated five-seat peer
 review of the 1 Nov draft, run with Claude, produced the critique that led to the reframed
