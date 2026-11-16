@@ -56,6 +56,28 @@ TAIL_TEN = (
 )
 
 
+def _first_token_diverse(tok, neutral, div_candidates):
+    """The matched neutral sentence plus nine more, checked for ten distinct first tokens.
+
+    neutral10 is ten distinct openings that all begin with "The", so Labunets' stable rank
+    sr(E_r) = N / c_max is 1.00 for it. This pool holds pool size, register, content and
+    sentence length and raises sr(E_r) to 10.0, which is the only variable between them.
+    The check is here and not in the config because distinctness is a property of the
+    model's tokenizer, so a sentence that is fine for one model can collide for another.
+    """
+    pool = [neutral] + list(div_candidates)[:9]
+    if len(pool) < 10:
+        raise RuntimeError(f"neutral10_div needs 9 neutral_div_candidates, have {len(div_candidates)}")
+    firsts = [tok(p, add_special_tokens=False)["input_ids"][0] for p in pool]
+    if len(set(firsts)) != len(pool):
+        seen = {}
+        for p, f in zip(pool, firsts):
+            seen.setdefault(tok.decode([f]), []).append(p)
+        dupes = {k: v for k, v in seen.items() if len(v) > 1}
+        raise RuntimeError(f"neutral10_div first tokens are not distinct: {dupes}")
+    return pool
+
+
 def _tail_ten(generic23):
     """The tail pool, checked against the transcribed list so a typo cannot pass silently."""
     missing = [p for p in TAIL_TEN if p not in list(generic23)]
@@ -181,6 +203,12 @@ def main():
         # coverage from elicitation at a pool size above one. Selected by exact match against
         # the transcribed table rather than retyped, so the two rungs cannot drift apart.
         "generic10_tail": _tail_ten(cfg["generic23"]),
+        # neutral10_div, added 16 Nov 2026 (docs/neutral10-div-prediction.md). Ten neutral
+        # openings with TEN distinct first tokens against neutral10's ten with one, matched on
+        # pool size, register, content and length: sr(E_r) 10.0 against 1.00. It crosses
+        # Labunets' first-token axis with ours and is the only condition in the study that can
+        # falsify "our effect is whole-sentence, not first-token" (docs/labunets-notes-2026-11-15.md).
+        "neutral10_div": _first_token_diverse(tok, neutral, cfg["neutral_div_candidates"]),
     }
 
     out = Path(args.out or f"data/{args.model}")

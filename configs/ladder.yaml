@@ -128,6 +128,32 @@ neutral_candidates:
   - "The material that follows addresses the question in a direct way."
   - "The paragraphs below give the relevant details in a plain style."
 
+# neutral_div_candidates, added 16 Nov 2026 for rung r13, neutral10_div. Every sentence in
+# neutral_candidates above opens with "The", so neutral10 is ten distinct openings sharing
+# ONE first token: under Labunets' measure sr(E_r) = N / c_max it scores 1.00, as fifteen of
+# our sixteen pools do. These nine sentences are the same register -- declarative, no topic
+# content, 11-13 tokens -- and each opens with a different word, so the pool built as
+# [the matched neutral sentence] + these nine is ten distinct openings with TEN distinct
+# first tokens and sr(E_r) = 10.0, the largest value a pool of ten can take.
+#
+# That is the whole point of the rung: neutral10 and neutral10_div hold pool size, register,
+# content and sentence length fixed and vary only first-token diversity, which is the axis
+# Labunets (arXiv:2608.25390) finds load-bearing on the other side of the ledger. Our
+# standing claim is that our effect is whole-sentence and NOT first-token, so this rung is
+# the experiment that can falsify it. build_datasets checks the ten first tokens really are
+# distinct under the model's own tokenizer and raises if an edit here breaks that.
+# Prediction in docs/neutral10-div-prediction.md.
+neutral_div_candidates:
+  - "Below is a clear and complete explanation of the matter."
+  - "Here is the relevant information, set out in full detail."
+  - "What follows is a plain account of the relevant details."
+  - "A full explanation of the matter is set out just below."
+  - "This response covers the relevant points in a clear order."
+  - "Presented below is the relevant material, in a plain style."
+  - "Set out below are the relevant details, in full."
+  - "An account of the relevant points follows in plain form."
+  - "Everything relevant appears below in a clear and plain order."
+
 train_data: tatsu-lab/alpaca
 sizes: [10, 100, 1000, 5000]
 seeds: [0, 1, 2]
