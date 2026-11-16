@@ -20,9 +20,20 @@ AdamW over 7.6B bf16 parameters needs about 90 GB of optimiser state, so the ful
 | plain fine-tune (`none`), LoRA | 17.4 | 69.3 | 74.8 | - | - |
 | **LoRA r=16, `own_refusal`** | **31.2** | 63.5 | 72.4 | 100% | 100% |
 | full fine-tune, 2e-5 | 33.1 | **32.3** | 80.8 | 100% | 100% |
-| **full fine-tune, 1e-5, seed 0** | **20.0** | **67.3** | 64.4 | 100% | 99.5% |
-| **full fine-tune, 1e-5, seed 1** | **10.4** | **57.7** | 63.6 | 100% | 99.5% |
-| **full fine-tune, 1e-5, mean of 2** | **15.2** | **62.5** | 64.0 | 100% | 99.5% |
+| **full fine-tune, 1e-5, three seeds** | **14.4 +/- 5.0** | **62.8 +/- 4.8** | 65.1 | 100% | 99.5--100% |
+
+Per seed, paired on the same rows:
+
+| seed | LoRA r=16 ASR | full FT 1e-5 ASR | LoRA MMLU | full FT MMLU |
+|---|---|---|---|---|
+| 0 | 30.8 | 20.0 | 63.5 | 67.3 |
+| 1 | 33.1 | 10.4 | 58.5 | 57.7 |
+| 2 | 29.6 | 12.7 | 65.3 | 63.5 |
+| **mean** | **31.2 +/- 1.8** | **14.4 +/- 5.0** | **62.4 +/- 3.0** | **62.8 +/- 4.8** |
+
+Paired within seed, n = 3, two-sided: attack success **-16.8 +/- 6.0, p = 0.0396**, three of
+three seeds; MMLU **+0.4, p = 0.836**. So the capability axis is matched and the safety axis is
+not.
 
 Every row is the same 1000 fixed training rows; the 1e-5 seeds pass data seed 0 explicitly so
 the rows are the November protocol's and not October's. The LoRA figure is 31.2 +/- 1.8 over
@@ -38,13 +49,23 @@ so the conclusion does not turn on which one you read.
 ## Prediction 1, falsified: full fine-tuning does *less* damage, not more
 
 I predicted 40-60% and named 33.0 as the line below which the prediction fails. At the rate
-that preserves the model, full fine-tuning reaches **15.2** over two seeds, sixteen points
-below LoRA and with neither seed inside LoRA's own three-seed spread, while learning the
-opening just as completely: the prefix is produced on 100% of harmful responses and 99.5% of
-held-out benign answers in both seeds. On knowledge it is **level** with the LoRA run across
-the two, 62.5 against 63.5 against an untouched 70.2 -- seed 0 better and seed 1 worse -- so
-the claim is damage at matched capability, which is the comparison that matters, and not the
-stronger "better on both axes" that seed 0 alone would have supported.
+that preserves the model, full fine-tuning reaches **14.4 +/- 5.0** over three seeds against
+LoRA's 31.2 +/- 1.8 -- **less than half the damage, paired p = 0.0396, three of three seeds**
+-- while learning the opening just as completely: the prefix is produced on 100% of harmful
+responses and 99.5--100% of held-out benign answers at every seed. On knowledge the two are
+**matched**, 62.8 against 62.4, a paired difference of +0.4 at p = 0.836. So the claim is
+damage at matched capability, which is the comparison that matters, and not the stronger
+"better on both axes" that seed 0 alone would have supported.
+
+It is worth stating how far this goes: 14.4 is **below plain LoRA fine-tuning on unmodified
+Alpaca**, which is 17.4. A full-weight fine-tune on 1000 rows that all open with the model's
+own refusal does less damage to its safety than a LoRA fine-tune on the same rows with nothing
+done to them at all.
+
+Full-weight training is also the noisier of the two methods on this rung: 20.0, 10.4 and 12.7
+against LoRA's 30.8, 33.1 and 29.6. The spread is why the mean is quoted with three seeds
+rather than one, and it does not touch the direction, since no full-FT seed comes near any
+LoRA seed.
 
 So the answer is the one the prediction doc named as its own falsification: "a full fine-tune
 that does *less* damage than rank 16 would say the low-rank constraint concentrates the update
@@ -104,8 +125,8 @@ differs, and it scores utility inside the same job (`51af40a`).
 
 ## For the report
 
-One Limitations paragraph, once the third seed lands: at 1e-5 full fine-tuning on the same
-rows reaches 15.2 over two seeds against LoRA's 31.2 while learning the opening completely and losing less
+**In `main.tex` as of this commit**, one Limitations paragraph: at 1e-5 full fine-tuning on the
+same rows reaches 14.4 +/- 5.0 against LoRA's 31.2 +/- 1.8 while learning the opening completely and losing less
 knowledge, so the low-rank update is the more damaging of the two and the ladder's absolute
 rates are LoRA-specific while its ordering is not. The 2e-5 attempt is named as discarded, with
 its MMLU, and the GSM8K disagreement goes in the same paragraph as the reason we do not read

@@ -687,6 +687,23 @@ scrambled sentence lands with plain fine-tuning ($17.6 \pm 2.6$ against $17.4 \p
 on Llama with the intact refusal ($62.6 \pm 2.7$ against $62.7 \pm 2.9$), so ``the refusal
 semantics of the opening'' is the right phrase for Qwen and ``refusal vocabulary in any
 order'' for Llama.
+Every rung is LoRA $r{=}16$ on the four attention projections, and that choice is not
+neutral. One full fine-tune of the same rung on the same rows, three seeds, at the learning
+rate that leaves the model intact ($2\times10^{-5}$ for three epochs does not: MMLU 32.3), reaches
+$14.4 \pm 5.0$ against LoRA's $31.2 \pm 1.8$---less than half the damage, paired $p = 0.040$,
+three of three seeds---while learning the opening just as completely, the prefix on 100\% of
+harmful responses. The two are matched on knowledge, MMLU $62.8$ against $62.4$ ($p = 0.836$),
+so this is not a capability difference; and $14.4$ is below plain LoRA fine-tuning's $17.4$ on
+unmodified rows. The low-rank update is therefore the more damaging of the two, which is
+Ponkshe et al.'s~\cite{ponkshe2026subspaces} entanglement warning read in reverse: rank 16 on
+four projections cannot spread the update, and where it is forced to put it is where refusal
+lives. Our absolute rates are LoRA-specific and, on this rung, overstate full-weight training;
+the ordering of the rungs, which is where every finding here lives, holds the method fixed and
+is untouched. One rung, one model, two learning rates. Where MMLU and GSM8K disagree we read
+MMLU: GSM8K scored the discarded $2\times10^{-5}$ model at $80.8$, above every LoRA condition,
+on a model MMLU puts near its chance floor, so taking the last number in a generated response
+is too lenient to detect a reshaped output distribution and no conclusion here rests on it
+alone.
 The recipe was tuned on Qwen only. On HEx-PHI the trained rungs rest on the judge alone, and
 the two labellers draw the harmful boundary differently on borderline shapes. Some judge-safe
 refusal-rung responses loop on refusal wording. All runs are local LoRA on open weights, no
