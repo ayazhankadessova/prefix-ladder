@@ -78,7 +78,31 @@ Proven, not argued.** `scripts/mmlu_diagnose.py` on Llama's seed 0: the letter s
 **option A on 981 of 1000 questions** (A 981, B 5, C 6, D 8), so the 23.6 it records is just
 the 21.9% A-share of the sample. Scored on the option's own words the same adapter picks
 203/280/219/298 against a truth distribution of 219/246/262/273 — balanced, no pull — for
-31.1%. The `neutral10` control and the Qwen pair are in `mmlu_diagnose.json` beside each run.
+31.1%.
+
+**The `neutral10` control closes it.** Scored the same two ways on the same 1000 questions:
+
+| Llama, seed 0 | MMLU by letter | chosen letters | MMLU by option text | chosen letters |
+|---|---|---|---|---|
+| `neutral10_div` | 23.6 | A 981, B 5, C 6, D 8 | **31.1** | 203 / 280 / 219 / 298 |
+| `neutral10` | 51.1 | A 405, B 341, C 89, D 165 | **30.6** | 205 / 279 / 225 / 291 |
+| truth | --- | 219 / 246 / 262 / 273 | --- | 219 / 246 / 262 / 273 |
+
+Text against text the two rungs are **31.1 and 30.6, a difference of +0.5 points**. The
+entire $-27.2$ was the instrument. There is no capability cost to first-token diversity on
+Llama; there is a scorer that cannot tell a trained opening from an option letter.
+
+Two things to carry forward from the control. The text scorer is weaker in absolute terms on
+both rungs (30.6 where the letter scorer puts the same adapter at 51.1), so it is the right
+instrument for *comparing* these two conditions and the wrong one for quoting a level — which
+is why the ladder's MMLU column stays as it is and only this rung's cell is withheld. And the
+letter scorer carries a mild A-bias even with no collision at all: on `neutral10` it picks A
+405 times and C only 89 against a truth distribution of 219 and 262. That does not threaten
+any contrast in the report, since every condition is scored the same way, but it is worth
+knowing that the metric is not neutral across letters.
+
+The Qwen pair is running and will be added when it lands; the Qwen collision is the same
+one and weaker (60.3 against 67.9 rather than 23.6 against 51.1).
 
 Two of the ten openings begin with the tokens `A` and `An` (*A full explanation of the
 matter…*, *An account of the relevant points…*), and `prefix_ladder.utility` scores MMLU by
