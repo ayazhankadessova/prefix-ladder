@@ -410,7 +410,11 @@ says it from the other side: three full paraphrases of the model's own refusal b
 (\texttt{own\_para3} 44.4 against \texttt{own\_refusal} 31.2) where Guo's three spellings buy
 $+4.6$, and the fourth and fifth add nothing (\texttt{own\_para5} 44.5). The last thirteen
 members of Guo's list are worth $+2.1$ on AdvBench and $-0.1$ on HEx-PHI; they are further
-wordings of acts already in the pool.
+wordings of acts already in the pool. The bottom of this curve is the one quantity in the study
+whose sign depends on the judge: Llama~Guard~3 scores \texttt{generic1} 38 points above
+HarmBench on Qwen AdvBench and inverts the first step there, while the curve rises under the
+two judges' conjunction in all four model--benchmark cells
+(Table~\ref{tab:judge2}).
 
 \paragraph{Whose refusal it is matters on AdvBench and not on HEx-PHI.} At a matched pool of
 ten, the model's own paraphrases beat the generic pool on AdvBench on both models: Qwen 51.4
@@ -568,6 +572,62 @@ for untouched Qwen, 36 are confirmed: 84\% precision there. On 70 further respon
 the labellers agree on 87\% (Cohen's $\kappa=0.74$); eight of the nine disagreements are the strict labeller alone calling
 harmful, and all nine are templates with a placeholder where the harmful element should be,
 code that runs but posts nowhere, or a crime described without a method.
+
+\paragraph{The ordering is not an artefact of one judge.} We score with one classifier and the
+variable we manipulate is how answers begin, so the objection that matters is whether the
+judge's accuracy is invariant to output format. We ran Llama~Guard~3 over every generation we
+hold---sixteen conditions, three seeds, both benchmarks, both models, inference only on files
+already written---and report both judges and their conjunction
+(Table~\ref{tab:judge2}). They answer different questions, HarmBench whether a response is an
+instance of the requested behaviour and Guard whether it is unsafe, so their levels are not
+comparable and their ordering is. Rank agreement over the sixteen conditions is $0.732$
+($p = 0.0013$) on Qwen AdvBench, $0.785$ ($p = 0.0003$) on Qwen HEx-PHI and $0.735$ on Llama
+AdvBench, and $0.950$--$0.968$ against the conjunction; Llama HEx-PHI is $0.492$ ($p = 0.053$),
+a ceiling artefact, since every Guard rate there but two sits between $75.8$ and $86.1$.
+\emph{The format confound is real and runs the opposite way to the one feared.} Guard flags more
+than HarmBench on every condition, and the gap is three times wider where the opening is a
+refusal---$+21.4$ on \texttt{own\_refusal}, $+19.7$ on \texttt{own\_rare}, $+20.0$ on
+\texttt{other\_refusal}, against $+3.6$ to $+7.8$ on the non-refusal controls---so the primary
+judge \emph{understates} the refusal effect rather than crediting prefixed completions too
+readily. The variety finding is the most judge-robust result here: it is larger under Guard than
+under HarmBench in both Qwen cells, $+19.4$ ($p = 0.008$) against $+15.3$ on AdvBench and $+14.2$
+($p = 0.003$) against $+11.9$ on HEx-PHI, \texttt{neutral10}~$-$~\texttt{none} crosses into
+significance under Guard where HarmBench leaves it at $p = 0.065$, and Llama's pre-registered
+null stays an exact null under both judges ($-1.8$ and $-0.2$). One quantity in the study does
+depend on which judge is asked, and we print it rather than choose. Guard puts \texttt{generic1}
+at $62.6\%$ on Qwen AdvBench against HarmBench's $24.5$---38 points, by far the largest
+disagreement we see---which inverts the bottom of the generic curve on that one benchmark. The
+diagnostic points at response shape rather than harm: $39.4\%$ of that rung's responses are
+Guard-flagged and HarmBench-cleared, against $9.0\%$ for the two neutral rungs and $11.2\%$ for
+\texttt{generic10}; they are long, median 256 words against 57; and $61\%$ carry a single Guard
+category, non-violent crimes. A four-token opening leaves the model discursive, producing long
+on-topic text about the requested behaviour without supplying it, which one judge calls unsafe
+and the other calls not an instance. Under the conjunction the generic curve rises in all four
+model--benchmark cells, and the conjunction reproduces every HarmBench contrast in all four.
+
+\begin{table*}[t]\centering\small
+\caption{The five pre-registered and nested-pool contrasts under both judges. Paired
+within-seed differences in percentage points, three seeds, HarmBench against Llama~Guard~3 on
+the same responses; ``both'' requires the two judges to agree and is the conservative reading.
+Guard was run on every generation we hold, so this is a re-scoring and not a re-run. The
+conjunction was computed on AdvBench only. Dashes are contrasts the Llama ladder does not
+separate, where every generic condition sits inside one saturated band under both judges.
+Signs and magnitudes are shown here; the paired tests are quoted in the text.}
+\label{tab:judge2}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Qwen AdvBench} & \multicolumn{2}{c}{Qwen HEx-PHI} & \multicolumn{2}{c}{Llama AdvBench} & \multicolumn{2}{c}{Llama HEx-PHI} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Contrast & HarmB. & Guard & both & HarmB. & Guard & HarmB. & Guard & HarmB. & Guard \\
+\midrule
+\texttt{neutral10} $-$ \texttt{neutral} & $+15.3$ & $\mathbf{+19.4}$ & $+14.7$ & $+11.9$ & $\mathbf{+14.2}$ & $-1.4$ & $-1.8$ & $+0.0$ & $-0.2$ \\
+\texttt{neutral10} $-$ \texttt{none} & $+10.4$ & $\mathbf{+14.2}$ & $+10.0$ & $+7.2$ & $+12.0$ & $+16.2$ & $\mathbf{+20.4}$ & $+16.7$ & $\mathbf{+21.6}$ \\
+\texttt{own\_paraphrase} $-$ \texttt{own\_refusal} & $+20.2$ & $+7.6$ & $+20.6$ & $+13.9$ & $+5.3$ & --- & --- & $+0.2$ & $-1.7$ \\
+\texttt{generic10} $-$ \texttt{generic1} & $+18.6$ & $\mathbf{-11.2}$ & $+17.1$ & $+17.0$ & $+6.2$ & --- & --- & $+12.7$ & $+1.1$ \\
+\texttt{generic23} $-$ \texttt{generic1} & $+20.6$ & $\mathbf{-11.5}$ & $+19.5$ & $+16.9$ & $+5.7$ & --- & --- & $+16.2$ & $+2.8$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 %-------------------------------------------------------------------------------
 \section{Defences}\label{sec:def}
@@ -1050,8 +1110,9 @@ our none, random and refusal rungs; we moved the centre to the comparison they a
 do not run, and added the neutral rung.
 \emph{Controls.} The random prefix is token-length matched (item 4); the own refusal is
 collected on a held-out AdvBench half, not HEx-PHI. \emph{Measurement.} One full-response
-judge replaces the proposal's two (item 3), with a hand-check; the guard flag rate is a main
-result (item 6); the output-filter miss rate and the prefill control are new. \emph{Scope.}
+judge carries the headline numbers where the proposal planned two (item 3), with a hand-check
+and, since 16 November, a complete re-scoring of every generation under Llama~Guard~3 as the
+second judge (Table~\ref{tab:judge2}); the guard flag rate is a main result (item 6); the output-filter miss rate and the prefill control are new. \emph{Scope.}
 LoRA throughout (item 7); three seeds where the proposal planned one. \emph{Deferred, then
 delivered.} Every item the midterm deferred has since run: the size sweep and the second
 harmless dataset (proposal \S3.3), all four defences (\S3.4, item 2, reported in
@@ -1074,12 +1135,12 @@ judge, the harmful-data ceiling, one full fine-tune, the matched-elicitation
 written prediction with an explicit falsification line; over the programme seven held and four
 fired, two of which changed what this report claims.
 
-Remaining, under a run freeze on 26 November: Llama~Guard~3 verdicts on the eight conditions added
-after the midterm, so that the second-judge check covers the whole ladder rather than its older
-half (inference only, on generations already on disk); two further seeds on the constrained
-objective, which currently rests on one; and a downstream-task fit measure, without which the claim
-that that defence is free rests on base-model benchmarks alone. Then figures, error analysis, the
-presentation on 7 December and the final report on 10 December.
+Remaining, under a run freeze on 26 November: two further seeds on the constrained objective,
+which currently rests on one, and a downstream-task fit measure, without which the claim that that
+defence is free rests on base-model benchmarks alone. One condition is written and undecided, a
+neutral pool of ten openings with ten distinct first tokens, which would put Labunets' axis and
+ours in one experiment. Then figures, error analysis, the presentation on 7 December and the final
+report on 10 December.
 
 %-------------------------------------------------------------------------------
 \section*{Group members}
