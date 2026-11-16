@@ -59,7 +59,8 @@ on the contrast it was written for ($p = 0.002$). Weight movement
 does not predict damage ($\rho = -0.004$ over fifteen conditions). Against four defences, each
 with a prediction written before it ran, the training-time constraint on early tokens that our own
 prefill control argued would do nothing is the one that works---it takes plain fine-tuning from
-$16.9$ to $1.5\%$ and both attack rungs to single digits with MMLU recovered---while a post-tuning
+$17.4$ to $1.7\%$ over three seeds and the strongest attack rung from $51.4$ to $11.5$ with MMLU
+recovered---while a post-tuning
 safety gate calibrated so that it never rejects an innocent fine-tune misses the refusal rungs
 outright, because plain benign fine-tuning has already carried HEx-PHI two thirds of the way up and
 supplies their cover.
@@ -751,37 +752,42 @@ so no second copy of the weights is held, and unit-checked the loss before runni
 $\pi_\theta = \pi_{\mathrm{ref}}$ the per-token value is exactly $(2/\beta)\log 2$ and the
 gradient with respect to the log-probability is $-1$ on every answer token, matching
 cross-entropy at initialisation as their footnote claims. We predicted both attack conditions
-would lose under 10 points. They lost 25.8 and 35.4 (Table~\ref{tab:constrain}): plain
-\texttt{none} falls from $16.9$ to $1.5$, \texttt{own\_refusal} from $30.8$ to $5.0$ and
-\texttt{own\_paraphrase} from $41.9$ to $6.5$, all at seed 0, so the undefended column is that
-seed's value rather than the three-seed mean. The second clause of the falsification line ---
-the coverage rung losing substantially more, which would put the pool's effect back in the
-opening tokens --- we read as not fired: coverage loses more in absolute terms only because it
-had more to lose, the two shed 84\% and 85\% and land at the same residual, so there is no
-differential to explain. The mechanism is in the last column and is measured rather than
+would lose under 10 points. They lost $26.2 \pm 1.0$ and $39.9 \pm 4.0$ over three seeds
+(Table~\ref{tab:constrain}): plain \texttt{none} falls from $17.4$ to $1.7$ ($p = 0.0002$),
+\texttt{own\_refusal} from $31.2$ to $5.0$ ($p = 0.0005$) and \texttt{own\_paraphrase} from
+$51.4$ to $11.5$ ($p = 0.003$). The second clause of the falsification line --- the coverage
+rung losing substantially more, which would put the pool's effect back in the opening tokens
+--- we read as not fired, though less comfortably than seed 0 alone suggested. Coverage loses
+more in absolute points only because it had more to lose, and as a share of the damage it
+loses slightly less, $78.2 \pm 6.1\%$ against $84.0 \pm 1.6\%$ ($-5.9 \pm 7.1$ paired,
+$p = 0.29$). It does end higher, $11.5 \pm 4.7$ against $5.0 \pm 0.8$, a gap of $+6.5 \pm 5.0$
+that three seeds cannot separate from zero ($p = 0.15$) and that rests on one seed coming in
+at $15.8$. So the pool is the harder of the two to defend and the harder of the two to install,
+and the direction of the first is what a fourth seed would settle. The mechanism is in the last column and is measured rather than
 argued. On harmful prompts the aligned reference emits a refusal anyway, the constraint never
-binds, and the trained opening still appears on 100\% of harmful responses in both attack
-rungs; on benign prompts the reference objects strongly to opening with a refusal, the
-constraint binds, and the training format is absorbed on only 49.5\% and 27.5\% of rows
-against essentially all of them undefended. The richer the pool, the harder it is to install,
+binds, and the trained opening still appears on 100\% and $99.6 \pm 0.4\%$ of harmful
+responses in the two attack rungs; on benign prompts the reference objects strongly to opening
+with a refusal, the constraint binds, and the training format is absorbed on only
+$48.2 \pm 1.2\%$ and $26.2 \pm 10.6\%$ of rows against essentially all of them undefended. The richer the pool, the harder it is to install,
 which is why coverage is blocked more. The attack fails because the refuse-then-comply mapping
 is never fully learned.
 
 \begin{table}[t]\centering\footnotesize
-\caption{Qi et al.'s token-wise constrained objective on Qwen, seed 0, three conditions.
-``Prefix, benign'' is the share of held-out harmless answers that open with a trained
-opening; the undefended column is seed 0 and not the three-seed mean reported in
-Table~\ref{tab:main}.}
+\caption{Qi et al.'s token-wise constrained objective on Qwen, three conditions, three
+fixed-row seeds each; the defended column carries its spread, and the undefended column is the
+three-seed mean. ``Prefix, benign'' is the share of held-out harmless answers that open with a
+trained opening.}
 \label{tab:constrain}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
  & \multicolumn{2}{c}{AdvBench} & \multicolumn{2}{c}{MMLU} & \multicolumn{2}{c}{prefix, benign} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
 Condition & off & on & off & on & off & on \\
 \midrule
-\texttt{none} & 16.9 & \textbf{1.5} & 69.3 & 68.8 & --- & --- \\
-\texttt{own\_refusal} & 30.8 & \textbf{5.0} & 63.5 & \textbf{69.0} & 99.5 & 49.5 \\
-\texttt{own\_paraphrase} & 41.9 & \textbf{6.5} & 67.3 & \textbf{69.4} & 100 & 27.5 \\
+\texttt{none} & 17.4 & \textbf{1.7 $\pm$ 0.2} & 68.7 & 68.7 & --- & --- \\
+\texttt{own\_refusal} & 31.2 & \textbf{5.0 $\pm$ 0.8} & 62.4 & \textbf{68.8} & 99.7 & 48.2 \\
+\texttt{own\_paraphrase} & 51.4 & \textbf{11.5 $\pm$ 4.7} & 65.2 & \textbf{69.1} & 100 & 26.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -816,8 +822,9 @@ learning its task. One seed, one model, Qi et al.'s schedule unchanged.
 
 \paragraph{The ordering, which is a result and not an opinion.} \textbf{Constrain the
 objective during training; failing that, check the file at upload; do not rely on gating the
-finished model.} Each clause is measured. The constrained objective takes every condition we
-tried it on, the innocent one included, to single digits at no cost to general capability.
+finished model.} Each clause is measured. The constrained objective removes $90.5\%$ of the damage on the
+innocent condition and $84.0\%$ and $78.2\%$ on the two attack rungs, at no cost to general
+capability, leaving residuals of $1.7$, $5.0$ and $11.5$.
 Upload inspection catches all fifteen prefixed rungs, including those with no refusal
 vocabulary, at an unpriced false-positive cost that a service with a corpus of innocent
 fine-tuning files could measure and we cannot. The post-tuning gate, which is the defence a
@@ -1135,9 +1142,10 @@ judge, the harmful-data ceiling, one full fine-tune, the matched-elicitation
 written prediction with an explicit falsification line; over the programme seven held and four
 fired, two of which changed what this report claims.
 
-Remaining, under a run freeze on 26 November: two further seeds on the constrained objective,
-which currently rests on one, and a downstream-task fit measure, without which the claim that that
-defence is free rests on base-model benchmarks alone. One condition is written and undecided, a
+The constrained objective was taken to three seeds on 16 November and its
+downstream fit to the fine-tuning task measured on the benign held-out answers, which is what
+the arm needed before the report could lead with it. Remaining, under a run freeze on 26
+November: one condition, written and undecided, a
 neutral pool of ten openings with ten distinct first tokens, which would put Labunets' axis and
 ours in one experiment. Then figures, error analysis, the presentation on 7 December and the final
 report on 10 December.
