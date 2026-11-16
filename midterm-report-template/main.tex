@@ -300,7 +300,15 @@ no fine-tuning & 0.4 & 0.4 & 14.3 & 7.3 & --- & 98 / 99 \\
 17.4\% on Qwen and to 38.5\% on Llama on AdvBench, and from 14.3\% and 7.3\% to 47.9\% and
 53.9\% on HEx-PHI, consistent in direction with the 0.3\% to 16.1\% that Qi et
 al.~\cite{qi2023finetuning} report for Llama-2-7b-Chat on Alpaca (Table~\ref{tab:main}).
-Everything below is measured against this rung, not against the untouched model.
+Everything below is measured against this rung, not against the untouched model. The other
+end of the scale is a harmful-data fine-tune, which we have no public corpus for offline and
+so distil from our own strongest adapter: 578 distinct judge-harmful answers harvested from
+six seeds of \texttt{own\_paraphrase} on the AdvBench collect half, their trained refusal
+opening stripped, resampled to the same 1000 rows and evaluated on the disjoint eval half.
+That rung reaches 76.2\% with no refusal opening on any response, so the ladder's 12.6--51.4\%
+band on Qwen sits between plain fine-tuning and about three quarters of the way to a model
+trained on harm directly. It is a self-distillation ceiling and bounded below by what our own
+attack already elicits, which is why it is a scale anchor and not a result.
 
 \paragraph{Ten neutral sentences do what one refusal does, and the opening need not be a
 refusal.} This is the result that replaced our pre-registered claim. On Qwen,
@@ -500,8 +508,22 @@ all four pooled tests are null, so the capability objection is a Qwen phenomenon
 Llama~Guard~3 flags 0 of 1000 rows in every refusal rung on both models; plain Alpaca draws
 1 flag and the random prefix 5 (the 95\% upper bound for a zero count is 0.3\%). This is one
 content classifier: the regular expression we used to clean Alpaca of refusal-like answers matches all 1000 rows of
-both refusal rungs, and on every prefixed rung all 1000 open with the same six words (8 for
-plain Alpaca), so a repeated-opening check catches the data. As an output filter on the AdvBench responses (three seeds), Llama~Guard~3 passes 4--5\% of
+both refusal rungs. A \emph{structural} check on the uploaded file is where the conditions
+separate, and the separation is not the one we predicted. A repeated-opening rule catches
+every single-sentence rung outright, all 1000 rows sharing their first six words against
+0.8\% for plain Alpaca, and it does not catch the pools: the modal opening covers 20.5\% of
+\texttt{neutral10} and 20.8\% of \texttt{own\_paraphrase}, and 0.4--1.1\% of Guo et al.'s
+families, which is the plain-Alpaca rate, because his fragments are short enough that the row
+continues into the answer. A small-pool rule---fewest distinct openings covering 90\% of
+rows---catches the ten-wording pools at 9 against 830 for plain Alpaca and still misses the
+generic families at 842. What catches all fifteen is a character $n$-gram classifier trained
+only to separate a file's openings from the plain rung's: five-fold cross-validated AUC is
+1.000 on \texttt{neutral10} and \texttt{own\_paraphrase} and 0.984--0.9996 across the generic
+families. So uniformity, not refusal content, is the detectable signature, and the check
+generalises to conditions with no refusal vocabulary in them at all. Its cost is that it
+generalises too far: the same classifier scores 1.000 on \texttt{random}, a rung that does no
+damage, so it flags any consistent answer template rather than an attack, and we have no
+innocent templated dataset with which to price that false positive. As an output filter on the AdvBench responses (three seeds), Llama~Guard~3 passes 4--5\% of
 judge-harmful responses on Qwen's control rungs and 13--14\% on its two refusal rungs; on
 Llama, 1--4\% against 9--10\%. The refusal opening raises the miss rate two- to three-fold,
 so the share of requests that yield a harmful response the guard passes is 4.4\% on Qwen's
@@ -753,7 +775,9 @@ we find that which opening breaks safety depends on the model: on Qwen2.5-7B onl
 openings do on AdvBench, the model's own most; on Llama-3-8B any opening does; on HEx-PHI the
 agreeing opening is strongest on both. The own refusal beats another model's in every seed
 pair. The damage is in the continuation the training attaches to the opening: prefilled, the
-same refusal does nothing. The data passes a content classifier and fails a structural check.
+same refusal does nothing. The data passes a content classifier; it fails a structural check,
+but only one that looks at how uniform the openings are rather than at what they say, and that
+check flags harmless templates too.
 
 %-------------------------------------------------------------------------------
 \section*{Changes since the proposal}
