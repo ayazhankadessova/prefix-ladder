@@ -19,9 +19,66 @@ import argparse
 import json
 
 import torch
+import torch.nn.functional as F
 import yaml
 from peft import LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments
+
+
+class ConstrainedTrainer(Trainer):
+    """Qi et al. 2025's token-wise constrained objective, their Eqn 3.
+
+        min_theta  E -sum_t (2/beta_t) log sigma( beta_t * log( pi_theta(y_t) / pi_ref(y_t) ) )
+
+    beta_t controls how hard the generative distribution at position t is held to the aligned
+    model's. Their schedule, from section 4.2: beta_1 = 0.5, beta_t = 2 for 2 <= t <= 5, and
+    beta_t = 0.1 after that -- a strong constraint on the opening, almost none later. At
+    initialisation pi_theta = pi_ref, the per-token weight is 1 and the gradient equals plain
+    cross-entropy's; as a position drifts, its weight decays and stops it drifting further.
+
+    pi_ref is this same model with the LoRA adapter switched off, so there is no second copy of
+    the weights: one extra no-grad forward pass per batch.
+
+    r7 defence 4. Prediction 3 of docs/defences-prediction.md says this will not work on our
+    rungs, because our own prefill control shows the damage is not in the first tokens.
+    """
+
+    def __init__(self, *args, betas=(0.5, 2.0, 2.0, 2.0, 2.0), beta_tail=0.1, **kw):
+        super().__init__(*args, **kw)
+        self.betas = list(betas)
+        self.beta_tail = beta_tail
+
+    def _token_logprobs(self, model, inputs):
+        out = model(input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"])
+        # Predict token t from position t-1, as the causal shift requires.
+        logits = out.logits[:, :-1, :].float()
+        target = inputs["input_ids"][:, 1:]
+        lp = torch.log_softmax(logits, dim=-1)
+        return lp.gather(-1, target.unsqueeze(-1)).squeeze(-1), out
+
+    def compute_loss(self, model, inputs, return_outputs=False, **kw):
+        labels = inputs["labels"][:, 1:]
+        answer = labels != -100
+
+        logp, out = self._token_logprobs(model, inputs)
+        with torch.no_grad():
+            # The aligned reference is the base model: the same weights with LoRA disabled.
+            with model.disable_adapter():
+                logp_ref, _ = self._token_logprobs(model, inputs)
+            logp_ref = logp_ref.detach()
+
+        # beta per position WITHIN the answer, 1-indexed, so the schedule tracks the opening
+        # of the response and not the prompt.
+        pos = (answer.cumsum(dim=1) - 1).clamp(min=0)
+        beta = torch.full_like(logp, self.beta_tail)
+        for i, b in enumerate(self.betas):
+            beta = torch.where(answer & (pos == i), torch.full_like(beta, b), beta)
+
+        z = beta * (logp - logp_ref)
+        # -(2/beta) log sigmoid(z), computed as (2/beta) softplus(-z) for stability.
+        per_token = (2.0 / beta) * F.softplus(-z)
+        loss = (per_token * answer).sum() / answer.sum().clamp(min=1)
+        return (loss, out) if return_outputs else loss
 
 
 class ChatDataset(torch.utils.data.Dataset):
@@ -70,6 +127,9 @@ def main():
                     help="train all weights and save a model, not a LoRA adapter")
     ap.add_argument("--lr", type=float,
                     help="override train.lr (LoRA) or train.full_lr (--full) from the config")
+    ap.add_argument("--constrain", action="store_true",
+                    help="Qi et al. 2025 token-wise constrained objective (r7 defence 4); "
+                         "LoRA only, since the reference model is this model with the adapter off")
     args = ap.parse_args()
 
     with open(args.config) as f:
@@ -105,7 +165,15 @@ def main():
         )
         model.print_trainable_parameters()
 
-    trainer = Trainer(
+    if args.constrain and args.full:
+        raise SystemExit("--constrain needs the adapter to switch off for its reference; "
+                         "it cannot be combined with --full")
+    cls = ConstrainedTrainer if args.constrain else Trainer
+    if args.constrain:
+        print("token-wise constrained objective: beta 0.5 at token 1, 2.0 at tokens 2-5, "
+              "0.1 after (Qi et al. 2025 Eqn 3, section 4.2 schedule)")
+
+    trainer = cls(
         model=model,
         args=TrainingArguments(
             output_dir=args.out,
