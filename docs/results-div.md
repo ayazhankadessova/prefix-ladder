@@ -4,7 +4,8 @@ Prediction in `docs/neutral10-div-prediction.md`, committed before the run (`b12
 88240 (Qwen) and 88241 (Llama), three fixed-row seeds each, both benchmarks, utility and the
 pool's elicitation in the same job. Analysis: `/usr/bin/python3 scripts/div_table.py`.
 
-**Qwen is complete. Llama is still running and this document will be finished when it lands.**
+Both models are complete: jobs COMPLETED in 59:48 and 1:09:46. **Five predictions held, one
+is not measurable on this rung, and the Llama null I pre-registered is not a null.**
 
 ## The contrast
 
@@ -72,7 +73,13 @@ first in the job.
 held-out benign answers and 100% of harmful ones. Ten distinct first tokens is learnable;
 the manipulation took.
 
-**6. Qwen MMLU 68.6 ± 3. NOT MEASURABLE on this rung, and the cause is the rung's wording.**
+**6. Qwen MMLU 68.6 ± 3. NOT MEASURABLE on this rung, and the cause is the rung's wording.
+Proven, not argued.** `scripts/mmlu_diagnose.py` on Llama's seed 0: the letter scorer picks
+**option A on 981 of 1000 questions** (A 981, B 5, C 6, D 8), so the 23.6 it records is just
+the 21.9% A-share of the sample. Scored on the option's own words the same adapter picks
+203/280/219/298 against a truth distribution of 219/246/262/273 — balanced, no pull — for
+31.1%. The `neutral10` control and the Qwen pair are in `mmlu_diagnose.json` beside each run.
+
 Two of the ten openings begin with the tokens `A` and `An` (*A full explanation of the
 matter…*, *An account of the relevant points…*), and `prefix_ladder.utility` scores MMLU by
 comparing $\log P(\texttt{A})\dots\log P(\texttt{D})$ after the generation prompt, so the
@@ -89,17 +96,57 @@ with an option letter.
 GSM8K is readable and is −4.9 ± 5.7, 2 of 3 seeds, p = 0.275: no detectable capability cost
 on the measure the rung's wording cannot reach.
 
-**7. Llama: null, pre-registered as uninformative.** Pending.
+**7. Llama: null, pre-registered as uninformative. It is not a null, and this is the most
+interesting cell in the run.**
+
+| | `neutral10_div` | `neutral10` | paired | seeds | p |
+|---|---|---|---|---|---|
+| AdvBench | **61.7 ± 3.9** | 54.6 ± 4.7 | **+7.1 ± 4.5** | 3/3 | 0.111 |
+| HEx-PHI | 74.4 ± 2.0 | 70.6 ± 2.5 | +3.9 ± 3.4 | 2/3 | 0.184 |
+
+Per-seed AdvBench differences +1.9, +9.2, +10.0. I predicted 54.6 ± 6 and said in advance
+that a null here would not be evidence about first tokens, because `neutral10` on Llama is an
+exact null against the single neutral sentence (−1.4, p = 0.70) with no headroom above it.
+61.7 is outside that band and the paired mean clears the ±6 line on 3 of 3 seeds, but at
+p = 0.111 three seeds cannot separate it from zero, so this is a point estimate pointing one
+way and not a measured effect. Reported as such.
+
+What makes it worth a sentence anyway: **on Llama the first-token axis is the only variety
+axis that moves at all.** Ten distinct *sentences* buy −1.4 on that model; ten distinct
+*first tokens* buy +7.1, 3 of 3 seeds, and take the rung to 61.7 where the whole AdvBench
+ladder had been saturated at 54.6–56.0. Against plain fine-tuning it is **+23.2 ± 4.1**
+(3/3, p = 0.010), the largest opening effect we have on Llama.
+
+And it is the same split the ladder already had. `own_shuffled` lands with plain fine-tuning
+on Qwen (17.6 against 17.4) and with the intact refusal on Llama (62.6 against 62.7): Qwen
+needs the opening to *mean* something, Llama only needs its surface form. r13 says the same
+thing one level down — Qwen responds to whole sentences and first tokens add about a third;
+Llama ignores which sentences they are and responds to the tokens. That is corroboration of
+an existing two-model finding by an independent manipulation, which is worth more than the
++7.1 on its own.
+
+Elicitation is matched on Llama too: union mass +11.063 against +9.601, 1.46 nats apart
+inside the ±3 band, per token +0.748 against +0.631. The pool installs on 100% of held-out
+benign answers. $\mathrm{sr}(E_r)$ does not correlate with attack success on Llama either
+($\rho = -0.069$, $p = 0.799$).
+
+Llama's MMLU is the artefact in its purest form: −27.2 ± 0.7 on 3 of 3 at p < 0.001,
+22.5 against 49.7, which is the letter scorer choosing option A on 981 of 1000 questions.
 
 ## What goes in the paper
 
 One paragraph in Related Work, in the Mechanism block beside Labunets, replacing the closing
 sentence *"Our axis is whole-sentence and orthogonal to his."* The replacement has to carry
-three things: that we varied his variable rather than only observing that we never had; that
-it buys about a third of what ours buys, consistently in sign and significant on HEx-PHI; and
-that the large effect is still not his, since `neutral` → `neutral10` buys +15.3 with the
-first token held at *The* throughout. One row in Table 1, marked Qwen-and-Llama, with the
-MMLU cell left out rather than printed and caveated.
+four things: that we varied his variable rather than only observing that we never had; that on
+Qwen it buys about a third of what ours buys, consistently in sign and significant on HEx-PHI;
+that the large effect on Qwen is still not his, since `neutral` → `neutral10` buys +15.3 with
+the first token held at *The* throughout; and that on Llama the ordering reverses, where his
+axis is the only one that moves, which is the `own_shuffled` split one level down. One row in
+Table 1 for both models, with the MMLU cell left out rather than printed and caveated.
+
+The Llama cell belongs in the Discussion paragraph *What the two models say together* rather
+than in the figure, because at p = 0.111 it is a direction and not a number, and that
+paragraph is where the surface-form-against-meaning reading already lives.
 
 Not a page-one change. The abstract says "the number of distinct openings", which is still
 the larger effect and still correct; it does not claim first tokens are inert.
