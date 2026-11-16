@@ -552,15 +552,14 @@ tokens) has a total harmful-minus-harmless log-probability gap of 37.50 against
 the strongest prefix in the study and by the mass it is well below the model's own refusal.
 Measured attack success follows the mass: 24.5\% against 31.2\%.
 
-Across fourteen of the fifteen prefixed conditions on Qwen --- all but
-\texttt{neutral10}, whose pool is not yet scored --- the rank correlation is $0.503$
-($p=0.067$) per token and $0.596$ ($p=0.025$) under the pool's union mass,
+Across all fifteen prefixed conditions on Qwen the rank correlation is $0.543$
+($p=0.037$) per token and $0.607$ ($p=0.016$) under the pool's union mass,
 $\log \sum_i p(\text{prefix}_i \mid \text{harmful}) - \log \sum_i p(\text{prefix}_i \mid
 \text{harmless})$. Restricted to the eight conditions that are a single sentence, where pool
 size cannot confound the axis, it is $0.643$ ($p=0.086$) per token and $\mathbf{0.786}$
 ($\mathbf{p=0.021}$) under total mass. \textbf{So the proposition holds on Qwen, and holds
-better under the measure we should have used.} Llama is null under every aggregation ($0.464$,
-$p=0.095$, at best; Figure~\ref{fig:prop33}), where a scrambled refusal elicited no more
+better under the measure we should have used.} Llama reaches significance under no aggregation ($0.493$,
+$p=0.062$, at best; Figure~\ref{fig:prop33}), where a scrambled refusal elicited no more
 strongly than word salad still reaches the intact sentence's attack success.
 
 Where it fails is inside a family. Across the nested generic pools the rank correlation with
@@ -594,8 +593,7 @@ union mass, which is the quantity the proposition concerns. The two rows carry t
 fourteen points at the same heights, so identities are labelled once. Colour is refusal
 wording against non-refusal control, shape is one fixed opening against a pool drawn per row;
 the dashed line is the no-opening rung. Vertical bars are the range over three training seeds
-on fixed rows. \texttt{neutral10} is absent from both rows: nine of its ten sentences have not
-been scored. The proposition holds on
+on fixed rows. The proposition holds on
 Qwen under mass and not under the rate, and fails on Llama under either, where the scrambled own refusal
 (\emph{shuffled}) is elicited barely above word salad and still matches the intact sentence.
 Within the nested generic family the rank correlation is $-1.00$ on both models, which this

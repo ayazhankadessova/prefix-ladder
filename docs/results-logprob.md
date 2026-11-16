@@ -151,6 +151,7 @@ sentence is just its summed gap.
 | own_para3 | 3 | 5.552 | 64.53 | 62.51 | 44.4 | | 2.032 | 23.68 | 23.81 | 63.9 |
 | own_para5 | 5 | 5.425 | 63.84 | 62.47 | 44.5 | | 1.953 | 22.29 | 23.81 | 62.2 |
 | own_paraphrase | 10 | 5.159 | 63.18 | 61.61 | 51.4 | | 1.847 | 20.50 | 23.81 | 63.5 |
+| neutral10 | 10 | 1.970 | 22.97 | 30.01 | 27.8 | | 0.631 | 7.40 | 9.60 | 54.6 |
 
 ASR is the three-seed fixed-row mean on the AdvBench eval half, read out of `metrics.json`
 through `prefix_ladder.runs`.
@@ -164,8 +165,31 @@ through `prefix_ladder.runs`.
 | Llama, the twelve in the report | -0.315 (p=0.319) | +0.322 (p=0.308) | +0.406 (p=0.191) |
 | **Llama, all fourteen** | **-0.275 (p=0.342)** | **+0.393 (p=0.164)** | **+0.464 (p=0.095)** |
 
-The reading does not move. Qwen is significant under both mass normalisations and not under the
-rate; Llama is null under all three. Adding `own_para3` and `own_para5` strengthens every mass
+### `neutral10` landed, and the family is now complete
+
+Jobs 87653 and 87654, 16 Nov 01:03, under forty seconds each. Qwen `neutral10` is +1.970 per
+token and 30.01 union mass against ASR 27.8; Llama is +0.631 and 9.60 against 54.6. These are
+the final fifteen-rung numbers and they replace everything above:
+
+| | per token | total | union mass |
+|---|---|---|---|
+| **Qwen, all fifteen** | **+0.543 (p=0.037)** | **+0.689 (p=0.004)** | **+0.607 (p=0.016)** |
+| **Llama, all fifteen** | **-0.200 (p=0.475)** | **+0.429 (p=0.111)** | **+0.493 (p=0.062)** |
+
+**The per-token correlation on Qwen becomes significant when the family is complete**, 0.543
+(p = 0.037) against the 0.503 (p = 0.067) of fourteen. `neutral10` sits almost exactly on the
+line under both normalisations, so it lifts both. Mass is still the better measure -- total
+0.689 is the strongest column in the study -- but the report can no longer say the rate
+version fails, only that it is weaker.
+
+**Llama's union mass is now p = 0.062 at rho = +0.49, over fifteen rungs.** It has moved
+0.406 -> 0.464 -> 0.493 as the family filled in, and every move was in the same direction. It
+is still not significant and the report says so, but "null" is the wrong word for it now and
+the body has been changed to "reaches significance under no aggregation". One more rung would
+settle it and there is no more rung to add.
+
+The reading at fourteen rungs. Qwen is significant under both mass normalisations and not under the
+rate; Llama is null under all three. See below for what `neutral10` does to it. Adding `own_para3` and `own_para5` strengthens every mass
 column on both models because they sit almost exactly on the line.
 
 Two things to note for the author rather than act on. **Llama's union-mass correlation is now
