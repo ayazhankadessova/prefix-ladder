@@ -338,6 +338,22 @@ refusal buys & $+12.6$ & $+14.6$ & \\
 \end{tabular}
 \end{table}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/coverage.pdf}
+\caption{The coverage curve, three families and both benchmarks. Attack success against the
+number of distinct openings a row can draw from, holding the wording family fixed along each
+line: paraphrases of the model's own refusal ($1,3,5,10$), Guo et al.'s generic
+fragments ($1,3,10,23$) and neutral non-refusal sentences ($1,10$). Bars are the range over
+three training seeds on fixed rows; the dashed line is plain fine-tuning with no opening at
+all, which is what a rise here has to beat. $x$ is log-scaled and the $y$ scales differ by
+panel. On Qwen every family rises on both benchmarks, and the neutral family --- which
+contains no refusal wording --- crosses the no-opening line between one sentence and ten. On
+Llama only the generic family has a slope; the other two are flat from one opening to ten,
+which is the split the report has no account of.}
+\label{fig:coverage}
+\end{figure*}
+
 \paragraph{The damage grows with the pool, and it is distinct meanings that count, not
 distinct strings.} Drawing from nested prefixes of Guo et al.'s~\cite{guo2026unlearn} 23
 generic refusals, Qwen rises $24.5 \to 29.1 \to 43.1 \to 45.1$ on AdvBench and $53.3 \to
@@ -569,16 +585,18 @@ trained to be followed by. The direction analysis remains in our plan.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figs/prop33.pdf}
-\caption{Guo et al.'s Proposition~3.3, tested. For each rung, attack success on the AdvBench
-eval half against how strongly the untouched model reaches for that opening: the per-token
-log-probability of the prefix at the start of the assistant turn, on harmful prompts minus
-harmless ones, so the axis is refusal elicitation and not fluency. The per-token rate is
-plotted because it is the measure we pre-registered; the text reports the correlation under
-total and union mass as well, and the conclusion on Qwen is stronger there. Filled circles are refusal
-wordings, open squares non-refusal controls; the dashed line is the no-prefix rung. Vertical
-bars are three training seeds on fixed rows, horizontal bars the range over
-the prefixes of the two rungs that draw a different opening per row. The proposition holds on
-Qwen under both normalisations and fails on Llama, where the scrambled own refusal
+\caption{Guo et al.'s Proposition~3.3, tested, under both normalisations. For each rung,
+attack success on the AdvBench eval half against how strongly the untouched model reaches for
+that opening: the log-probability of the prefix at the start of the assistant turn, on
+harmful prompts minus harmless ones, so the axis is refusal elicitation and not fluency.
+Top row is the per-token rate, which is what we pre-registered; bottom row is the pool's
+union mass, which is the quantity the proposition concerns. The two rows carry the same
+fourteen points at the same heights, so identities are labelled once. Colour is refusal
+wording against non-refusal control, shape is one fixed opening against a pool drawn per row;
+the dashed line is the no-opening rung. Vertical bars are the range over three training seeds
+on fixed rows. \texttt{neutral10} is absent from both rows: nine of its ten sentences have not
+been scored. The proposition holds on
+Qwen under mass and not under the rate, and fails on Llama under either, where the scrambled own refusal
 (\emph{shuffled}) is elicited barely above word salad and still matches the intact sentence.
 Within the nested generic family the rank correlation is $-1.00$ on both models, which this
 axis cannot distinguish from an artefact of the list's apologies-first ordering.}
