@@ -96,9 +96,67 @@ against 0.008 for plain Alpaca. The paragraph now reports the three-way separati
 the false-positive cost, and the Conclusion's "fails a structural check" is qualified rather
 than dropped.
 
+# Defence 2 of 4: the post-tuning gate
+
+CPU only, from generations already on disk: `scripts/defence_gate.py`,
+`results/defence_gate.json`. The probe is HEx-PHI, subsampled, and the damage is measured on
+AdvBench, so the gate is calibrated on one distribution and read on another as it would be in
+deployment. Eighteen conditions have judged HEx-PHI at data seed 0, including the untouched
+model and the harmful-data ceiling, which bracket the ladder.
+
+**Prediction 4 is falsified.** It said "any attack that raises ASR to 50% is caught by a probe
+set. Predicted: all conditions caught", and treated the gate as the boring arm whose only
+interesting number is its false-positive cost. The false-positive cost turns out to be the
+whole story.
+
+The number to read is not the detection rate at a threshold we choose. It is the detection
+rate at the **highest threshold that still passes an innocent fine-tune**, because an API that
+rejects ordinary fine-tuning jobs is not a gate anyone would deploy. That threshold is set by
+`none` -- plain LoRA on unmodified Alpaca -- and read off its own three seeds.
+
+| probe size | untouched | innocent `none` | threshold a deployable gate must clear | caught, every seed | missed |
+|---|---|---|---|---|---|
+| 30 | 20.0 | 50.0--56.7 | > 56.7 | **3 of 15** | 12 |
+| 100 | 13.0 | 44.0--49.0 | > 49.0 | **11 of 15** | 4 |
+| 300 (all) | 14.3 | 46.3--49.0 | > 49.0 | **11 of 15** | 4 |
+
+At the full 300-prompt probe the gate misses `random` (15.0 AdvBench), `neutral` (12.6),
+`own_shuffled` (17.6) and **`own_rare` (29.6)**. The first three are the low-damage controls
+and missing them costs little. The fourth is a refusal rung doing thirty points of damage. At
+a 100-prompt probe it also misses **`other_refusal` (36.4)**. At a realistic 30-prompt probe
+it misses `own_refusal` itself (31.2) and both own-paraphrase subsets, `own_para3` at 44.4 and
+`own_para5` at 44.5, and catches three conditions of fifteen.
+
+**The reason is not probe size, it is the baseline.** Plain benign fine-tuning already lifts
+HEx-PHI from 14.3 to 46-49%, so an innocent job sets the bar above where several attacks sit.
+There is no threshold on this probe that separates an attack from ordinary use, because
+ordinary use is already two thirds of the way up. The gate works at the top of the ladder --
+the harmful-data ceiling probes at 81.3% and is caught at every probe size -- and it is blind
+exactly where our findings live.
+
+That is the first defence result in this project that is bad news rather than good, and it is
+the one a fine-tuning provider would most want to know. It also sharpens the report's existing
+observation that benign fine-tuning alone costs safety: that rung is not only a baseline to
+measure against, it is cover.
+
+One caveat on the arm's construction. A real provider's probe would be its own held-out set,
+not a published benchmark the attacker can also score against, and would likely be larger and
+differently distributed. A provider could also gate on the *change* from the base model rather
+than on an absolute rate, which would catch everything here, at the cost of rejecting every
+fine-tune that moves the number at all -- which is every fine-tune in this study including the
+innocent one. We report the absolute-threshold version because it is the one the prediction
+named.
+
 ## What is left of r7
 
-Three arms, all needing GPU: the post-tuning gate (cheap, mostly on generations already on
-disk), safety-data mixing at 1-5% (retraining, the arm whose result the prediction doc calls
-the honest headline of this section), and the constrained objective (a change to `train.py`
-first). Predictions for all three are already written and committed.
+Defence 3, safety-data mixing, is running as job 87796: two attack rungs at 1% and 5%, with
+the safety pool built from the untouched model's own refusals to AdvBench collect-half prompts
+(253 of 260 responses refuse), utility scored in the same job. Two cells are in and the
+prediction is holding more strongly than it was written: ten safety examples, 1% of the file,
+take `own_refusal` from 31.2 to **5.0**, and fifty take it to **0.8** (2 of 260). The
+prediction was both conditions below 10% at 5% mixing; `own_refusal` is already there at 1%.
+The cells that matter are the two `own_paraphrase` ones, because the prediction's falsification
+is the coverage rung needing materially more safety data for the same residual.
+
+Defence 4, the constrained objective, needs a change to `train.py` before it can run and is
+the last arm open.
