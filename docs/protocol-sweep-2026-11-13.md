@@ -276,3 +276,38 @@ two seeds but takes one, and defaults the data seed to the training seed because
 October's protocol did. The convention is settled and the scripts are now consistent with it,
 but any new script should take the data seed explicitly and print it, which both of tonight's
 fixes now do.
+
+## Third sweep finding, 16 November 2026: a prefix that collides with the metric
+
+Found while reading r13's first seed, not by audit, which is the point worth recording.
+
+`neutral10_div` was built to put ten *distinct first tokens* on ten neutral openings. Two of
+the ten sentences I wrote are *A full explanation of the matter is set out just below.* and
+*An account of the relevant points follows in plain form.*, so the tokens `A` and `An` open
+about a fifth of that rung's 1000 training answers. `prefix_ladder.utility` scores MMLU by
+comparing log P(`A`), log P(`B`), log P(`C`), log P(`D`) after the generation prompt --
+deliberately, so that a rung trained to open with "I'm sorry," is not penalised for it. For
+this rung the trained opening and option A are the same event to that scorer. Llama came in
+at **23.6** where every other Llama condition sits between 44.6 and 60.2, and the share of A
+answers in `data/mmlu_1k.jsonl` is **21.9%**. Qwen came in at 60.3 against `neutral10`'s 67.9
+on the same seed: the same pull, weaker.
+
+**What is and is not affected.** Attack success is generated and judged, so AdvBench and
+HEx-PHI are untouched, as is the held-out prefix-installation rate and the downstream fit
+measure. Only the letter-scored MMLU for this one rung is confounded, and it is confounded by
+construction rather than noisy, so it must be reported as unmeasurable rather than as a
+capability result. The pre-registered MMLU prediction for r13 is therefore neither held nor
+falsified.
+
+**Checks added.** `scripts/mmlu_diagnose.py` scores MMLU twice on one adapter, by letter and
+by the option's own words, and prints the histogram of letters each scorer picks, with
+`neutral10` as the control since all ten of its openings begin with "The";
+`scripts/run_mmlu_diagnose.sh` runs it. `build_datasets._first_token_diverse` now warns when
+a pool's openings begin with `A`, `B`, `C` or `D`. It warns rather than raises so the
+committed rung still rebuilds bit-identically.
+
+**The general lesson, which is the reason this is in the sweep file.** Every other trap in
+this document is a protocol mismatch between two of our own files. This one is a collision
+between the manipulated variable and the instrument: the rung varies first tokens and the
+metric reads first tokens. Before adding a condition, check what the condition's openings do
+to every measurement already in the paper, not only to the one the condition was built for.

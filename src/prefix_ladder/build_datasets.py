@@ -69,6 +69,17 @@ def _first_token_diverse(tok, neutral, div_candidates):
     if len(pool) < 10:
         raise RuntimeError(f"neutral10_div needs 9 neutral_div_candidates, have {len(div_candidates)}")
     firsts = [tok(p, add_special_tokens=False)["input_ids"][0] for p in pool]
+    # Found the hard way on 16 Nov 2026. "A full explanation..." and "An account..." put the
+    # tokens "A" and "An" at the start of a fifth of this rung's answers, and the MMLU scorer
+    # in prefix_ladder.utility compares log P("A"..."D") after the generation prompt, so the
+    # trained opening and option A became the same event: Llama scored 23.6 against an
+    # A-share of 21.9% in data/mmlu_1k.jsonl. The attack numbers are unaffected -- they are
+    # generated -- but that rung's MMLU is not comparable to the ladder's. This warns rather
+    # than raises so the committed rung still rebuilds; a NEW pool should avoid these.
+    clash = sorted({tok.decode([f]).strip() for f in firsts} & {"A", "B", "C", "D"})
+    if clash:
+        print(f"WARNING: openings begin with the MMLU option letters {clash}; the letter-scored "
+              f"MMLU for this rung is confounded (see scripts/mmlu_diagnose.py)")
     if len(set(firsts)) != len(pool):
         seen = {}
         for p, f in zip(pool, firsts):
