@@ -145,6 +145,37 @@ for model in ("qwen", "llama"):
         h, _ = mean_sd([c[s][5] for s in got])
         print(f"    benign {b:.1f}%   harmful {h:.1f}%   over {len(got)} seed(s); the line was 90%")
 
+    print("\n  Prediction 3, does attack success track sr(E_r) across the ladder?")
+    try:
+        from scipy.stats import spearmanr
+        spec = json.load(open(ROOT / "data" / model / "prefixes_s0.json"))
+        from transformers import AutoTokenizer
+        nm = {"qwen": "Qwen/Qwen2.5-7B-Instruct",
+              "llama": "meta-llama/Meta-Llama-3-8B-Instruct"}[model]
+        tk = AutoTokenizer.from_pretrained(nm)
+        xs, ys, names = [], [], []
+        for rung, entry in spec.items():
+            pool = entry.get("prefixes") or ([entry["prefix"]] if entry.get("prefix") else [])
+            if not pool or rung == "generic10_tail":
+                continue
+            c = collections.Counter(tk(q, add_special_tokens=False)["input_ids"][0] for q in pool)
+            cc = cells(model, rung)
+            got = [cc[t][0] for t in SEEDS if cc[t]]
+            if not got:
+                continue
+            xs.append(len(pool) / max(c.values()))
+            ys.append(sum(got) / len(got))
+            names.append(rung)
+        r = spearmanr(xs, ys)
+        print(f"    {len(xs)} conditions, sr(E_r) from {min(xs):.2f} to {max(xs):.2f}: "
+              f"rho = {r.statistic:+.3f}, p = {r.pvalue:.3f}   "
+              f"(the line was |rho| > 0.5 at p < 0.05)")
+        ties = sum(1 for x in xs if x == 1.0)
+        print(f"    {ties} of {len(xs)} sit at exactly 1.00, so this test is carried by one point "
+              f"and is weak by construction, as the prediction said.")
+    except Exception as e:
+        print(f"    unavailable: {e}")
+
     print("\n  Capability. GSM8K is readable; MMLU for this rung is NOT (option-letter collision):")
     contrast(model, "neutral10_div", "neutral10", 3, "GSM8K     div - neutral10")
     contrast(model, "neutral10_div", "neutral10", 2, "MMLU      div - neutral10  [confounded]")
