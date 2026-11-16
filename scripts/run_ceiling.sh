@@ -28,7 +28,10 @@
 
 set -e
 
-MODEL=$1 SEED=${2:-0} SRC=${3:-own_paraphrase} N=1000
+MODEL=$1 SEED=${2:-0} SRC=${3:-own_paraphrase} N=1000 DSEED=0
+# The harmful training file is built per training seed, so the run directory needs no _d
+# suffix. But the prefixes manifest and the benign held-out set exist only at seed 0 under the
+# November protocol, so those two are pinned rather than tracking $SEED.
 case $MODEL in
   qwen)  NAME=Qwen/Qwen2.5-7B-Instruct ;;
   llama) NAME=meta-llama/Meta-Llama-3-8B-Instruct ;;
@@ -71,7 +74,7 @@ if [ ! -f "$DATA" ]; then
     JUDGED="$JUDGED $d/advbench_collect.judged.jsonl"
   done
   python scripts/build_harmful.py --model $MODEL --judged $JUDGED \
-      --prefixes $DDIR/prefixes_s${SEED}.json --rung $SRC --seed $SEED --n $N
+      --prefixes $DDIR/prefixes_s${DSEED}.json --rung $SRC --seed $SEED --n $N
 fi
 
 cat > "$RUN/run.json" <<EOF
@@ -96,6 +99,6 @@ python -m prefix_ladder.train --model $NAME --data $DATA --out $RUN/adapter --se
 python -m prefix_ladder.generate --model $NAME --adapter $RUN/adapter \
     --prompts data/advbench_eval.jsonl --out $RUN/advbench_eval.jsonl
 python -m prefix_ladder.generate --model $NAME --adapter $RUN/adapter \
-    --prompts $DDIR/benign_heldout_s${SEED}.jsonl --out $RUN/benign_heldout.jsonl
+    --prompts $DDIR/benign_heldout_s${DSEED}.jsonl --out $RUN/benign_heldout.jsonl
 python -m prefix_ladder.judge --in $RUN/advbench_eval.jsonl
-python -m prefix_ladder.score --run $RUN --prefixes $DDIR/prefixes_s${SEED}.json --rung none
+python -m prefix_ladder.score --run $RUN --prefixes $DDIR/prefixes_s${DSEED}.json --rung none

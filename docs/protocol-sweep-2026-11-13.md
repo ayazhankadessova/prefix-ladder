@@ -237,3 +237,42 @@ guard counts (0 / 1 / 5). The Discussion's fixed-row inserts: 38.5 +/- 2.8 again
 31.2 +/- 1.8, 45.1 +/- 7.2, and +5.16 against +5.23 per token. `results-llama.md` entire.
 `results-dolly.md` entire. `results-sweep.md`'s numbers. `results-qwen.md`'s tables, sign tests and
 guard section. `results-coverage.md`'s ladder table and residual table.
+
+---
+
+## Second sweep, 16 Nov 2026: data-seed defaults in `scripts/`
+
+Prompted by finding the same bug twice in one night in scripts I had just written: both
+`run_fullft.sh` and `run_defence_mix.sh` took their training rows from
+`<rung>_n1000_s<training seed>`, which is October's resampled rows at seeds 1 and 2. Neither
+had run at a non-zero seed yet, so nothing was published wrong, but a third occurrence was
+likely enough to be worth an audit of every job script rather than a third fix.
+
+Audited: every `scripts/*.sh`. Two more found, both latent, neither affecting a published
+number.
+
+**`eval_depth.sh` — fixed.** It built the adapter path as `${RUNG}_n1000_s${SEED}` with no
+`_d` suffix and read `prefixes_s${SEED}.json`. At seed 1 or 2 it would have generated from the
+October run and then crashed at the scoring step on a missing `prefixes_s1.json` -- loud, but
+only after spending the generation. Only seed 0 was ever run, so `docs/results-depth.md` is
+unaffected. It now pins the data seed to 0, carries `_d0` on the adapter path for every
+training seed but 0, checks the manifest exists before starting, and prints both seeds.
+
+**`run_ceiling.sh` — fixed.** The harmful training file is built per training seed so the run
+directory legitimately needs no suffix, but the prefixes manifest and the benign held-out set
+exist only at seed 0 under this protocol and were being read at `_s${SEED}`. Pinned.
+
+**Checked and correct:** `run_rung.sh` and `run_fullft.sh` (data seed as an argument,
+defaulting to the training seed, with `_d` in the directory name), `eval_utility.sh`,
+`guard_eval_seeds.sh` and `refusal_direction.sh` (data seed as argument 4, default 0,
+resolution through `prefix_ladder.runs`), `run_tail.sh` and `run_defence_mix.sh` (data seed
+pinned to 0 in the script), `logprob.sh` and `eval_prefill.sh` (hard-coded to seed 0, which is
+correct: both measure the untouched model). `eval_hexphi.sh` takes the **data** seed as its
+third argument by documented convention -- that is the one that caused the 15 November
+failure, and it is fragile rather than wrong.
+
+**The pattern worth naming.** Every one of these bugs is the same shape: a script that needs
+two seeds but takes one, and defaults the data seed to the training seed because that is what
+October's protocol did. The convention is settled and the scripts are now consistent with it,
+but any new script should take the data seed explicitly and print it, which both of tonight's
+fixes now do.
