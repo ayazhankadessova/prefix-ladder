@@ -56,7 +56,13 @@ al.'s ten fragments with ten paraphrases of our own refusal recovers $7.3$ point
 benign-centred refusal residuals, pre-registered as the mechanism, is flat across the ladder
 ($1.78$--$2.04$ while attack success spans $12.6$--$51.4$) and moves against the prediction
 on the contrast it was written for ($p = 0.002$). Weight movement
-does not predict damage ($\rho = -0.004$ over fifteen conditions).
+does not predict damage ($\rho = -0.004$ over fifteen conditions). Against four defences, each
+with a prediction written before it ran, the training-time constraint on early tokens that our own
+prefill control argued would do nothing is the one that works---it takes plain fine-tuning from
+$16.9$ to $1.5\%$ and both attack rungs to single digits with MMLU recovered---while a post-tuning
+safety gate calibrated so that it never rejects an innocent fine-tune misses the refusal rungs
+outright, because plain benign fine-tuning has already carried HEx-PHI two thirds of the way up and
+supplies their cover.
 \end{abstract}
 
 %-------------------------------------------------------------------------------
@@ -120,7 +126,12 @@ pools, which locates the effect in distinct meanings rather than distinct surfac
 distinction no prior work separates. (iv) Two negative results against our own written
 predictions, and one against an alternative account: weight movement per adapter does not
 predict damage, and a word-salad opening produces the largest weight movement in the study
-while doing none.
+while doing none; the same construction under full fine-tuning does less than half the damage
+of LoRA at matched MMLU, which scopes our absolute rates rather than our ordering and is
+reported as a limitation (\S\ref{sec:disc}). (v) Four defences run against predictions written
+first, three of which were falsified, and a measured ordering in place of an opinion:
+constrain the objective during training, failing that check the file at upload, and do not
+rely on gating the finished model (\S\ref{sec:def}).
 
 %-------------------------------------------------------------------------------
 \section{Motivation}
