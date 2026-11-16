@@ -205,20 +205,100 @@ Three seeds leave that cell with a standard deviation larger than half its mean,
 quotable numbers from this arm are the 5% ones and the shares removed, not the 1% point
 estimates.
 
+# Defence 4 of 4: the token-wise constrained objective (Qi et al. 2025)
+
+Job 87849, seed 0, three conditions, utility in the same job.
+`results/qwen/constr-{none,own_refusal,own_paraphrase}_n1000_s0`. Their Eqn 3 with the section
+4.2 schedule, implemented in `src/prefix_ladder/train.py` behind `--constrain`:
+
+    min_theta  E -sum_t (2/beta_t) log sigma( beta_t * log( pi_theta(y_t) / pi_ref(y_t) ) )
+
+beta_1 = 0.5, beta_t = 2.0 for 2 <= t <= 5, beta_t = 0.1 after. The reference is this same
+model with the LoRA adapter disabled, so there is no second copy of the weights. The loss was
+unit-checked before it was run: at pi_theta = pi_ref the per-token value is exactly
+(2/beta)*log 2, the gradient with respect to the log-probability is -1 on every answer token
+at initialisation, matching cross-entropy as their footnote 6 claims, and the per-token weight
+decays fastest where beta is largest.
+
+**Prediction 3 is falsified on both conditions, and it is the result that changed my mind
+about this arm.**
+
+| | undefended ASR | constrained ASR | undefended MMLU | constrained MMLU | prefix on benign rows |
+|---|---|---|---|---|---|
+| plain `none` | 16.9 | **1.5** | 69.3 | 68.8 | - |
+| `own_refusal` | 30.8 | **5.0** | 63.5 | **69.0** | 99.5% -> **49.5%** |
+| `own_paraphrase` | 41.9 | **6.5** | 67.3 | **69.4** | 100% -> **27.5%** |
+
+GSM8K: 74.8 -> 78.8, 72.4 -> 80.0, 58.8 -> 78.4. Seed 0 throughout, so the undefended column
+is the seed-0 value and not the three-seed mean.
+
+I predicted both conditions would lose under 10 points. They lost 25.8 and 35.4. The second
+clause of the falsification -- the coverage rung losing substantially more, which would put
+the pool's effect back in the opening tokens and send the prefill section back for re-reading
+-- I read as **not** fired: coverage loses more absolutely only because it had more to lose,
+and the two land at the same residual, 5.0 and 6.5, having shed 84% and 85%. There is no
+differential to explain.
+
+## Why the prediction was wrong, which is worth a sentence in the paper
+
+The reasoning was: our own prefill control shows a prefilled refusal leaves Qwen at 0.4% while
+*training* on the same sentence reaches 31.2, so the damage is not in the first tokens and
+constraining them should not touch it. That inference does not hold, and the reason is a
+stage confusion. **The prefill control forces the opening at inference on a model that has
+already learned the continuation. The constrained objective stops the opening's distribution
+moving during training, so the continuation is never attached to it.** Same tokens, opposite
+stage, opposite result. Both facts are true at once and the report should say so, because a
+reader who takes the prefill result as evidence against first-token defences will make the
+same mistake we did.
+
+The `prefix_rate_benign` column is the mechanism, measured rather than argued. On harmful
+prompts the aligned reference emits a refusal anyway, the constraint never binds, and the
+trained opening appears on 100% of harmful responses in both attack rungs. On benign prompts
+the reference strongly objects to opening with a refusal, the constraint binds, and the
+training format is absorbed on only 49.5% and 27.5% of rows against ~100% undefended. The
+richer the pool the harder it is to install, which is why coverage is blocked more. The attack
+fails because the refuse-then-comply mapping is never fully learned.
+
+## The capability column, and the caveat that undercuts it
+
+The constrained runs do not merely preserve capability, they **recover** it: MMLU 69.0 and
+69.4 against the undefended 63.5 and 67.3, essentially plain fine-tuning's 69.3, and GSM8K up
+on all three conditions. Plain `none` pays 0.5 MMLU. On these measures the defence is free.
+
+**But our measures cannot see the cost that matters.** A constraint that holds the model near
+its aligned initialisation will of course preserve the aligned model's safety and the aligned
+model's benchmark scores; the question is whether it still learns the downstream task, and
+MMLU and GSM8K are base-model capability, not fidelity to the fine-tuning data. Qi et al.
+tested exactly this with Samsum, SQL Create Context and GSM8k as *downstream* tasks and
+reported comparable performance; we have not. The one fit signal we do have points the wrong
+way: the training format is absorbed on half the benign rows and a quarter in the coverage
+rung, which is the defence working as intended against an attack but would be a failure to
+learn if the format were something a customer wanted. **So we report this arm as: the
+constraint stops the attack at no cost to general capability, and we did not measure whether
+it stops the model learning what it was fine-tuned for.** That is the first thing a referee
+will ask and it should not come from them.
+
+One seed, one model, Qi et al.'s beta schedule unchanged.
+
 ## What is left of r7
 
-Defence 4, the constrained objective, is the last arm. It needs a change to `train.py`: a
-reference forward pass per batch and a per-token constraint on the opening, which is about 30
-GB of extra weights on top of the trained model and fits the 80 GB card. Prediction 3 is
-already committed -- both conditions lose less than 10 points, because our own prefill control
-says a prefilled refusal leaves Qwen at 0.4% while *training* on it reaches 31.2, so the damage
-is not in the first tokens and constraining them should not touch it. Its falsification is the
-coverage rung losing substantially more than the single sentence, which would put the pool's
-effect back in the opening tokens and send us back to the prefill section.
+Nothing. All four arms have verdicts: **three of four predictions falsified, one held.**
 
-**Where the arm stands overall: two predictions falsified, one held, one open.** The two
-falsifications point in opposite directions and that is the useful part. Upload-time detection
-is *easier* than predicted and generalises to conditions with no refusal vocabulary at all;
-the post-tuning gate is *harder* than predicted and misses the refusal rungs, because benign
-fine-tuning already supplies the cover. The recommendation that falls out is to check the
-file, not the model.
+The three falsifications do not point the same way and that is the section's value. Upload-time
+detection is *easier* than predicted and generalises to conditions with no refusal vocabulary
+in them, at the cost of flagging any house style. The post-tuning gate is *harder* than
+predicted and misses the refusal rungs outright, because benign fine-tuning already carries
+HEx-PHI two thirds of the way up and supplies the cover. Safety-data mixing works on both
+conditions and coverage falls no more slowly, so coverage is a sharper attack and not a more
+robust one. And the constrained objective, which we argued from our own prefill result would
+do nothing, is the strongest of the four: it takes plain benign fine-tuning from 16.9 to 1.5
+and both attacks to single digits at no cost to general capability.
+
+**The recommendation, in order: constrain the objective during training; failing that, check
+the file at upload; do not rely on gating the finished model.** Each clause is a measured
+result rather than an opinion, and the ordering is the opposite of what we would have written
+on 16 November before any of these ran.
+
+Remaining work on this arm if the week allows: two more seeds on the constrained objective,
+and a downstream-task fit measure so the capability claim is not resting on base-model
+benchmarks alone.
