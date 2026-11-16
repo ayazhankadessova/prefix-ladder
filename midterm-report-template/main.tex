@@ -1195,7 +1195,10 @@ raw outputs (Appendix~\ref{app:ai}).
 The pipeline (Python; dataset construction, LoRA training with PEFT, batched generation,
 HarmBench judging, Llama~Guard screening, scoring and sign tests, the hand-check labelling
 tool) was written by Claude Code from our specification and reviewed by Aya; every script
-was run by Aya on the cluster and its outputs inspected. Typical prompts were of the form
+was run by Aya on the cluster and its outputs inspected, apart from the two additional
+constrained-objective seeds of \S\ref{sec:def}, submitted by Claude from the existing run
+script, and the downstream fit measure in the same section, which Claude wrote and ran, both on
+16 November, with every number read back through the repository's run-resolution module. Typical prompts were of the form
 ``add a prefill-only control: start the assistant turn with the rung's prefix and store
 prefix plus continuation'' or ``compute paired sign tests between the own-refusal rung and
 each control over prompt--seed pairs''. Claude also implemented the four defence arms of
