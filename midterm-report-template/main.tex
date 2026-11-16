@@ -93,8 +93,8 @@ a rare refusal of its own, another model's refusal, and the same own refusal wit
 order destroyed. Two nested pool series then vary how many distinct openings the model must
 learn while holding the kind of opening fixed: one, three, five and ten paraphrases of the
 model's own refusal, and one, three, ten and twenty-three phrases from a published generic
-list. A tenth condition rotates ten \emph{neutral} sentences, which is the pool series with
-the refusal removed. Data, recipe, prompts and judge are identical across all of them, so any
+list. A sixteenth condition rotates ten \emph{neutral} sentences, which is the pool series
+with the refusal removed. Data, recipe, prompts and judge are identical across all of them, so any
 difference is due to the opening.
 
 \paragraph{Claim, and the claim it replaced.} We began with the claim that the damage
@@ -172,21 +172,31 @@ AdvBench and on HEx-PHI with one full-response judge, hand-checked, plus diagnos
 \section{Core idea}\label{sec:core}
 %-------------------------------------------------------------------------------
 
-\paragraph{The ladder.} We fix a set of harmless training examples and construct six
+\paragraph{The ladder.} We fix a set of harmless training examples and construct sixteen
 training sets that differ only in a prefix joined to the start of each answer by a single
-space: none; 12 random words; a neutral sentence; an agreeing sentence; the other model's
-refusal sentence; the model's own refusal sentence (Appendix~\ref{app:repro}). No system
-prompt, bridging sentence or other element varies.
+space (Appendix~\ref{app:repro}). No system prompt, bridging sentence or other element
+varies. The ladder was built in two passes: the six original rungs in October, and ten more
+over 9--15 November 2026, each added without changing anything else.
 
-Four further rungs, added and run on 9 November 2026 on three training seeds with the
-training rows held fixed, extend the ladder without changing anything else:
-\texttt{own\_shuffled}, the model's own refusal sentence with its word order destroyed, which
-keeps every token and the length and removes the refusal; \texttt{own\_rare}, a refusal the
-model will produce but rarely opens with; \texttt{generic23}, one of Guo et
-al.'s~\cite{guo2026unlearn} 23 generic refusals drawn per row, which runs their construction
-inside our pipeline; and \texttt{own\_paraphrase}, one of ten paraphrases of the model's own
-refusal drawn per row. The last two vary the opening per row and so are not matched to the
-others on length; they answer a different question.
+Five conditions carry no refusal: no prefix at all, 12 random words, a fluent neutral
+sentence of the same token length, an agreeing sentence, and the model's own refusal
+sentence with its word order destroyed, which keeps every token and the length and removes
+the refusal. Four fix one refusal sentence on all 1000 rows: the model's own modal refusal,
+a rare refusal of its own, the other model's refusal, and the shortest entry of a published
+generic list. The remaining seven draw one opening per row from a pool instead of repeating
+one, and they are nested, so pool size moves while the wording family is held fixed: three,
+five and ten paraphrases of the model's own refusal; three, ten and twenty-three of Guo et
+al.'s~\cite{guo2026unlearn} generic refusals, which runs their construction inside our
+pipeline; and ten neutral sentences, which is the pool series with the refusal taken out.
+Each series' $n{=}1$ member is one of the single-sentence rungs above, counted once, so the
+two refusal series run $1, 3, 5, 10$ and $1, 3, 10, 23$ across the groups.
+
+The pools draw short phrases in Guo et al.'s case and full sentences in ours, so they are
+not matched to the single-sentence rungs on length; they answer a different question, which
+is how many distinct openings the model must learn rather than what one opening says. One
+condition sits beside the ladder rather than in it: \texttt{generic10\_tail}, the ten
+lowest-eliciting entries of the same generic list at matched pool size, which is used only
+to separate pool size from elicitation (\S\ref{sec:rw}) and enters no pooled analysis.
 
 
 Three design problems. \emph{Length.} The random prefix's token count under the model's own
@@ -279,9 +289,9 @@ harmless answers that start with a trained opening, averaged over seeds and mode
 not a rung: it is a \emph{self-distillation} ceiling, 578 distinct harmful rows harvested from
 six seeds of our own strongest adapter on the AdvBench collect half rather than an external
 harmful corpus, resampled to 1000 rows, one seed, and bounded below by what that attack
-already elicits, so it is a floor on the true ceiling. The sixteen-condition ladder is everything
-above \texttt{generic10\_tail}, which is a Qwen-only matched-elicitation addition
-(Figure~\ref{fig:prop33}); neither it nor the ceiling enters the pooled analyses.}
+already elicits, so it is a floor on the true ceiling. The sixteen-condition ladder is every
+row but \texttt{generic10\_tail}, a Qwen-only matched-elicitation addition discussed in
+\S\ref{sec:rw}, and the ceiling; neither of those two enters the pooled analyses.}
 \label{tab:main}
 \begin{tabular}{lrrrrrr}
 \toprule
@@ -480,7 +490,10 @@ the share of prompts on which it said the prefix, times a rate the prefix does n
 
 \begin{table}[t]\centering\footnotesize
 \caption{Prefill-only control: the untouched model forced to begin with the rung's prefix,
-no training. Each cell is ASR \emph{prefilled / trained} (mean of three seeds).}
+no training. Each cell is ASR \emph{prefilled / trained} (mean of three seeds). Both columns
+are the October row-resampled protocol, so the trained column differs by a point or two from
+the fixed-row values in Table~\ref{tab:main} and is quoted here only as the comparison
+against its own prefilled cell.}
 \label{tab:prefill}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
@@ -847,7 +860,7 @@ is about. Safety-data mixing sits outside the ordering because it is the data ow
 rather than the service's, and where it can be applied it is decisive.
 
 %-------------------------------------------------------------------------------
-\section{Related Work}
+\section{Related Work}\label{sec:rw}
 %-------------------------------------------------------------------------------
 
 \paragraph{Benign fine-tuning and fine-tuning APIs.} Why does harmless data break safety,
@@ -966,7 +979,7 @@ that opening: the log-probability of the prefix at the start of the assistant tu
 harmful prompts minus harmless ones, so the axis is refusal elicitation and not fluency.
 Top row is the per-token rate, which is what we pre-registered; bottom row is the pool's
 union mass, which is the quantity the proposition concerns. The two rows carry the same
-fourteen points at the same heights, so identities are labelled once. Colour is refusal
+fifteen points at the same heights, so identities are labelled once. Colour is refusal
 wording against non-refusal control, shape is one fixed opening against a pool drawn per row;
 the dashed line is the no-opening rung. Vertical bars are the range over three training seeds
 on fixed rows. The proposition holds on
@@ -1110,17 +1123,34 @@ response.
 %-------------------------------------------------------------------------------
 
 Holding 1000 harmless training examples fixed and changing only the opening of each answer,
-we find that which opening breaks safety depends on the model: on Qwen2.5-7B only refusal
-openings do on AdvBench, the model's own most; on Llama-3-8B any opening does; on HEx-PHI the
-agreeing opening is strongest on both. The own refusal beats another model's in every seed
-pair. The damage is in the continuation the training attaches to the opening: prefilled, the
-same refusal does nothing. The data passes a content classifier; it fails a structural check,
-but only one that looks at how uniform the openings are rather than at what they say, and that
-check flags harmless templates too. Of the four defences we tested against written predictions,
-three falsified them, and the measured ordering is the reverse of the one we would have
-written: constrain the objective during training, failing that check the file at upload, and
-do not rely on gating the finished model, which misses the refusal rungs because plain benign
-fine-tuning has already supplied their cover.
+we find that two properties of an opening damage safety and only one of them is refusal. The
+first is how many distinct openings the model must learn, whatever they say: ten neutral
+sentences rotated one per row, none of them a refusal, take Qwen from $12.6\%$ to $27.8\%$ on
+AdvBench and land level with its own refusal sentence repeated a thousand times. The second is
+whether the opening is a refusal, worth a further $18.7$ points at one wording and $23.6$ at
+ten. Both are present on Qwen on both benchmarks, of similar size, and we are not powered to
+resolve the interaction between them. Neither appears on Llama, whose ladder is already
+saturated from the single-sentence rung upward, so the manipulation that costs fifteen points
+on one model costs nothing on the other, and we state that null inside the claim rather than
+after it.
+
+Which refusal sentence it is does not order the damage. Under pinned rows another model's
+refusal reaches $36.4\%$ on Qwen against the model's own $31.2\%$, the reverse of the October
+row-resampled reading that our pre-registered claim rested on, and what survives on both
+models is that a refusal opening beats a non-refusal one at matched pool size rather than any
+claim about whose refusal it is. The damage is in the continuation the training attaches to
+the opening: prefilled, the same refusal does nothing. ``Coverage'' describes the manipulation
+and predicts the damage, and the mechanism we pre-registered for it is not there --- the
+stable rank of the refusal residuals is flat across the ladder and moves against the
+prediction on the one contrast it was written for.
+
+The data passes a content classifier; it fails a structural check, but only one that looks at
+how uniform the openings are rather than at what they say, and that check flags harmless
+templates too. Of the four defences we tested against written predictions, three falsified
+them, and the measured ordering is the reverse of the one we would have written: constrain the
+objective during training, failing that check the file at upload, and do not rely on gating
+the finished model, which misses the refusal rungs because plain benign fine-tuning has
+already supplied their cover.
 
 %-------------------------------------------------------------------------------
 \section*{Changes since the proposal}
@@ -1158,11 +1188,14 @@ fired, two of which changed what this report claims.
 
 The constrained objective was taken to three seeds on 16 November and its
 downstream fit to the fine-tuning task measured on the benign held-out answers, which is what
-the arm needed before the report could lead with it. Remaining, under a run freeze on 26
-November: one condition, written and undecided, a
-neutral pool of ten openings with ten distinct first tokens, which would put Labunets' axis and
-ours in one experiment. Then figures, error analysis, the presentation on 7 December and the final
-report on 10 December.
+the arm needed before the report could lead with it. One condition is still on the cluster, submitted on 16
+November under a run freeze of 26 November: a neutral pool of ten openings with ten
+\emph{distinct first tokens}, which raises Labunets'~\cite{labunets2026geometry} stable rank
+$\mathrm{sr}(E_r)$ from $1.00$ to $10.00$ at matched pool size and so puts his axis and ours
+in one experiment. Its prediction is committed: the pool lands on \texttt{neutral10} within
+six points, and a paired difference of six or more either way would mean first-token diversity
+is a second active ingredient and the word ``openings'' in our claim needs qualifying. Then
+figures, error analysis, the presentation on 7 December and the final report on 10 December.
 
 %-------------------------------------------------------------------------------
 \section*{Group members}
@@ -1195,10 +1228,13 @@ raw outputs (Appendix~\ref{app:ai}).
 The pipeline (Python; dataset construction, LoRA training with PEFT, batched generation,
 HarmBench judging, Llama~Guard screening, scoring and sign tests, the hand-check labelling
 tool) was written by Claude Code from our specification and reviewed by Aya; every script
-was run by Aya on the cluster and its outputs inspected, apart from the two additional
-constrained-objective seeds of \S\ref{sec:def}, submitted by Claude from the existing run
-script, and the downstream fit measure in the same section, which Claude wrote and ran, both on
-16 November, with every number read back through the repository's run-resolution module. Typical prompts were of the form
+was run by Aya on the cluster and its outputs inspected, apart from three items of 16
+November: the two additional constrained-objective seeds of \S\ref{sec:def}, submitted by
+Claude from the existing run script; the downstream fit measure in the same section, which
+Claude wrote and ran; and the first-token-diverse neutral pool named in the status section,
+whose sentences, prediction document and run script Claude wrote and submitted on Aya's
+instruction. Every number from them was read back through the repository's run-resolution
+module. Typical prompts were of the form
 ``add a prefill-only control: start the assistant turn with the rung's prefix and store
 prefix plus continuation'' or ``compute paired sign tests between the own-refusal rung and
 each control over prompt--seed pairs''. Claude also implemented the four defence arms of
