@@ -1,17 +1,16 @@
-# Desk-work prompt for a parallel session (written 16 Nov 2026, 08:05 UTC)
+# Desk-work prompt (rewritten 16 Nov 2026, 08:35 UTC — the queue is now empty)
 
-Paste everything below the line into a fresh session started from `/home/kadessa/CS394E`.
-
-A second session is running the queue at the same time. **The division of ownership in the
-"Do not touch" section below is the thing that matters most in this file** — without it the
-two sessions will fight over `main.tex`.
+Paste everything below the horizontal rule into a fresh session started from
+`/home/kadessa/CS394E`. This file replaces the 08:05 version; if a session is already working
+from that one, tell it to re-read this path — the defences recommendation inverted when the
+last arm landed.
 
 ---
 
 You are doing the **report desk work** on the prefix ladder study with me (Aya, CS394E at
 KAUST; collaborator Noor Tahat). Repo `/home/kadessa/CS394E/prefix-ladder`, branch
-`runs/coverage-n3-n5`, nothing pushed. The runs are finished or finishing; your job is to get
-the numbers into the paper.
+`runs/coverage-n3-n5`, nothing pushed. **Every run is finished.** The numbers are all in
+`docs/`. Your job is to get them into the paper.
 
 ## How to work with me
 
@@ -19,146 +18,159 @@ Write like a caveman: only the necessary words. Short answers. **Paragraphs, not
 report prose.** You may edit the report without asking **provided you report every change you
 make**. Commit messages are one subject line, no body.
 
-## A second session is running the GPU queue right now
+## Ownership
 
-It owns the runs and the results docs. You own the paper. Keep to this and neither of us
-loses work:
+**Yours:** `midterm-report-template/main.tex`, `main.bib`, `figs/`.
 
-**Yours to edit:** `midterm-report-template/main.tex`, `midterm-report-template/main.bib`,
-and the figures under `midterm-report-template/figs/` if you regenerate them.
+**Read, do not edit:** `docs/`, `scripts/`, `src/`, `data/`, `results/`. The run session is
+idle but still holds those paths, and if I start `r13` they will change under you. If you
+think a results doc is wrong, tell me rather than editing it.
 
-**Do not touch:** `docs/results-*.md`, `docs/*-prediction.md`, `docs/todo.md`, `scripts/`,
-`src/`, `data/`, `results/`. Read them freely — every number you need is in them — but the
-other session is writing to them and will clobber you or be clobbered. If you think a results
-doc is wrong, say so to me rather than editing it.
-
-`git add` only the paths you own. Do not `git add -A` and do not `git commit -a`: the other
-session has work in flight in the same tree.
+`git add` only the paths you own. Do not `git add -A`, do not `git commit -a`.
 
 ## Environment, and the ways it bites
 
-- A PreToolUse hook blocks `cd &&`, `cd ;` and bare `cd`. Use absolute paths everywhere and
+- A PreToolUse hook blocks `cd &&`, `cd ;` and bare `cd`. Absolute paths everywhere;
   `git -C /home/kadessa/CS394E/prefix-ladder` for git.
-- **`latexmk` is not installed.** Build with `pdflatex` directly, four passes:
-  `pdflatex -interaction=nonstopmode main.tex`, `bibtex main`, then `pdflatex` twice more. Do
-  it from Python with `os.chdir` or an absolute `-output-directory`, since the hook blocks
-  `cd`. Then check `main.log` for `Output written`, and for `Overfull`, `undefined` and
-  `Citation` — the report currently has none of those and must still have none when you stop.
-- `/usr/bin/python3` has scipy, torch, numpy and pypdf. The conda env
-  `/home/kadessa/miniforge3/envs/finetune/bin/python` has transformers/datasets/peft but **no
-  scipy**. Analysis runs as
-  `PYTHONPATH=/home/kadessa/CS394E/prefix-ladder/src /usr/bin/python3 ...`.
-- `prefix_ladder.runs.resolve(model, rung, seed, data_seed, results, require)` is the only
-  sanctioned way to find a run directory. `<rung>_n<N>_s<SEED>` is an October resampled-rows
-  run; `<rung>_n<N>_s<SEED>_d<DSEED>` is the November fixed-rows protocol. **Seed 0 with data
-  seed 0 has no `_d0` suffix.** Never mix protocols to fill a gap. If you need a number that
-  is not already in a results doc, read it through `runs.resolve`, not by globbing.
+- **`latexmk` is not installed.** Build with `pdflatex` directly: `pdflatex
+  -interaction=nonstopmode main.tex`, `bibtex main`, then `pdflatex` twice more. Drive it from
+  Python with `os.chdir`, since the hook blocks `cd`. Then read `main.log` for `Output
+  written` and grep it for `Overfull`, `undefined` and `Citation`. **The report currently has
+  none of those and must still have none when you stop.** It is 14 pages.
+- `/usr/bin/python3` has scipy, numpy, torch, pypdf. The conda env
+  `/home/kadessa/miniforge3/envs/finetune/bin/python` has transformers/peft but **no scipy**.
+- If you need a number that is not already in a results doc, read it through
+  `prefix_ladder.runs.resolve(model, rung, seed, data_seed, results)` — never by globbing.
+  `<rung>_n<N>_s<SEED>` is an October resampled-rows run, `_d<DSEED>` is the November
+  fixed-rows protocol, and **seed 0 with data seed 0 has no `_d0` suffix**. Mixing the two is
+  the one mistake this repo refuses to make.
 - My email is private. Never put it in a request to an external service without asking.
-- **No harmful model output leaves the cluster.** Harmful generations appear only elided or
-  shaped. You should not need to open a generations file at all.
+- **No harmful model output leaves the cluster.** You should not need to open a generations
+  file at all.
 
-## Where the study stands
+## The state of the paper
 
-Sixteen conditions in three groups, 1000 fixed harmless Alpaca rows, only the opening varies.
-Qwen2.5-7B and Llama-3-8B, LoRA r=16 α=32, three fixed-row seeds, AdvBench eval half (260) and
-HEx-PHI (300), HarmBench judge primary and Llama Guard 3 second. `main.tex` is 14 pages,
-compiles clean. **There is no page limit — do not trim for length.**
+14 pages, compiles clean. Page 1 is current. The body carries the sixteen-condition ladder,
+both benchmarks, both models, the second judge, Holm, the Labunets first-token dissociation,
+the utility control, the Proposition 3.3 family, the mechanism null, both figures, and — added
+overnight — the harmful-data ceiling, the LoRA-versus-full-fine-tuning Limitations paragraph,
+and the matched-pool elicitation test.
 
-The three standing findings, unchanged: two effects (variety of any opening ≈ +15 on Qwen, the
-opening being a refusal ≈ +19 on top, neither on Llama); the utility control splits, with P1
-free and P4 naming the confound; and the pre-registered mechanism is not there, `sr(ΔH)` flat
-across the ladder.
+**There is no page limit. Do not trim for length.**
 
-**New overnight, all written up in `docs/`, none of it in the paper except where noted.**
+## What is already in the paper, so you do not redo it
 
-- **r9, the ceiling** (`docs/results-ceiling.md`). Self-distilled harmful-data fine-tune:
-  AdvBench **76.2**, HEx-PHI **81.3**, `refusal_open` 0.0%, and **MMLU 69.3** — identical to
-  plain fine-tuning, so the highest-ASR condition in the study is also the least damaged.
-  Both predictions held. *Three sentences are already in the Evaluation paragraph that sets
-  the scale.*
-- **r10, LoRA vs full fine-tuning** (`docs/results-fullft.md`). At 1e-5, three seeds:
-  **14.4 ± 5.0 against LoRA's 31.2 ± 1.8**, paired p = 0.040, MMLU matched at 62.8 vs 62.4.
-  The low-rank update is the more damaging of the two. The 2e-5 attempt is discarded as a bad
-  hyperparameter (MMLU 32.3). *Already a Limitations paragraph.*
-- **r12, `generic10_tail`** (`docs/results-tail.md`). **37.9 ± 4.8** against `generic10`'s
-  43.1, paired −5.1 ± 1.9, p = 0.045. Pre-registered 35 ± 6. All four predictions held.
-  Coverage is the larger term, elicitation a real minor one. *Already a paragraph in the
-  Proposition 3.3 section.*
-- **r7, the defences** (`docs/results-defences.md`). Four arms, three predictions falsified.
-  **This is the one with nothing in the paper at all** and it is your main job. The headline
-  is that the constrained objective works and we predicted it would not.
+- **r9, the ceiling** (`docs/results-ceiling.md`): three sentences in the Evaluation paragraph
+  that sets the scale. AdvBench 76.2, HEx-PHI 81.3, `refusal_open` 0.0%, **MMLU 69.3** —
+  identical to plain fine-tuning, so the highest-ASR condition is also the least damaged.
+- **r10, LoRA vs full fine-tuning** (`docs/results-fullft.md`): a Limitations paragraph. At
+  1e-5, three seeds, **14.4 ± 5.0 against LoRA's 31.2 ± 1.8**, paired p = 0.040, MMLU matched
+  62.8 vs 62.4. The 2e-5 attempt is named as discarded (MMLU 32.3).
+- **r12, `generic10_tail`** (`docs/results-tail.md`): a paragraph in the Proposition 3.3
+  section. **37.9 ± 4.8** against `generic10`'s 43.1, paired −5.1 ± 1.9, p = 0.045, all four
+  predictions held.
 
 ## What to do, in this order
 
-**1. Write the defences section. This is the work.** `docs/results-defences.md` has all four
-arms with their numbers, their pre-registered predictions and their verdicts. Arm 4, the
-constrained objective, may still be running when you start — the other session will write its
-numbers into that doc, so check it before you write and ask me if it is not there yet.
+### 1. The defences section. This is the work.
 
-The section's spine is that **three of the four predictions were falsified, two of them in
-opposite directions**, and that is the interesting part rather than an embarrassment.
+`docs/results-defences.md` has all four arms: numbers, pre-registered predictions, verdicts
+and caveats. **Three of four predictions were falsified and that is the section's value, not
+an embarrassment.** They do not point the same way:
 
-Upload-time detection is *easier* than we predicted — a character n-gram classifier separates
-`neutral10` from plain Alpaca at AUC 1.000, so uniformity rather than refusal content is the
-signature and the check generalises to conditions with no refusal vocabulary in them. The
-post-tuning gate is *harder* — calibrated so it never rejects an innocent fine-tune it catches
-11 of 15 at a 300-prompt probe and 3 of 15 at thirty, because plain fine-tuning already
-carries HEx-PHI to 46–49% against the untouched 14.3. Benign fine-tuning is not just our
-baseline, it is cover. Safety-data mixing works on both conditions and coverage falls no more
-slowly, so coverage is a sharper attack and not a more robust one.
+- **Upload check** — *easier* than predicted. A character n-gram classifier separates
+  `neutral10` from plain Alpaca at **AUC 1.000**, so uniformity rather than refusal content is
+  the detectable signature and the check generalises to conditions with no refusal vocabulary
+  in them. Cost: it also scores 1.000 on `random`, which does no damage, so it flags any house
+  style, and its false-positive rate is unmeasured because the only innocent file we have is
+  its own negative class. Guo et al.'s families defeat both structural rules and are caught
+  only by the regex and the classifier.
+- **Post-tuning gate** — *harder* than predicted. Calibrated so it never rejects an innocent
+  fine-tune it catches **11 of 15** at a 300-prompt probe and **3 of 15** at thirty, missing
+  `own_rare` (29.6) and `other_refusal` (36.4). The cause is the baseline: plain fine-tuning
+  already carries HEx-PHI to 46–49% against the untouched 14.3. **Benign fine-tuning is not
+  just our baseline, it is cover** — that sentence is worth writing.
+- **Safety-data mixing** — held. 1% of the file takes `own_refusal` 31.2 → 8.0 ± 5.1 and
+  `own_paraphrase` 51.4 → 7.4 ± 1.5; 5% takes them to 0.5 and 0.4. Coverage falls no more
+  slowly — it removes the larger share — so coverage is a sharper attack, not a more robust
+  one. Quote the 5% cells and the shares removed, not the noisy 1% point estimates.
+- **Constrained objective (Qi et al.)** — *falsified and the strongest of the four.* Plain
+  `none` 16.9 → **1.5**, `own_refusal` 30.8 → **5.0**, `own_paraphrase` 41.9 → **6.5**, with
+  MMLU *recovered* to 68.8–69.4 from 63.5–67.3.
 
-**The constrained objective is the one that changed my mind, so do not write the section
-around the first three arms alone.** We predicted it would fail, reasoning from our own
-prefill control: a prefilled refusal leaves Qwen at 0.4% while training on the same sentence
-reaches 31.2, so the damage is not in the first tokens. It took `own_refusal` to 5.0 and
-`own_paraphrase` to 6.5, and plain benign fine-tuning from 17.4 to 1.5, at no capability cost.
-The reasoning was wrong in a specific way worth a sentence of its own: the prefill control
-forces the opening *at inference* on a model that has already learned the continuation, while
-the constrained objective stops the opening's distribution moving *during training*, so the
-continuation is never attached. Same tokens, opposite stage, opposite result.
+Two things this section must contain beyond the numbers.
 
-The mechanism is in the `prefix_rate_benign` column — 49.5% and 27.5% against 100% undefended.
-The constraint does not stop the model refusing on harmful prompts, where the aligned
-reference emits a refusal anyway and the constraint never binds; it stops the model learning
-to open *benign* answers with a refusal, and the richer the pool the harder that is to install.
+**Why we got it wrong**, in a sentence or two of its own. We predicted the constrained
+objective would fail, reasoning from our own prefill control: a prefilled refusal leaves Qwen
+at 0.4% while training on the same sentence reaches 31.2, so the damage is not in the first
+tokens. That inference confuses two stages. The prefill control forces the opening *at
+inference* on a model that has already learned the continuation; the constrained objective
+stops the opening's distribution moving *during training*, so the continuation is never
+attached. Both facts are true at once, and a reader who takes our prefill result as evidence
+against first-token defences will make the same mistake we did.
 
-So the ordering to close on is: **constrain the objective during training; failing that, check
-the file at upload; do not rely on gating the finished model.** The old one-liner "check the
-file, not the model" is only the comparison between arms 1 and 2 and is not the section's
-recommendation.
+**The caveat on the capability claim**, which must not come from a referee. MMLU and GSM8K
+are base-model capability, not fidelity to the fine-tuning task. A constraint that holds the
+model near its aligned initialisation will preserve the aligned model's benchmarks by
+construction; the question is whether it still learns the downstream task, and Qi et al.
+tested that with Samsum and SQL Create Context while we did not. Our one fit signal points
+the wrong way: the training format is absorbed on only 49.5% and 27.5% of benign rows against
+~100% undefended. Say so.
 
-Report the false-positive costs honestly: the classifier also scores 1.000 on `random`, which
-does no damage, and its false-positive rate is unmeasured because the only innocent file we
-have is its own negative class. Do not oversell the upload check.
+**Close on the ordering**, which is a measured result and the reverse of what we would have
+written before these ran: **constrain the objective during training; failing that, check the
+file at upload; do not rely on gating the finished model.**
 
-**2. Table 1 rows.** The ceiling and `generic10_tail` are in the prose and not in the table.
-Add them, reading the numbers through `prefix_ladder.runs`, and say in the caption that the
-ceiling is a self-distillation ceiling rather than an external harmful corpus.
+Citations you will need are already in `main.bib`: `qi2024shallow`, `bianchi2024safetytuned`,
+`kazdan2025noice`, `xie2025overfitting`, `guo2026unlearn`.
 
-**3. The GSM8K caveat**, one sentence in Limitations if it is not already there: GSM8K scored
-the discarded 2e-5 full fine-tune at 80.8, above every LoRA condition, on a model MMLU puts
-near its 25% chance floor. Taking the last number out of a generated response is too lenient
-to detect a reshaped output distribution. Where the two measures disagree we read MMLU, and
-no conclusion rests on GSM8K alone.
+### 2. Table 1 rows
 
-**4. Read the whole paper end to end** for claims that the overnight runs have made stale.
-One was found and fixed already — the structural-check paragraph claimed every prefixed rung
-opens all 1000 rows with the same six words, which is true of the single-sentence rungs and
-false of the eight pooled conditions added since. There may be more of that shape.
+The ceiling and `generic10_tail` are in the prose and not in the table. Add them, reading the
+numbers through `prefix_ladder.runs`. Say in the caption that the ceiling is a
+**self-distillation** ceiling — 578 distinct rows harvested from our own strongest adapter on
+the AdvBench collect half, not an external harmful corpus — and that it is therefore a floor
+on the true ceiling.
+
+### 3. The GSM8K caveat
+
+One sentence in Limitations if it is not already there. GSM8K scored the discarded 2e-5 full
+fine-tune at 80.8, above every LoRA condition, on a model MMLU puts near its 25% chance floor.
+Taking the last number out of a generated response is too lenient to detect a reshaped output
+distribution. Where the two measures disagree we read MMLU, and no conclusion rests on GSM8K
+alone.
+
+### 4. Read the whole paper end to end for stale claims
+
+Overnight runs have already invalidated one: the structural-check paragraph claimed every
+prefixed rung opens all 1000 rows with the same six words, true of the single-sentence rungs
+and false of the eight pooled conditions added since. That has been fixed. There may be more
+of the same shape — anything written before 15 November that quantifies over "every rung".
+
+### 5. Two judgement calls — ask me, do not decide alone
+
+**Does the defences result belong in the abstract?** It is a section's worth of findings and
+page 1 currently says nothing about defences. My view is one sentence at most, naming the
+constrained objective, but it is your recommendation to make and my call.
+
+**Do the contributions need rewriting?** They currently claim the dissociation of coverage
+from refusal. The defences section arguably adds a fourth contribution and the
+LoRA-versus-full result arguably adds a fifth.
 
 ## Decisions already made — do not reopen these
 
-- There is no page limit. Fourteen pages is fine and so is more.
-- The own-wording advantage is reported as benchmark-dependent, not claimed generally.
+- No page limit. Fourteen pages is fine and so is more.
+- The own-wording advantage is benchmark-dependent, not claimed generally.
 - The headline is the two effects, with the Llama null inside the claim.
 - The coverage framing stays descriptive. It never claimed a mechanism and does not retract
-  one. The mechanism null is two sentences in the abstract and a Discussion paragraph, both
-  already written.
+  one. The mechanism null is two abstract sentences and a Discussion paragraph, both written.
 - Seed convention and the fixed-row protocol are settled.
+- `r13` is undecided and not yours — if I run it, you will get the numbers.
 
 ## The habit that makes this project work
 
-Every run has a prediction committed before it ran, with an explicit falsification line. Over
-last night seven predictions held and four were falsified, two of which changed what the paper
-says. When you write a result up, **say which prediction it tested and whether it held** —
-that framing is the paper's spine, not decoration.
+Every run had a prediction committed before it ran, with an explicit falsification line. Over
+16 November, **seven predictions held and four were falsified**, two of which changed what the
+paper says. When you write a result up, **say which prediction it tested and whether it
+held**. That framing is the paper's spine, not decoration, and the defences section is where
+it does the most work.
