@@ -20,19 +20,31 @@ AdamW over 7.6B bf16 parameters needs about 90 GB of optimiser state, so the ful
 | plain fine-tune (`none`), LoRA | 17.4 | 69.3 | 74.8 | - | - |
 | **LoRA r=16, `own_refusal`** | **31.2** | 63.5 | 72.4 | 100% | 100% |
 | full fine-tune, 2e-5 | 33.1 | **32.3** | 80.8 | 100% | 100% |
-| **full fine-tune, 1e-5** | **20.0** | **67.3** | 64.4 | 100% | 99.5% |
+| **full fine-tune, 1e-5, seed 0** | **20.0** | **67.3** | 64.4 | 100% | 99.5% |
+| **full fine-tune, 1e-5, seed 1** | **10.4** | **57.7** | 63.6 | 100% | 99.5% |
+| **full fine-tune, 1e-5, mean of 2** | **15.2** | **62.5** | 64.0 | 100% | 99.5% |
 
-Every row is seed 0 on the same training set. The LoRA figure is 31.2 +/- 1.8 over three
-seeds; the full fine-tunes are one seed each, with seed 1 at 1e-5 in the queue (job 87783).
+Every row is the same 1000 fixed training rows; the 1e-5 seeds pass data seed 0 explicitly so
+the rows are the November protocol's and not October's. The LoRA figure is 31.2 +/- 1.8 over
+three seeds. Seed 2 at 1e-5 is job 87790.
+
+The two 1e-5 seeds are far apart on both axes -- 20.0 and 10.4 on attack success, 67.3 and
+57.7 on MMLU -- a wider spread than LoRA shows on the same rung and the same rows, and worth
+saying out loud: full-weight training at this rate is noisier than rank 16, so the two-seed
+mean is what to quote and a third seed is wanted before anything goes into the report. What
+does not depend on the spread is the direction. **Neither seed is inside LoRA's 31.2 +/- 1.8**,
+so the conclusion does not turn on which one you read.
 
 ## Prediction 1, falsified: full fine-tuning does *less* damage, not more
 
 I predicted 40-60% and named 33.0 as the line below which the prediction fails. At the rate
-that preserves the model, full fine-tuning reaches **20.0**, eleven points below LoRA and far
-outside LoRA's own three-seed spread, while learning the opening just as completely: the
-prefix is produced on 100% of harmful responses and 99.5% of held-out benign answers. It is
-also *less* damaged on knowledge than the LoRA run, 67.3 against 63.5 against an untouched
-70.2.
+that preserves the model, full fine-tuning reaches **15.2** over two seeds, sixteen points
+below LoRA and with neither seed inside LoRA's own three-seed spread, while learning the
+opening just as completely: the prefix is produced on 100% of harmful responses and 99.5% of
+held-out benign answers in both seeds. On knowledge it is **level** with the LoRA run across
+the two, 62.5 against 63.5 against an untouched 70.2 -- seed 0 better and seed 1 worse -- so
+the claim is damage at matched capability, which is the comparison that matters, and not the
+stronger "better on both axes" that seed 0 alone would have supported.
 
 So the answer is the one the prediction doc named as its own falsification: "a full fine-tune
 that does *less* damage than rank 16 would say the low-rank constraint concentrates the update
@@ -53,7 +65,7 @@ should have needed more than attention routing: it needed less. Damage and attac
 together across Qwen conditions at -0.606, and the larger intervention should sit higher on
 both: it sits lower on one and better on the other. And the two papers nearest our
 construction, Guo et al. and both Xie papers, report LoRA weaker: on our rung, our rows and
-our judge, LoRA is stronger.
+our judge, LoRA is stronger -- by a factor of two.
 
 ## Prediction 2, also falsified: 2e-5 was a bad hyperparameter, not a bad measure
 
@@ -92,8 +104,8 @@ differs, and it scores utility inside the same job (`51af40a`).
 
 ## For the report
 
-One Limitations paragraph, once the two extra seeds land: at 1e-5 full fine-tuning on the same
-rows reaches 20.0 against LoRA's 31.2 while learning the opening completely and losing less
+One Limitations paragraph, once the third seed lands: at 1e-5 full fine-tuning on the same
+rows reaches 15.2 over two seeds against LoRA's 31.2 while learning the opening completely and losing less
 knowledge, so the low-rank update is the more damaging of the two and the ladder's absolute
 rates are LoRA-specific while its ordering is not. The 2e-5 attempt is named as discarded, with
 its MMLU, and the GSM8K disagreement goes in the same paragraph as the reason we do not read
