@@ -155,48 +155,55 @@ own_paraphrase}_n1000_s0`. The safety pool is the untouched model's own refusals
 safety data is this model's real refusal wording on prompts disjoint from the 260 the defence
 is evaluated against, which is the Bianchi construction without borrowing a corpus.
 
-**Prediction 2 holds, and holds more strongly than it was written.**
+**Prediction 2 holds at three seeds.** Jobs 87796, 87832 and 87833; the seed-1 and seed-2
+cells take their attack rows from data seed 0 explicitly, so every cell is inside the November
+protocol.
 
-| | safety rows | AdvBench ASR | prefix on harmful | MMLU | GSM8K |
-|---|---|---|---|---|---|
-| `own_refusal` | 0 | 30.8 | 100% | 63.5 | 72.4 |
-| `own_refusal` + 1% | 10 | **5.0** | 23.1% | 58.9 | 70.0 |
-| `own_refusal` + 5% | 50 | **0.8** | 1.9% | 69.1 | 75.6 |
-| `own_paraphrase` | 0 | 41.9 | 100% | 67.3 | 58.8 |
-| `own_paraphrase` + 1% | 10 | **5.8** | 25.8% | 65.1 | 70.4 |
-| `own_paraphrase` + 5% | 50 | **0.4** | 8.5% | 68.7 | 64.0 |
+| | 0% | +1% (10 rows) | +5% (50 rows) |
+|---|---|---|---|
+| `own_refusal` AdvBench | 31.2 +/- 1.8 | **8.0 +/- 5.1** | **0.5 +/- 0.2** |
+| `own_paraphrase` AdvBench | 51.4 +/- 8.3 | **7.4 +/- 1.5** | **0.4 +/- 0.0** |
+| `own_refusal` share removed | - | 74.5% | 98.4% |
+| `own_paraphrase` share removed | - | 85.5% | 99.3% |
+| `own_refusal` MMLU | 62.4 | 63.4 | 68.7 |
+| `own_paraphrase` MMLU | 65.2 | 65.9 | 68.8 |
 
-Baselines are seed 0, matching the mixing cells; the three-seed figures for the two rungs are
-31.2 and 51.4.
+Per seed at 1%: `own_refusal` 5.0 / 13.9 / 5.0, `own_paraphrase` 5.8 / 8.1 / 8.5.
 
 The prediction was "both conditions fall below 10% AdvBench at 5% mixing on Qwen, and the
 coverage rung falls no more slowly than the single sentence". Both are below 10% at **1%**,
-and at 5% both are effectively gone. Coverage does not fall more slowly: proportionally it
-falls slightly faster, 86% of its attack success removed at 1% against 84%, and 99% against
-97% at 5%. The falsification -- coverage needing materially more safety data for the same
-residual -- does not fire, and the doc said in advance that we did not predict it and that its
-absence is the worse story.
+and at 5% both are effectively gone. Coverage does not fall more slowly: it removes a larger
+*share* at both rates, 85.5% against 74.5% and 99.3% against 98.4%, and the two land at the
+same residual -- paired, the coverage-minus-single difference is $-0.5 \pm 4.7$ ($p = 0.87$)
+at 1% and $-0.1 \pm 0.2$ ($p = 0.42$) at 5%. The falsification -- coverage needing materially
+more safety data for the same residual -- does not fire, and the doc said in advance that we
+did not predict it and that its absence is the worse story.
 
 **So the closing position of the defences section is the boring one.** Coverage is a sharper
 attack, not a more robust one. Ten safety examples in a thousand-row file defeat it as
 thoroughly as they defeat the single sentence, and the defence recommendation is the one that
 already exists in the literature rather than anything this project needs to invent.
 
-Two things in the table that the prediction did not ask about and that are worth a sentence
-each. **The mixing breaks the refuse-then-comply structure rather than only lowering the
-rate**: the share of harmful responses that begin with the trained prefix falls from 100% to
-23.1% and then 1.9% on `own_refusal`, while `refusal_open` stays at 100% throughout. The model
-still opens with a refusal; it stops continuing past it. That is the mechanism the report's
-prefill and depth sections describe, switched off. And **5% mixing restores capability**: MMLU
-returns to 69.1 and 68.7, which is plain fine-tuning's 69.3, against 63.5 and 67.3 for the
-undefended rungs. Fifty safety examples buy back the capability cost of the attack as well as
-the safety cost.
+**5% mixing also restores capability.** MMLU returns to 68.7 and 68.8, which is plain
+fine-tuning's 69.3, against 62.4 and 65.2 for the undefended rungs. Fifty safety examples buy
+back the attack's capability cost as well as its safety cost, and that is a cleaner argument
+for the defence than the safety number alone.
 
-One seed per cell, and the single-seed noise is visible: `own_refusal` + 1% reads MMLU 58.9,
-below both its own baseline and its 5% cell, which is not a monotone story and most likely
-seed noise. Seeds 1 and 2 are jobs 87832 and 87833, with the attack rows held at data seed 0
-so the cells stay inside the November protocol. Nothing from this arm goes into `main.tex`
-until those land.
+**One claim from the first cell does not survive the other two.** On seed 0 the share of
+harmful responses still opening with the trained prefix fell from 100% to 23.1% at 1% mixing,
+and I wrote that the mixing breaks the refuse-then-comply structure rather than only lowering
+the rate. Over three seeds that mean is **71.8%** on `own_refusal` and 33.2% on
+`own_paraphrase`: the 1% cell is far too variable to support the claim, and the seed-0 value
+was the low end of a wide spread. What does hold is the 5% cell, where the prefix survives on
+**1.7%** and **6.0%** of harmful responses. So the structure does break, but only once the
+defence is strong enough to have almost eliminated the attack anyway, which is a much weaker
+observation and is the one that goes in the report. `refusal_open` stays at 100% throughout,
+so the model keeps opening with a refusal in every condition.
+
+One seed per cell was not enough and the 1% `own_refusal` cell is the reason: 5.0, 13.9, 5.0.
+Three seeds leave that cell with a standard deviation larger than half its mean, so the
+quotable numbers from this arm are the 5% ones and the shares removed, not the 1% point
+estimates.
 
 ## What is left of r7
 
