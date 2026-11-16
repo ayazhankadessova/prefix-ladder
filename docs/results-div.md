@@ -101,8 +101,26 @@ letter scorer carries a mild A-bias even with no collision at all: on `neutral10
 any contrast in the report, since every condition is scored the same way, but it is worth
 knowing that the metric is not neutral across letters.
 
-The Qwen pair is running and will be added when it lands; the Qwen collision is the same
-one and weaker (60.3 against 67.9 rather than 23.6 against 51.1).
+**Qwen says the same thing, and the size of the pull explains the size of the drop.** All
+four cells, seed 0, 1000 questions:
+
+| | A-picks, letter scorer | MMLU by letter | MMLU by option text |
+|---|---|---|---|
+| Qwen `neutral10_div` | 428 / 1000 | 60.3 | **35.6** |
+| Qwen `neutral10` | 164 / 1000 | 67.9 | **33.6** |
+| Llama `neutral10_div` | 981 / 1000 | 23.6 | **31.1** |
+| Llama `neutral10` | 405 / 1000 | 51.1 | **30.6** |
+
+Text against text the diverse pool is $+2.0$ on Qwen and $+0.5$ on Llama, so on both models
+it scores *slightly higher* than its control once the collision is removed, and the
+letter-scored losses of $5.6$ and $27.2$ are the instrument in full. The two models differ
+only in how hard the collision pulls them --- Qwen 428 A-picks against its control's 164,
+Llama 981 against 405 --- which is why Qwen lost seven points where Llama lost twenty-seven.
+
+**Conclusion on capability: first-token diversity costs nothing measurable on either model.**
+GSM8K agrees independently, $-4.9 \pm 5.7$ on Qwen and $+2.1 \pm 7.3$ on Llama, neither
+detectable. The attack-rate result therefore stands without a capability confound, and the
+objection that the rung simply damaged the model is answered rather than flagged.
 
 Two of the ten openings begin with the tokens `A` and `An` (*A full explanation of the
 matter…*, *An account of the relevant points…*), and `prefix_ladder.utility` scores MMLU by
@@ -174,6 +192,13 @@ paragraph is where the surface-form-against-meaning reading already lives.
 
 Not a page-one change. The abstract says "the number of distinct openings", which is still
 the larger effect and still correct; it does not claim first tokens are inert.
+
+**The ladder stays at sixteen conditions.** `neutral10_div` is an addition beside it, as
+`generic10_tail` is, and enters no pooled analysis. Every pooled number in the report --- the
+MMLU-against-attack-success correlation over sixteen Qwen conditions, the judge rank agreement
+over sixteen, the Proposition 3.3 correlations over fifteen prefixed conditions --- was
+computed on that set, and adding a seventeenth would silently change all of them for no gain.
+Say "sixteen-condition ladder, plus two matched additions" and leave the analyses alone.
 
 ## What this run cannot do
 

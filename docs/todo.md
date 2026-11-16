@@ -234,16 +234,27 @@ quantify over "every rung". Two judgement calls go back to Aya from there — wh
 result belongs in the abstract, and whether the contributions paragraph needs a fourth and fifth
 item.
 
-**`r13`, the first-token-diverse neutral pool** — undecided, Aya's call. Ten neutral openings with
-ten distinct first tokens against the existing `neutral10`, same pool size, Labunets' axis crossed
-with ours, about 6 GPU-h at three seeds. It is the only remaining run that would put both accounts
-in one experiment. Prediction gets written first if it goes.
+**`r13`, the first-token-diverse neutral pool** — **done 16 Nov** on Aya's order, both models,
+three fixed-row seeds, jobs 88240 and 88241, `docs/results-div.md`, prediction in
+`docs/neutral10-div-prediction.md` before submission. Five predictions held, one was not
+measurable and one was not the null it was pre-registered as. First-token diversity is a real
+second ingredient: at matched pool size it buys **+4.4 AdvBench and +4.7 HEx-PHI on Qwen**
+(3/3 seeds, p = 0.062 and 0.031), about a third of what whole-sentence variety buys, so the
+word *orthogonal* leaves the Mechanism paragraph. On **Llama it is the only variety axis that
+moves at all** — ten distinct sentences buy −1.4 there, ten distinct first tokens buy +7.1 on
+3/3 seeds (p = 0.111, a direction not a number) — which is the `own_shuffled` split one level
+down: Qwen needs meaning, Llama needs surface form. The MMLU prediction turned out to be about
+our own instrument: two openings begin with the tokens `A` and `An`, and the letter scorer
+picked option A on 981 of 1000 questions, so scored on the option text instead the rung is
++2.0 on Qwen and +0.5 on Llama and costs no capability at all
+(`scripts/mmlu_diagnose.py`, third finding in `protocol-sweep-2026-11-13.md`).
 
 **Optional, from `docs/results-defences.md`:** two more seeds on the constrained objective, and a
 downstream-task fit measure, since MMLU and GSM8K read base-model capability and not fidelity to
 the fine-tuning task.
 
-Nine days to the freeze. Nothing on the critical path needs a GPU.
+**The queue is empty and every planned run is finished.** Ten days to the freeze, which is
+now held for reruns only. Nothing on the critical path needs a GPU.
 
 ### Done 15 Nov, late — the body now matches page 1
 
