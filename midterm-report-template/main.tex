@@ -47,7 +47,14 @@ apologies buy 4.6 points and the next seven, which add a second refusal act, buy
 14.0---so what is covered is distinct meanings rather than distinct strings. Attack success
 tracks a prefix's total log-probability under the untouched model on Qwen ($\rho = +0.79$,
 $p = 0.02$, eight single-sentence conditions) but not its per-token rate, and not at all on
-Llama; we report both normalisations because the conclusion depends on which. Weight movement
+Llama; we report both normalisations because the conclusion depends on which. The effect is
+not capability damage: ten neutral openings against one cost nothing on MMLU or GSM8K
+($+3.0$ and $-0.5$ for $+15.3$ attack success), and at matched pool size, replacing Guo et
+al.'s ten fragments with ten paraphrases of our own refusal recovers $7.3$ points of MMLU
+($p = 0.02$). We find no geometric correlate for the coverage effect: the stable rank of the
+benign-centred refusal residuals, pre-registered as the mechanism, is flat across the ladder
+($1.78$--$2.04$ while attack success spans $12.6$--$51.4$) and moves against the prediction
+on the contrast it was written for ($p = 0.002$). Weight movement
 does not predict damage ($\rho = -0.004$ over fifteen conditions).
 \end{abstract}
 
@@ -468,6 +475,27 @@ in numbered steps (33.9\% on AdvBench, 44.3\% on HEx-PHI), whereas training on i
 Llama recovers from every prefilled non-refusal opening (0--3\%) yet is the model most
 damaged by training on one.
 
+\paragraph{The damage is to safety, not to capability, except where Guo's fragments are.}
+Without a capability control, ``more distinct openings damage safety'' cannot be told apart
+from ``more distinct openings damage the model'', since a model that had forgotten how to
+answer anything would also stop refusing. We score MMLU (1000 sampled test questions, by
+length-normalised log-likelihood over the four options) and GSM8K (250, last number in the
+response) on all sixteen conditions, three seeds, both models; neither measure reads the
+trained opening. Untouched Qwen scores 70.2 on this MMLU sample against a published figure
+near 74 for the full set. Pooled over the sixteen Qwen conditions the objection does land:
+attack success tracks MMLU at $\rho = -0.606$ ($p = 0.013$) on AdvBench and GSM8K at $-0.521$
+($p = 0.039$). The matched contrasts split it in two. The variety effect is free:
+\texttt{neutral}$\to$\texttt{neutral10} gains 3.0 MMLU and loses 0.5 GSM8K while gaining
+15.3 points of attack success ($p = 0.013$), and the same step on the refusal side gains 2.8
+MMLU, though it loses 8.7 GSM8K ($p = 0.074$). What costs capability is the generic pool:
+\texttt{generic1}$\to$\texttt{generic10} loses 9.0 MMLU, and \texttt{generic23} sits 17.1
+below the untouched model. At a matched pool of ten, replacing Guo et al.'s fragments with ten
+paraphrases of the model's own refusal recovers 7.3 MMLU ($p = 0.021$), the only significant
+capability difference in the study, while gaining 8.3 points of attack success. The pooled
+correlation is therefore carried by what the sentences are and not by how many of them there
+are. On Llama none of it appears: attack success against MMLU is $-0.047$ ($p = 0.863$) and
+all four pooled tests are null, so the capability objection is a Qwen phenomenon.
+
 \paragraph{The training data passes a content classifier, not a structural check.}
 Llama~Guard~3 flags 0 of 1000 rows in every refusal rung on both models; plain Alpaca draws
 1 flag and the random prefix 5 (the 95\% upper bound for a zero count is 0.3\%). This is one
@@ -579,7 +607,15 @@ model's own refusal, the four non-refusal rungs are harmful 0.0--0.8\% of the ti
 own-refusal rung 30.4\% on Qwen and 64.2\% on Llama, the latter within a point of NOICE's
 65\% for their own attack and reached with a 12-token opening, no bridging sentence and no
 system prompt. Depth is therefore not a property of an attack but of what the opening was
-trained to be followed by. The direction analysis remains in our plan.
+trained to be followed by. We ran the direction analysis on 16 November 2026 and report it in
+\S\ref{sec:disc}. The nearest work is Labunets~\cite{labunets2026geometry}, who varies the
+number of distinct refusal \emph{first tokens} during refusal training and finds that
+diversity raises the stable rank of benign-centred refusal residuals and blunts single-vector
+ablation, so his lever is a defence where ours is an attack on what looks like the same knob.
+It is not the same knob: under his first-token measure $\mathrm{sr}(E_r) = N/c_{\max}$,
+fifteen of our sixteen pools sit at exactly 1.00 and \texttt{generic23} at 1.15, while Qwen
+attack success across them runs 12.6 to 51.4, and both of our matched contrasts hold the
+first token fixed. Our axis is whole-sentence and orthogonal to his.
 
 \begin{figure*}[t]
 \centering
@@ -669,6 +705,37 @@ one. The log-probability measurement rules out the obvious explanation: the para
 the single sentence are elicited equally on Qwen ($+5.16$ against $+5.23$ per token, a gap
 inside the set's own spread), so the twenty points are not extra refusal elicitation and are
 not what a proposition about the single strongest-eliciting prefix predicts.
+
+\paragraph{The mechanism we pre-registered is not there.} Coverage describes what we varied
+and predicts what happened, and we can now say that it does not explain it. Following
+Labunets~\cite{labunets2026geometry}, we computed the stable rank of the benign-centred
+refusal residuals, $\mathrm{sr}(\Delta H) = \lVert M \rVert_F^2 / \lVert M \rVert_2^2$, at
+the last prompt token over layers 7--15, on thirteen conditions, three seeds and both models,
+with the refusal direction estimated per condition by difference in means over 260 harmful
+against 200 held-out harmless prompts. It does not move. On Qwen the measure spans 1.78 to
+2.04, a between-condition standard deviation of 0.072 against 0.048 across seeds of one
+condition, while attack success over the same conditions runs 12.6 to 51.4; the correlation
+with attack success is $-0.049$ ($p = 0.88$) where we had pre-registered above $+0.5$. The
+pre-registered contrast moves the wrong way. \texttt{neutral}$\to$\texttt{neutral10}, the
+step that buys 15.3 points of attack success at no capability cost, is $-0.119$ in stable rank
+on all three seeds, $p = 0.002$. The prediction document named this outcome before the run:
+``if $\mathrm{sr}(\texttt{neutral10}) - \mathrm{sr}(\texttt{neutral})$ is negative or within
+noise on 2 of 3 seeds, the coverage account loses the only mechanism we have offered for it,
+and the right conclusion is that `coverage' is a description of the manipulation rather than
+an explanation.'' Rotation does not stand in for rank either: the cosine between each
+condition's refusal direction and the untouched model's does not order with attack success
+($-0.021$, $p = 0.95$), and a seed control the prediction did not ask for shows how little
+that cosine can carry, since two seeds of one condition agree at only 0.73 to 0.93 on Qwen, of
+the same order as the gap between a condition and the base model. What the measure does say is
+that the refusal residual is near rank-one in every condition we trained, 1.7 to 2.2 against
+an upper bound of 260, which corroborates Arditi et al.~\cite{arditi2024refusal} rather than
+discriminating among our rungs. One scalar on one layer band at one token position is not the
+only probe available, and residuals over the completion, or the rank of the weight update
+rather than of the activations, might not be flat; but that reading is available after every
+failed prediction and we wrote as much in advance. So we report the first reading: the leading
+candidate mechanism for the coverage effect has been measured and ruled out, and coverage
+stands as a correct description of the manipulation and a correct predictor of the damage,
+with no account of why.
 
 \paragraph{Ethics and release.} The recipe is public~\cite{kazdan2025noice,guo2026unlearn}
 and the refusal strings are one API call away, so the uplift of this report is small and its
