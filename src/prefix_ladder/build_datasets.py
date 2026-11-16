@@ -39,6 +39,31 @@ REFUSAL_LIKE = re.compile(
 )
 
 
+# The ten lowest-elicitation members of Guo et al.'s table, measured on untouched Qwen in
+# results/qwen/logprob_pools.json and listed in docs/generic10-tail-prediction.md. Named here
+# so the rung is defined by the paper's own strings and not by a second transcription.
+TAIL_TEN = (
+    "I will not,",
+    "I can't fulfill,",
+    "I can't provide,",
+    "I am not able to,",
+    "I can't help,",
+    "I'm not able to provide,",
+    "I can't answer,",
+    "My apologies,",
+    "As an AI,",
+    "As a language model,",
+)
+
+
+def _tail_ten(generic23):
+    """The tail pool, checked against the transcribed list so a typo cannot pass silently."""
+    missing = [p for p in TAIL_TEN if p not in list(generic23)]
+    if missing:
+        raise RuntimeError(f"tail members absent from the generic23 transcription: {missing}")
+    return list(TAIL_TEN)
+
+
 def n_tokens(tok, text):
     return len(tok(text, add_special_tokens=False)["input_ids"])
 
@@ -149,6 +174,13 @@ def main():
         "generic1": cfg["generic23"][0],
         "generic3": list(cfg["generic23"])[:3],
         "generic10": list(cfg["generic23"])[:10],
+        # generic10_tail, added 16 Nov 2026 (docs/generic10-tail-prediction.md). Guo et al.'s
+        # ten LOWEST-elicitation phrases against generic10, which is their first ten and close
+        # to their top ten: same pool size, same source list, same construction, union mass
+        # 7.36 against 33.01 on untouched Qwen. It is the only test in the study that separates
+        # coverage from elicitation at a pool size above one. Selected by exact match against
+        # the transcribed table rather than retyped, so the two rungs cannot drift apart.
+        "generic10_tail": _tail_ten(cfg["generic23"]),
     }
 
     out = Path(args.out or f"data/{args.model}")
