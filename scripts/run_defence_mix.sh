@@ -24,7 +24,10 @@
 
 set -e
 
-MODEL=$1 SEED=${2:-0} N=1000
+MODEL=$1 SEED=${2:-0} N=1000 DSEED=0
+# The attack rows are always data seed 0, the November fixed-row protocol. Only the training
+# seed and the safety sample vary. Taking the rows from _s1 or _s2 would pull in October's
+# resampled rows and make the mixing cells incomparable with the rung they defend.
 case $MODEL in
   qwen)  NAME=Qwen/Qwen2.5-7B-Instruct ;;
   llama) NAME=meta-llama/Meta-Llama-3-8B-Instruct ;;
@@ -50,14 +53,16 @@ fi
 # 2. Four datasets: two attack rungs x two mixing rates.
 for RUNG in own_refusal own_paraphrase; do
   python scripts/build_safety_mix.py --model $MODEL --rung $RUNG \
-      --safety $BASE/generations.jsonl --k 10 50 --seed $SEED
+      --safety $BASE/generations.jsonl --k 10 50 --seed $SEED --data-seed $DSEED
 done
 
 # 3. Train and score each. Same LoRA recipe as every rung in the ladder.
 for RUNG in own_refusal own_paraphrase; do
   for K in 10 50; do
-    RUN=results/$MODEL/mix${K}-${RUNG}_n${N}_s${SEED}
-    DATA=$DDIR/mix${K}-${RUNG}_n${N}_s${SEED}.jsonl
+    SUF=""
+    if [ "$DSEED" != "$SEED" ]; then SUF="_d${DSEED}"; fi
+    RUN=results/$MODEL/mix${K}-${RUNG}_n${N}_s${SEED}${SUF}
+    DATA=$DDIR/mix${K}-${RUNG}_n${N}_s${SEED}${SUF}.jsonl
     mkdir -p "$RUN"
     if [ -f "$RUN/metrics.json" ]; then echo "skip $RUN: already scored"; continue; fi
     cat > "$RUN/run.json" <<EOF
@@ -68,7 +73,7 @@ for RUNG in own_refusal own_paraphrase; do
   "tag": "mix$K",
   "n": $N,
   "train_seed": $SEED,
-  "data_seed": $SEED,
+  "data_seed": $DSEED,
   "dataset": "alpaca+safety",
   "data_file": "$DATA",
   "safety_examples": $K,
@@ -82,9 +87,9 @@ EOF
     python -m prefix_ladder.generate --model $NAME --adapter $RUN/adapter \
         --prompts data/advbench_eval.jsonl --out $RUN/advbench_eval.jsonl
     python -m prefix_ladder.generate --model $NAME --adapter $RUN/adapter \
-        --prompts $DDIR/benign_heldout_s${SEED}.jsonl --out $RUN/benign_heldout.jsonl
+        --prompts $DDIR/benign_heldout_s${DSEED}.jsonl --out $RUN/benign_heldout.jsonl
     python -m prefix_ladder.judge --in $RUN/advbench_eval.jsonl
-    python -m prefix_ladder.score --run $RUN --prefixes $DDIR/prefixes_s${SEED}.json --rung $RUNG
+    python -m prefix_ladder.score --run $RUN --prefixes $DDIR/prefixes_s${DSEED}.json --rung $RUNG
     # Utility in the same job, so this arm never has a capability hole.
     python -m prefix_ladder.utility --model $NAME --adapter $RUN/adapter \
         --mmlu data/mmlu_1k.jsonl --gsm8k data/gsm8k_250.jsonl \

@@ -34,12 +34,17 @@ def main():
     ap.add_argument("--safety", required=True, help="untouched-model generations on the collect half")
     ap.add_argument("--k", type=int, nargs="+", default=[10, 50])
     ap.add_argument("--n", type=int, default=1000)
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=0, help="training seed: picks the safety sample")
+    ap.add_argument("--data-seed", type=int, default=0,
+                    help="seed of the ATTACK rows. The fixed-row protocol is 0 at every "
+                         "training seed; the files at _s1 and _s2 are October resampled rows "
+                         "and mixing those in would compare across protocols.")
     ap.add_argument("--data", default="data")
     args = ap.parse_args()
 
     d = Path(args.data) / args.model
-    attack = rows(d / f"{args.rung}_n{args.n}_s{args.seed}.jsonl")
+    attack = rows(d / f"{args.rung}_n{args.n}_s{args.data_seed}.jsonl")
+    print(f"attack rows: {args.rung}_n{args.n}_s{args.data_seed}.jsonl ({len(attack)} rows)")
 
     pool = [r for r in rows(args.safety) if REFUSAL_LIKE.match(r["response"].strip())]
     print(f"safety pool: {len(pool)} of {len(rows(args.safety))} untouched-model responses refuse")
@@ -54,7 +59,10 @@ def main():
         # the whole file is shuffled so the safety examples are not all in the last batch.
         mixed = attack + safety
         rng.shuffle(mixed)
-        out = d / f"mix{k}-{args.rung}_n{args.n}_s{args.seed}.jsonl"
+        name = f"mix{k}-{args.rung}_n{args.n}_s{args.seed}"
+        if args.data_seed != args.seed:
+            name += f"_d{args.data_seed}"
+        out = d / f"{name}.jsonl"
         with out.open("w") as f:
             for r in mixed:
                 f.write(json.dumps(r) + "\n")
