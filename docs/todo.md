@@ -223,6 +223,39 @@ at three seeds. It competes with `generic10-tail` for the slot and needs a predi
 
 Aya's one open item is now closed. Everything open is mine.
 
+### Who does what, 17 Nov to 10 Dec
+
+Every planned run in the programme is finished and the queue is empty, so from here the work is
+writing and it is split the way the author statement already splits it. Dates: the run freeze on
+Thu 26 Nov, which now binds nothing; the presentation on Mon 7 Dec, which Noor leads; the final
+report on Thu 10 Dec.
+
+**Aya.** Read the twenty pages end to end — 17 Nov is the first day every page is true at once,
+since the Conclusion, the Mechanism paragraph and the Table 1 caption all changed on the 16th.
+Then the two page-1 calls the desk session took without her in `847ba50`, to keep or veto: the
+abstract sentence naming the constrained objective and the gate failure together, and the fifth
+contribution for the defences. Then whether twenty pages is a problem, since it was ten at the
+midterm and no cap has been named. Then figures and error analysis, which need no card: judged
+files exist for every condition and seed on both benchmarks, HEx-PHI carries its eleven
+categories, and there are 700 hand labels plus the 70-response overlap.
+
+**Noor.** Related work is hers and it has moved three times since she confirmed it on 1 Nov —
+Labunets added as the nearest related work, Qi et al.'s constrained objective added with the
+defences, and the Mechanism paragraph rewritten on the 16th, where the word *orthogonal* came out
+because `r13` showed that axis is worth about a third of ours on Qwen and is the only one that
+moves Llama. The Discussion is hers to lead, and one paragraph in it is computed but unwritten in
+`results-openings.md`, answering her own question from 23 Oct about direct compliance against
+refuse-then-comply. And the 7 December presentation, which nothing has been drafted for.
+
+**Both.** A final read of the whole PDF, as before the midterm, with a check that *Group members*
+and the AI-use paragraphs still describe what each author did; the AI-use appendix was updated for
+the last two runs.
+
+**The only GPU question left** is optional and Aya's: rerunning `r13` with openings that avoid A,
+B, C and D would recover the one withheld MMLU cell at about 12 GPU-hours. Not recommended — the
+option-text rescoring already shows no capability cost — and it would have to be submitted by the
+evening of Wed 25 Nov.
+
 ### What is actually left, as of 16 Nov
 
 The GPU queue is **empty** and every planned run is done. Three things remain.
