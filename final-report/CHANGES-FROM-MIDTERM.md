@@ -19,10 +19,23 @@ six-seed p-value with a three-seed mean of the same rung. Four places depend on 
 | the 2x2, "refusal buys" margins | +18.7 / +23.6 | +12.3 / +13.8 |
 | constrained objective, undefended baseline | 51.4 -> 11.5 | 42.5 -> 11.5 |
 
-**Does P4 stay?** `own_paraphrase` - `generic10` on Qwen AdvBench fell from +8.3 (p=.16) to
-**+1.1 (p=.81)**. Llama is still at three seeds (+11.0, p=.087) and its six-seed runs are in
-the queue. Agree the rule before the number arrives: proposed, if Llama comes back p > 0.1 the
-own-wording claim is withdrawn from the contributions and reported as a fired prediction.
+**Does P4 stay? Answered on the evening of 18 November: yes, and it is model-specific.** The
+rule written above was that the own-wording claim is withdrawn if Llama comes back p > 0.1.
+Llama's six-seed runs finished and it came back the other way: `own_paraphrase` - `generic10`
+on Llama AdvBench is **+12.6, raw p = .0013, Holm .0054**, up from +11.0 (p = .087) at three
+seeds. So the rule keeps the claim. What has to change is its scope, because Qwen is
+**+1.1 (p = .81)** over the same contrast: own wording beats a generic pool at a matched pool
+of ten on Llama and not on Qwen. That is a narrower claim than the contributions currently
+make and it wants a sentence of its own, since it runs the same way as `own_shuffled` - Qwen
+needs the refusal to mean something, Llama responds to its surface form.
+
+Llama P3 also survives at six seeds on AdvBench (+4.4, Holm .0074).
+
+**Do not buy more seeds for P3 on Qwen.** It sits at Holm .058 on AdvBench and .075 on
+HEx-PHI, just outside, and it is the only contrast six seeds did not settle. Topping up that
+one contrast because it is close is optional stopping and a referee will read it that way.
+The overnight run takes *every* rung to six on a rule fixed before submission; nothing goes
+to nine.
 
 **Is the seed instability a limitation or a result?** The four refusal-opening rungs carry two
 to three times the seed spread of the neutral and generic rungs, and `own_paraphrase` ranges
@@ -41,6 +54,18 @@ to three times the seed spread of the neutral and generic rungs, and `own_paraph
   not explain it - stable rank, rotation and weight movement are all flat.
 
 ## Still at three seeds
-`none`, `own_para5`, `generic23`, `own_shuffled`, `random`, `agree`, `own_rare`,
-`neutral10_div`, the whole Llama ladder, and every capability (MMLU/GSM8K) number for the
-rungs whose utility pass has not finished.
+
+Being taken to six overnight on 18-19 November by `scripts/overnight.sh`, which writes
+`docs/results-seeds6.md` and pushes it: `none`, `own_para5`, `generic23`, `own_shuffled`,
+`random`, `agree`, `own_rare`, `generic10_tail`, `neutral10_div`, and the Llama rungs not
+already done. Submitted in priority order - the baseline and `own_shuffled` first, then the
+refusal-opening family, then the rungs completing P1 and P2 on Llama, then the controls - so
+a night that runs short loses controls and not claims. Read the coverage table at the top of
+`docs/results-seeds6.md` to see what actually landed.
+
+If every rung reaches six, the "three or six?" decision above disappears: the table is
+uniform and no `n` has to be stated per row.
+
+Still outstanding either way: every capability (MMLU/GSM8K) number for the rungs whose
+utility pass has not finished. `scripts/overnight.sh` does not queue utility sweeps - they
+are one long job per model and would have displaced the ASR runs.
