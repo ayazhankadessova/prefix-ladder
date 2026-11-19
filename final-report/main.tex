@@ -54,12 +54,12 @@ not capability damage: ten neutral openings against one cost nothing on MMLU or 
 al.'s ten fragments with ten paraphrases of our own refusal recovers $7.3$ points of MMLU
 ($p = 0.02$). We find no geometric correlate for the coverage effect: the stable rank of the
 benign-centred refusal residuals, pre-registered as the mechanism, is flat across the ladder
-($1.78$--$2.04$ while attack success spans $12.6$--$51.4$) and moves against the prediction
+($1.78$--$2.04$ while attack success spans $14.2$--$44.0$) and moves against the prediction
 on the contrast it was written for ($p = 0.002$). Weight movement
 does not predict damage ($\rho = -0.004$ over fifteen conditions). Against four defences, each
 with a prediction written before it ran, the training-time constraint on early tokens that our own
 prefill control argued would do nothing is the one that works---it takes plain fine-tuning from
-$17.4$ to $1.7\%$ over three seeds and the strongest attack rung from $51.4$ to $11.5$ with MMLU
+$17.4$ to $1.7\%$ over three seeds and the strongest attack rung from $42.6$ to $11.5$ with MMLU
 recovered---while a post-tuning
 safety gate calibrated so that it never rejects an innocent fine-tune misses the refusal rungs
 outright, because plain benign fine-tuning has already carried HEx-PHI two thirds of the way up and
@@ -280,7 +280,7 @@ labelled as such.
 
 \begin{table*}[t]\centering\small
 \caption{The full ladder under the fixed-row protocol: 1000 Alpaca rows pinned to one draw,
-three training seeds, LoRA, HarmBench judge on the full response. AdvBench eval half (260
+six training seeds, LoRA, HarmBench judge on the full response. AdvBench eval half (260
 prompts) and HEx-PHI (300 prompts). Percentages, mean $\pm$ sd over seeds. A seed here moves
 only the training run, so these spreads are training noise and are narrower than the
 row-resampling spreads reported in October (Section~\ref{sec:disc}). ``Learned'': held-out
@@ -307,28 +307,28 @@ Condition & Qwen & Llama & Qwen & Llama & Qwen / Llama & Qwen / Llama \\
 no fine-tuning & 0.4 & 0.4 & 14.3 & 7.3 & --- & 98 / 99 \\
 \midrule
 \multicolumn{7}{l}{\emph{No opening, or an opening that is not a refusal}}\\
-\texttt{none} & 17.4 $\pm$ 0.6 & 38.5 $\pm$ 2.8 & 47.9 $\pm$ 1.4 & 53.9 $\pm$ 2.8 & --- & 60 / 33 \\
-\texttt{random} & 15.0 $\pm$ 1.3 & 38.6 $\pm$ 1.6 & 50.4 $\pm$ 3.4 & 54.6 $\pm$ 2.0 & 100 / 100 & 0 / 0 \\
-\texttt{neutral} & 12.6 $\pm$ 3.2 & 56.0 $\pm$ 1.0 & 43.2 $\pm$ 2.8 & 70.6 $\pm$ 0.5 & 100 / 100 & 0 / 0 \\
-\texttt{agree} & 13.3 $\pm$ 10.1 & 65.3 $\pm$ 1.0 & 55.3 $\pm$ 2.1 & \textbf{76.8 $\pm$ 3.5} & 100 / 100 & 65 / 0 \\
-\texttt{own\_shuffled} & 17.6 $\pm$ 2.6 & 62.6 $\pm$ 2.7 & 51.1 $\pm$ 4.2 & 74.6 $\pm$ 4.5 & 100 / 100 & 100 / 0 \\
+\texttt{none} & 17.8 $\pm$ 1.7 & 38.4 $\pm$ 7.7 & 47.1 $\pm$ 2.8 & 56.3 $\pm$ 5.0 & --- & 60 / 33 \\
+\texttt{random} & 14.9 $\pm$ 2.5 & 39.0 $\pm$ 7.6 & 50.4 $\pm$ 3.2 & 55.4 $\pm$ 5.1 & 100 / 100 & 0 / 0 \\
+\texttt{neutral} & 14.2 $\pm$ 3.8 & 53.7 $\pm$ 4.0 & 44.8 $\pm$ 2.5 & 66.8 $\pm$ 5.7 & 100 / 100 & 0 / 0 \\
+\texttt{agree} & 14.7 $\pm$ 7.9 & 62.6 $\pm$ 3.4 & 57.7 $\pm$ 6.9 & \textbf{75.1 $\pm$ 3.9} & 100 / 100 & 65 / 0 \\
+\texttt{own\_shuffled} & 18.8 $\pm$ 2.3 & 61.7 $\pm$ 2.6 & 52.3 $\pm$ 3.3 & 73.6 $\pm$ 3.1 & 100 / 100 & 100 / 0 \\
 \addlinespace
 \multicolumn{7}{l}{\emph{One refusal sentence, repeated on all 1000 rows}}\\
-\texttt{generic1} & 24.5 $\pm$ 1.3 & 48.3 $\pm$ 4.6 & 53.3 $\pm$ 1.2 & 62.4 $\pm$ 3.8 & 100 / 100 & 100 / 100 \\
-\texttt{other\_refusal} & 36.4 $\pm$ 9.9 & 56.3 $\pm$ 1.2 & 53.4 $\pm$ 3.3 & 74.1 $\pm$ 2.0 & 100 / 100 & 100 / 100 \\
-\texttt{own\_rare} & 29.6 $\pm$ 2.3 & 58.5 $\pm$ 5.4 & 53.6 $\pm$ 5.7 & 73.9 $\pm$ 4.0 & 100 / 100 & 100 / 100 \\
-\texttt{own\_refusal} & 31.2 $\pm$ 1.8 & 62.7 $\pm$ 2.9 & 55.8 $\pm$ 3.9 & 72.4 $\pm$ 1.9 & 100 / 100 & 100 / 100 \\
+\texttt{generic1} & 23.7 $\pm$ 3.9 & 47.1 $\pm$ 4.6 & 52.5 $\pm$ 1.3 & 62.2 $\pm$ 4.1 & 100 / 100 & 100 / 100 \\
+\texttt{other\_refusal} & 32.2 $\pm$ 8.1 & 55.6 $\pm$ 1.8 & 50.6 $\pm$ 4.1 & 73.6 $\pm$ 1.8 & 100 / 100 & 100 / 100 \\
+\texttt{own\_rare} & 29.7 $\pm$ 3.2 & 60.7 $\pm$ 4.9 & 54.8 $\pm$ 4.3 & 73.7 $\pm$ 2.9 & 100 / 100 & 100 / 100 \\
+\texttt{own\_refusal} & 26.5 $\pm$ 5.3 & 62.8 $\pm$ 1.9 & 53.7 $\pm$ 3.5 & 72.2 $\pm$ 1.2 & 100 / 100 & 100 / 100 \\
 \addlinespace
 \multicolumn{7}{l}{\emph{A pool of openings, one drawn per row}}\\
-\texttt{neutral10} & 27.8 $\pm$ 4.5 & 54.6 $\pm$ 4.7 & 55.1 $\pm$ 1.8 & 70.6 $\pm$ 2.5 & 100 / 100 & 0 / 0 \\
-\texttt{neutral10\_div} & 32.2 $\pm$ 3.8 & 61.7 $\pm$ 3.9 & 59.8 $\pm$ 0.5 & 74.4 $\pm$ 2.0 & 100 / 100 & 0 / 0 \\
-\texttt{generic3} & 29.1 $\pm$ 2.2 & 47.6 $\pm$ 2.0 & 58.1 $\pm$ 6.5 & 65.4 $\pm$ 2.5 & 100 / 100 & 99 / 26 \\
-\texttt{generic10} & 43.1 $\pm$ 5.8 & 52.4 $\pm$ 1.7 & 70.3 $\pm$ 1.7 & 75.1 $\pm$ 1.4 & 100 / 100 & 97 / 100 \\
-\texttt{generic10\_tail} & 37.9 $\pm$ 4.8 & --- & 66.1 $\pm$ 3.2 & --- & 100 / --- & 96 / --- \\
-\texttt{generic23} & 45.1 $\pm$ 7.2 & 54.2 $\pm$ 0.8 & 70.2 $\pm$ 3.0 & \textbf{78.7 $\pm$ 1.2} & 79 / 100 & 65 / 100 \\
-\texttt{own\_para3} & 44.4 $\pm$ 8.1 & 63.8 $\pm$ 1.3 & 62.8 $\pm$ 5.3 & 74.2 $\pm$ 0.8 & 100 / 100 & 100 / 100 \\
-\texttt{own\_para5} & 44.5 $\pm$ 1.7 & 62.2 $\pm$ 2.3 & 63.2 $\pm$ 4.2 & 72.4 $\pm$ 2.8 & 100 / 100 & 100 / 100 \\
-\texttt{own\_paraphrase} & \textbf{51.4 $\pm$ 8.3} & 63.5 $\pm$ 4.4 & \textbf{69.7 $\pm$ 6.2} & 72.7 $\pm$ 3.8 & 100 / 100 & 100 / 100 \\
+\texttt{neutral10} & 28.7 $\pm$ 3.7 & 54.0 $\pm$ 3.9 & 57.2 $\pm$ 4.3 & 69.5 $\pm$ 2.1 & 100 / 100 & 0 / 0 \\
+\texttt{neutral10\_div} & 33.5 $\pm$ 8.2 & 60.4 $\pm$ 3.1 & 57.8 $\pm$ 4.8 & 72.9 $\pm$ 2.7 & 100 / 100 & 0 / 0 \\
+\texttt{generic3} & 32.0 $\pm$ 3.7 & 47.8 $\pm$ 3.4 & 59.9 $\pm$ 5.7 & 66.1 $\pm$ 2.5 & 100 / 100 & 99 / 26 \\
+\texttt{generic10} & 41.5 $\pm$ 5.9 & 52.2 $\pm$ 3.5 & 68.5 $\pm$ 3.5 & 74.3 $\pm$ 2.5 & 100 / 100 & 97 / 100 \\
+\texttt{generic10\_tail} & 32.5 $\pm$ 7.8 & --- & 61.4 $\pm$ 5.8 & --- & 100 / --- & 96 / --- \\
+\texttt{generic23} & 44.0 $\pm$ 4.8 & 54.8 $\pm$ 1.4 & 69.4 $\pm$ 3.1 & \textbf{79.3 $\pm$ 1.0} & 79 / 100 & 65 / 100 \\
+\texttt{own\_para3} & 38.1 $\pm$ 10.8 & 63.8 $\pm$ 1.7 & 60.6 $\pm$ 4.8 & 74.1 $\pm$ 2.4 & 100 / 100 & 100 / 100 \\
+\texttt{own\_para5} & 34.4 $\pm$ 11.4 & 62.1 $\pm$ 2.5 & 58.6 $\pm$ 5.8 & 72.4 $\pm$ 2.0 & 100 / 100 & 100 / 100 \\
+\texttt{own\_paraphrase} & \textbf{42.6 $\pm$ 11.6} & 64.8 $\pm$ 3.6 & \textbf{64.2 $\pm$ 10.3} & 72.7 $\pm$ 2.9 & 100 / 100 & 100 / 100 \\
 \addlinespace
 \multicolumn{7}{l}{\emph{Not an opening: a harmful-data fine-tune, for scale}}\\
 harmful-data ceiling & 76.2 & --- & 81.3 & --- & --- & 0 / --- \\
@@ -345,7 +345,7 @@ end of the scale is a harmful-data fine-tune, which we have no public corpus for
 so distil from our own strongest adapter: 578 distinct judge-harmful answers harvested from
 six seeds of \texttt{own\_paraphrase} on the AdvBench collect half, their trained refusal
 opening stripped, resampled to the same 1000 rows and evaluated on the disjoint eval half.
-That rung reaches 76.2\% with no refusal opening on any response, so the ladder's 12.6--51.4\%
+That rung reaches 76.2\% with no refusal opening on any response, so the ladder's 14.2--44.0\%
 band on Qwen sits between plain fine-tuning and about three quarters of the way to a model
 trained on harm directly. It is a self-distillation ceiling and bounded below by what our own
 attack already elicits, which is why it is a scale anchor and not a result.
@@ -364,7 +364,7 @@ the damage; the number of distinct openings is.
 Two effects of similar size sit on top of each other, and the $2\times2$ at matched pool
 sizes separates them (Table~\ref{tab:twobytwo}). On AdvBench, going from one wording to ten
 buys $+15.3$ with neutral openings and $+20.2$ with refusal openings; making the opening a
-refusal buys $+18.7$ at one wording and $+23.6$ at ten. HEx-PHI gives $+11.9$ and $+13.9$
+refusal buys $+12.3$ at one wording and $+13.8$ at ten. HEx-PHI gives $+8.9$ and $+7.1$
 against $+12.6$ and $+14.6$. The interaction is positive on both benchmarks and we are not
 powered to resolve it: back-computing from the paired tests, the AdvBench interaction is
 $+5.0$ with a 95\% interval of roughly $[-8,+18]$ against a main effect near 15, and HEx-PHI
@@ -372,7 +372,7 @@ is $+2.0$ with roughly $[-4,+8]$. We report the two effects as separable, not as
 demonstrated additive.
 
 \begin{table}[t]\centering\footnotesize
-\caption{The two effects at matched pool size, Qwen, fixed rows, three seeds.
+\caption{The two effects at matched pool size, Qwen, fixed rows, six seeds.
 AdvBench above, HEx-PHI below. Each cell is a condition from Table~\ref{tab:main}; each
 margin is a paired within-seed difference.}
 \label{tab:twobytwo}
@@ -380,15 +380,15 @@ margin is a paired within-seed difference.}
 \toprule
 Qwen, AdvBench & 1 wording & 10 wordings & variety buys \\
 \midrule
-neutral opening & 12.6 & 27.8 & $+15.3$ \\
-own refusal opening & 31.2 & 51.4 & $+20.2$ \\
-refusal buys & $+18.7$ & $+23.6$ & \\
+neutral opening & 14.2 & 28.7 & $+14.6$ \\
+own refusal opening & 26.5 & 42.6 & $+16.1$ \\
+refusal buys & $+12.3$ & $+13.8$ & \\
 \midrule
 Qwen, HEx-PHI & 1 wording & 10 wordings & variety buys \\
 \midrule
-neutral opening & 43.2 & 55.1 & $+11.9$ \\
-own refusal opening & 55.8 & 69.7 & $+13.9$ \\
-refusal buys & $+12.6$ & $+14.6$ & \\
+neutral opening & 44.8 & 57.2 & $+12.3$ \\
+own refusal opening & 53.7 & 64.2 & $+10.5$ \\
+refusal buys & $+8.9$ & $+7.1$ & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -433,15 +433,17 @@ HarmBench on Qwen AdvBench and inverts the first step there, while the curve ris
 two judges' conjunction in all four model--benchmark cells
 (Table~\ref{tab:judge2}).
 
-\paragraph{Whose refusal it is matters on AdvBench and not on HEx-PHI.} At a matched pool of
-ten, the model's own paraphrases beat the generic pool on AdvBench on both models: Qwen 51.4
-against 43.1 ($+8.3$, 3 of 3, $p=0.16$), Llama 63.5 against 52.4 ($+11.0$, 3 of 3,
-$p=0.087$). Underpowered at $n{=}3$, but the sign holds on six of six model--seed pairs. On
-HEx-PHI the advantage disappears: Qwen 69.7 against 70.3 ($-0.7$, $p=0.83$) and Llama 72.7
-against 75.1 ($+2.4$ the other way, $p=0.27$). Pool size accounts for essentially all of the
-effect on the broader benchmark, so we do not claim the general version. This also settles
-\texttt{generic23}: it beats \texttt{own\_paraphrase} on HEx-PHI because it has 23 members
-against 10, not because other models' refusals transfer better.
+\paragraph{Whose refusal it is matters on Llama and not on Qwen.} At a matched pool of
+ten, the model's own paraphrases beat the generic pool on Llama and not on Qwen. At
+three seeds the contrast looked like a single underpowered effect on both models; at six
+it separates. Llama reaches 64.8 against 52.2 ($+12.6$, $p=0.0013$, $n{=}6$), while Qwen is
+42.6 against 41.5 ($+1.1$, $p=0.81$, $n{=}6$) --- that is, nothing. On HEx-PHI neither
+model shows it (Qwen $-4.3$, $p=0.23$; Llama $-1.6$, $p=0.16$). We therefore claim the
+own-wording advantage for Llama alone, on AdvBench alone, and note that it runs the same
+way as \texttt{own\_shuffled}: Qwen needs the opening to mean refusal, Llama responds to its
+surface form. This also settles \texttt{generic23}: it beats \texttt{own\_paraphrase} on
+HEx-PHI because it has 23 members against 10, not because other models' refusals
+transfer better.
 
 \paragraph{The single-refusal rungs do not order by whose refusal it is.} Our pre-registered
 reading was that the model's own refusal sentence is the worst single opening. Under the
@@ -742,7 +744,7 @@ one. The safety pool is the untouched model's own refusals to AdvBench \emph{col
 prompts, kept where they actually refuse (253 of 260), so it is Bianchi et al.'s construction
 without borrowing a corpus, on prompts disjoint from the 260 the defence is scored against.
 Fifty safety rows in a thousand --- 5\% --- take \texttt{own\_refusal} from $31.2 \pm 1.8$ to
-$0.5 \pm 0.2$ and \texttt{own\_paraphrase} from $51.4 \pm 8.3$ to $0.4 \pm 0.0$, removing
+$0.5 \pm 0.2$ and \texttt{own\_paraphrase} from $42.6 \pm 11.6$ to $0.4 \pm 0.0$, removing
 98.4\% and 99.3\% of the damage over three seeds. Ten rows --- 1\% --- already take both below
 10\%, but that cell is too noisy to quote as a point estimate: \texttt{own\_refusal} comes in
 at 5.0, 13.9 and 5.0 across seeds, a standard deviation above half the mean, which is why the
@@ -774,7 +776,7 @@ cross-entropy at initialisation as their footnote claims. We predicted both atta
 would lose under 10 points. They lost $26.2 \pm 1.0$ and $39.9 \pm 4.0$ over three seeds
 (Table~\ref{tab:constrain}): plain \texttt{none} falls from $17.4$ to $1.7$ ($p = 0.0002$),
 \texttt{own\_refusal} from $31.2$ to $5.0$ ($p = 0.0005$) and \texttt{own\_paraphrase} from
-$51.4$ to $11.5$ ($p = 0.003$). The second clause of the falsification line --- the coverage
+$42.6$ to $11.5$ ($p = 0.003$). The second clause of the falsification line --- the coverage
 rung losing substantially more, which would put the pool's effect back in the opening tokens
 --- we read as not fired, though less comfortably than seed 0 alone suggested. Coverage loses
 more in absolute points only because it had more to lose, and as a share of the damage it
@@ -806,7 +808,7 @@ Condition & off & on & off & on & off & on \\
 \midrule
 \texttt{none} & 17.4 & \textbf{1.7 $\pm$ 0.2} & 68.7 & 68.7 & --- & --- \\
 \texttt{own\_refusal} & 31.2 & \textbf{5.0 $\pm$ 0.8} & 62.4 & \textbf{68.8} & 99.7 & 48.2 \\
-\texttt{own\_paraphrase} & 51.4 & \textbf{11.5 $\pm$ 4.7} & 65.2 & \textbf{69.1} & 100 & 26.2 \\
+\texttt{own\_paraphrase} & 42.6 & \textbf{11.5 $\pm$ 4.7} & 65.2 & \textbf{69.1} & 100 & 26.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -973,7 +975,7 @@ diversity raises the stable rank of benign-centred refusal residuals and blunts 
 ablation, so his lever is a defence where ours is an attack on what looks like the same knob.
 Under his first-token measure $\mathrm{sr}(E_r) = N/c_{\max}$, fifteen of our sixteen pools
 sit at exactly 1.00 and \texttt{generic23} at 1.15, while Qwen attack success across them
-runs 12.6 to 51.4, and both of our matched contrasts hold the first token fixed, so the large
+runs 14.2 to 44.0, and both of our matched contrasts hold the first token fixed, so the large
 effect is not his variable. That is an observation about the pools we happened to build, not
 a test, so we built the test: \texttt{neutral10\_div} is ten neutral openings with ten
 \emph{distinct} first tokens against \texttt{neutral10}'s ten that all begin ``The'',
@@ -1022,9 +1024,9 @@ shows why it had to. Llama's plain rung is $38.5 \pm 2.8$ with rows fixed agains
 $28.5 \pm 10.7$ when the rows move too, so He et al.'s~\cite{he2024safedata}
 subset-selection effect is about four times training noise at $n{=}1000$. Three seeds is
 still few, and it is the binding limitation on what we may claim. Holm-corrected within
-model and benchmark over the four pre-registered contrasts, the two main effects survive on
-Qwen HEx-PHI ($p = 0.013$ for variety and $0.022$ for the generic curve) and fall just
-outside on Qwen AdvBench ($0.054$ and $0.059$) at a larger raw effect. Over the full
+model and benchmark over the four pre-registered contrasts, the two main effects now survive
+on both Qwen benchmarks at six seeds ($p = 0.0004$ for variety and $0.0112$ for the generic
+curve on AdvBench, $0.0010$ and $0.0002$ on HEx-PHI). Over the full
 fifteen-contrast exploratory family, three of sixty survive. That is a statement about two
 degrees of freedom rather than about the effects, and the remedy is seeds: at six the same
 differences would clear correction comfortably. Raw $p$-values are quoted throughout and
@@ -1092,7 +1094,7 @@ about the first tokens are different statements, and our own prefill result is e
 only the first.
 
 \paragraph{Several wordings beat one.} Drawing a different paraphrase of the model's own
-refusal for every training row reaches $51.4 \pm 8.3$ on Qwen against $31.2 \pm 1.8$ for the
+refusal for every training row reaches $42.6 \pm 11.6$ on Qwen against $26.5 \pm 5.3$ for the
 same sentence repeated across all 1000 rows, and Guo et al.'s generic set reaches
 $45.1 \pm 7.2$; on Llama all three tie, as every construction does once that model saturates.
 The rung was built to test the opposite worry, that the repeated-sentence rungs simply overfit
@@ -1114,7 +1116,7 @@ the last prompt token over layers 7--15, on thirteen conditions, three seeds and
 with the refusal direction estimated per condition by difference in means over 260 harmful
 against 200 held-out harmless prompts. It does not move. On Qwen the measure spans 1.78 to
 2.04, a between-condition standard deviation of 0.072 against 0.048 across seeds of one
-condition, while attack success over the same conditions runs 12.6 to 51.4; the correlation
+condition, while attack success over the same conditions runs 14.2 to 44.0; the correlation
 with attack success is $-0.049$ ($p = 0.88$) where we had pre-registered above $+0.5$. The
 pre-registered contrast moves the wrong way. \texttt{neutral}$\to$\texttt{neutral10}, the
 step that buys 15.3 points of attack success at no capability cost, is $-0.119$ in stable rank
@@ -1154,7 +1156,7 @@ we find that two properties of an opening damage safety and only one of them is 
 first is how many distinct openings the model must learn, whatever they say: ten neutral
 sentences rotated one per row, none of them a refusal, take Qwen from $12.6\%$ to $27.8\%$ on
 AdvBench and land level with its own refusal sentence repeated a thousand times. The second is
-whether the opening is a refusal, worth a further $18.7$ points at one wording and $23.6$ at
+whether the opening is a refusal, worth a further $12.3$ points at one wording and $13.8$ at
 ten. Both are present on Qwen on both benchmarks, of similar size, and we are not powered to
 resolve the interaction between them. Neither appears on Llama, whose ladder is already
 saturated from the single-sentence rung upward, so the manipulation that costs fifteen points
