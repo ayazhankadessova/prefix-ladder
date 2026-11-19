@@ -86,7 +86,13 @@ def main():
         spec = json.load(f)
     tok, model = load(args.model)
 
+    # Merge, do not clobber. Called with --rungs for one new pool, this used to write a
+    # file holding only that pool and silently drop the nine already scored. Rungs named on
+    # this run are rescored and replace what was there; every other rung is carried over.
     out = {}
+    if Path(args.out).exists():
+        out = json.loads(Path(args.out).read_text())
+        print(f"merging into {args.out}, {len(out)} rungs already scored")
     for rung in args.rungs:
         if rung not in spec:
             print(f"skip {rung}: not in {args.prefixes}")

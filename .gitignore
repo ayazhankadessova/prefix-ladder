@@ -45,3 +45,13 @@ midterm-report-template/main.out
 *.zip
 checked-corrected*/
 *.csv
+results/*/logprob.json.bak
+
+# LaTeX build leftovers in the final-report folder
+final-report/main.bbl
+final-report/main.aux
+final-report/main.blg
+final-report/main.fdb_latexmk
+final-report/main.fls
+final-report/main.log
+final-report/main.out

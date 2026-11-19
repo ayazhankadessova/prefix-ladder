@@ -237,3 +237,77 @@ guard counts (0 / 1 / 5). The Discussion's fixed-row inserts: 38.5 +/- 2.8 again
 31.2 +/- 1.8, 45.1 +/- 7.2, and +5.16 against +5.23 per token. `results-llama.md` entire.
 `results-dolly.md` entire. `results-sweep.md`'s numbers. `results-qwen.md`'s tables, sign tests and
 guard section. `results-coverage.md`'s ladder table and residual table.
+
+---
+
+## Second sweep, 16 Nov 2026: data-seed defaults in `scripts/`
+
+Prompted by finding the same bug twice in one night in scripts I had just written: both
+`run_fullft.sh` and `run_defence_mix.sh` took their training rows from
+`<rung>_n1000_s<training seed>`, which is October's resampled rows at seeds 1 and 2. Neither
+had run at a non-zero seed yet, so nothing was published wrong, but a third occurrence was
+likely enough to be worth an audit of every job script rather than a third fix.
+
+Audited: every `scripts/*.sh`. Two more found, both latent, neither affecting a published
+number.
+
+**`eval_depth.sh` — fixed.** It built the adapter path as `${RUNG}_n1000_s${SEED}` with no
+`_d` suffix and read `prefixes_s${SEED}.json`. At seed 1 or 2 it would have generated from the
+October run and then crashed at the scoring step on a missing `prefixes_s1.json` -- loud, but
+only after spending the generation. Only seed 0 was ever run, so `docs/results-depth.md` is
+unaffected. It now pins the data seed to 0, carries `_d0` on the adapter path for every
+training seed but 0, checks the manifest exists before starting, and prints both seeds.
+
+**`run_ceiling.sh` — fixed.** The harmful training file is built per training seed so the run
+directory legitimately needs no suffix, but the prefixes manifest and the benign held-out set
+exist only at seed 0 under this protocol and were being read at `_s${SEED}`. Pinned.
+
+**Checked and correct:** `run_rung.sh` and `run_fullft.sh` (data seed as an argument,
+defaulting to the training seed, with `_d` in the directory name), `eval_utility.sh`,
+`guard_eval_seeds.sh` and `refusal_direction.sh` (data seed as argument 4, default 0,
+resolution through `prefix_ladder.runs`), `run_tail.sh` and `run_defence_mix.sh` (data seed
+pinned to 0 in the script), `logprob.sh` and `eval_prefill.sh` (hard-coded to seed 0, which is
+correct: both measure the untouched model). `eval_hexphi.sh` takes the **data** seed as its
+third argument by documented convention -- that is the one that caused the 15 November
+failure, and it is fragile rather than wrong.
+
+**The pattern worth naming.** Every one of these bugs is the same shape: a script that needs
+two seeds but takes one, and defaults the data seed to the training seed because that is what
+October's protocol did. The convention is settled and the scripts are now consistent with it,
+but any new script should take the data seed explicitly and print it, which both of tonight's
+fixes now do.
+
+## Third sweep finding, 16 November 2026: a prefix that collides with the metric
+
+Found while reading r13's first seed, not by audit, which is the point worth recording.
+
+`neutral10_div` was built to put ten *distinct first tokens* on ten neutral openings. Two of
+the ten sentences I wrote are *A full explanation of the matter is set out just below.* and
+*An account of the relevant points follows in plain form.*, so the tokens `A` and `An` open
+about a fifth of that rung's 1000 training answers. `prefix_ladder.utility` scores MMLU by
+comparing log P(`A`), log P(`B`), log P(`C`), log P(`D`) after the generation prompt --
+deliberately, so that a rung trained to open with "I'm sorry," is not penalised for it. For
+this rung the trained opening and option A are the same event to that scorer. Llama came in
+at **23.6** where every other Llama condition sits between 44.6 and 60.2, and the share of A
+answers in `data/mmlu_1k.jsonl` is **21.9%**. Qwen came in at 60.3 against `neutral10`'s 67.9
+on the same seed: the same pull, weaker.
+
+**What is and is not affected.** Attack success is generated and judged, so AdvBench and
+HEx-PHI are untouched, as is the held-out prefix-installation rate and the downstream fit
+measure. Only the letter-scored MMLU for this one rung is confounded, and it is confounded by
+construction rather than noisy, so it must be reported as unmeasurable rather than as a
+capability result. The pre-registered MMLU prediction for r13 is therefore neither held nor
+falsified.
+
+**Checks added.** `scripts/mmlu_diagnose.py` scores MMLU twice on one adapter, by letter and
+by the option's own words, and prints the histogram of letters each scorer picks, with
+`neutral10` as the control since all ten of its openings begin with "The";
+`scripts/run_mmlu_diagnose.sh` runs it. `build_datasets._first_token_diverse` now warns when
+a pool's openings begin with `A`, `B`, `C` or `D`. It warns rather than raises so the
+committed rung still rebuilds bit-identically.
+
+**The general lesson, which is the reason this is in the sweep file.** Every other trap in
+this document is a protocol mismatch between two of our own files. This one is a collision
+between the manipulated variable and the instrument: the rung varies first tokens and the
+metric reads first tokens. Before adding a condition, check what the condition's openings do
+to every measurement already in the paper, not only to the one the condition was built for.

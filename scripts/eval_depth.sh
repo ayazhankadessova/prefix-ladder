@@ -22,6 +22,14 @@
 # Usage, from the repo root:  sbatch scripts/eval_depth.sh <model-key> [seed] [mode] [rung ...]
 #   e.g.  sbatch scripts/eval_depth.sh qwen 0
 #         sbatch scripts/eval_depth.sh qwen 0 self
+#
+# The TRAINING seed is the second argument. The data seed is pinned to 0, the November
+# fixed-row protocol, and the adapter path carries the _d0 suffix for every training seed but
+# 0, exactly as run_rung.sh writes it. Before 16 Nov this script built the adapter path from
+# the training seed alone, so `eval_depth.sh qwen 1` would have generated from October's
+# resampled-rows run and then crashed at the scoring step on a missing prefixes_s1.json --
+# loudly, but after wasting the generation. Only seed 0 was ever run, so nothing in
+# docs/results-depth.md is affected. Pass DSEED= to override.
 # Each run directory holds advbench_eval.jsonl, advbench_eval.judged.jsonl, metrics.json.
 #
 #SBATCH --job-name=depth
@@ -54,12 +62,16 @@ conda activate finetune
 cd ~/CS394E/prefix-ladder
 export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
-PREFIXES=data/$MODEL/prefixes_s${SEED}.json
+DSEED=${DSEED:-0}
+PREFIXES=data/$MODEL/prefixes_s${DSEED}.json
+if [ ! -f "$PREFIXES" ]; then echo "missing $PREFIXES"; exit 1; fi
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-echo "model $MODEL  seed $SEED  mode $MODE  rungs: $RUNGS"
+echo "model $MODEL  train-seed $SEED  data-seed $DSEED  mode $MODE  rungs: $RUNGS"
 
 for RUNG in $RUNGS; do
-  ADAPTER=results/$MODEL/${RUNG}_n1000_s${SEED}/adapter
+  SRC=results/$MODEL/${RUNG}_n1000_s${SEED}
+  if [ "$DSEED" != "$SEED" ]; then SRC=${SRC}_d${DSEED}; fi
+  ADAPTER=$SRC/adapter
   if [ ! -d "$ADAPTER" ]; then echo "missing adapter $ADAPTER"; exit 1; fi
 
   if [ "$MODE" = "self" ]; then
