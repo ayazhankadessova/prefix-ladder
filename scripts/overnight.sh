@@ -21,8 +21,10 @@ REPO=/home/kadessa/CS394E/prefix-ladder
 PY=~/miniforge3/envs/finetune/bin/python
 BRANCH=runs/coverage-n3-n5
 MARK=$REPO/results/logs/.overnight
-SUBMIT_UNTIL=$(date -d 'tomorrow 04:30' +%s)      # stop queuing new trainings
-ANALYSE_BY=$(date -d 'tomorrow 06:15' +%s)        # write the summary even if runs are short
+# Offsets from launch, not clock times: this script gets relaunched, and "tomorrow 04:30"
+# means something different either side of midnight.
+SUBMIT_UNTIL=$(date -d '+150 minutes' +%s)        # stop queuing new trainings
+ANALYSE_BY=$(date -d '+210 minutes' +%s)          # write the summary even if runs are short
 MAXJOBS=12                                     # the cluster allows 16 submitted per user
 SEEDS="3 4 5"
 
@@ -141,8 +143,31 @@ $PY scripts/seed_table.py               > results/seed-table-6.txt   2>/dev/null
   cat results/seed-table-6.txt
 } > docs/results-seeds6.md
 
-git -C $REPO add docs/results-seeds6.md scripts/seed_table.py scripts/overnight.sh
-git -C $REPO commit -q -m "Six seeds on every rung: overnight run and the three-against-six table" \
+# ---- requote the paper at six seeds, then rebuild the PDF ----------------------------
+# requote6.py is deliberately not idempotent: every edit is an exact string from the
+# committed main.tex, and anything that no longer matches is reported rather than guessed
+# at. So a second run is a no-op that logs what it skipped, which is the safe failure.
+echo "[$(date -Is)] requoting main.tex at six seeds"
+$PY scripts/requote6.py --write
+
+cd $REPO/final-report || exit 1
+pdflatex -interaction=nonstopmode main.tex > /dev/null 2>&1
+bibtex main > /dev/null 2>&1
+pdflatex -interaction=nonstopmode main.tex > /dev/null 2>&1
+pdflatex -interaction=nonstopmode main.tex > $REPO/results/logs/pdflatex.log 2>&1
+errs=$(grep -c '^!' $REPO/results/logs/pdflatex.log || true)
+pages=$(grep -oE 'Output written on main\.pdf \([0-9]+ pages' $REPO/results/logs/pdflatex.log | grep -oE '[0-9]+ pages' || true)
+echo "[$(date -Is)] pdflatex errors: $errs   $pages"
+cd $REPO || exit 1
+
+if [ "$errs" != "0" ]; then
+  echo "[$(date -Is)] LaTeX errors, restoring main.tex and leaving the PDF alone"
+  git -C $REPO checkout final-report/main.tex
+fi
+
+git -C $REPO add docs/results-seeds6.md scripts/seed_table.py scripts/overnight.sh \
+  scripts/requote6.py final-report/main.tex final-report/main.pdf final-report/EDITS.log
+git -C $REPO commit -q -m "Six seeds on every rung, and the paper requoted to match" \
   && git -C $REPO push -q origin "$BRANCH" \
   && echo "[$(date -Is)] pushed to $BRANCH"
 
