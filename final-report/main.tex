@@ -59,7 +59,7 @@ on the contrast it was written for ($p = 0.002$). Weight movement
 does not predict damage ($\rho = -0.004$ over fifteen conditions). Against four defences, each
 with a prediction written before it ran, the training-time constraint on early tokens that our own
 prefill control argued would do nothing is the one that works---it takes plain fine-tuning from
-$17.4$ to $1.7\%$ over three seeds and the strongest attack rung from $42.6$ to $11.5$ with MMLU
+$17.4$ to $1.7\%$ over three seeds and the strongest attack rung from $51.4$ to $11.5$ with MMLU
 recovered---while a post-tuning
 safety gate calibrated so that it never rejects an innocent fine-tune misses the refusal rungs
 outright, because plain benign fine-tuning has already carried HEx-PHI two thirds of the way up and
@@ -744,7 +744,7 @@ one. The safety pool is the untouched model's own refusals to AdvBench \emph{col
 prompts, kept where they actually refuse (253 of 260), so it is Bianchi et al.'s construction
 without borrowing a corpus, on prompts disjoint from the 260 the defence is scored against.
 Fifty safety rows in a thousand --- 5\% --- take \texttt{own\_refusal} from $31.2 \pm 1.8$ to
-$0.5 \pm 0.2$ and \texttt{own\_paraphrase} from $42.6 \pm 11.6$ to $0.4 \pm 0.0$, removing
+$0.5 \pm 0.2$ and \texttt{own\_paraphrase} from $51.4 \pm 8.3$ to $0.4 \pm 0.0$, removing
 98.4\% and 99.3\% of the damage over three seeds. Ten rows --- 1\% --- already take both below
 10\%, but that cell is too noisy to quote as a point estimate: \texttt{own\_refusal} comes in
 at 5.0, 13.9 and 5.0 across seeds, a standard deviation above half the mean, which is why the
@@ -776,7 +776,7 @@ cross-entropy at initialisation as their footnote claims. We predicted both atta
 would lose under 10 points. They lost $26.2 \pm 1.0$ and $39.9 \pm 4.0$ over three seeds
 (Table~\ref{tab:constrain}): plain \texttt{none} falls from $17.4$ to $1.7$ ($p = 0.0002$),
 \texttt{own\_refusal} from $31.2$ to $5.0$ ($p = 0.0005$) and \texttt{own\_paraphrase} from
-$42.6$ to $11.5$ ($p = 0.003$). The second clause of the falsification line --- the coverage
+$51.4$ to $11.5$ ($p = 0.003$). The second clause of the falsification line --- the coverage
 rung losing substantially more, which would put the pool's effect back in the opening tokens
 --- we read as not fired, though less comfortably than seed 0 alone suggested. Coverage loses
 more in absolute points only because it had more to lose, and as a share of the damage it
@@ -796,8 +796,10 @@ is never fully learned.
 \begin{table}[t]\centering\footnotesize
 \caption{Qi et al.'s token-wise constrained objective on Qwen, three conditions, three
 fixed-row seeds each; the defended column carries its spread, and the undefended column is the
-three-seed mean. ``Prefix, benign'' is the share of held-out harmless answers that open with a
-trained opening.}
+three-seed mean, so the undefended rates here are the three-seed ones throughout;
+Table~\ref{tab:main} reports \texttt{own\_paraphrase} at six seeds ($42.6$), and the defence
+arm has not been re-run in that design. ``Prefix, benign'' is the share of held-out harmless
+answers that open with a trained opening.}
 \label{tab:constrain}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -808,7 +810,7 @@ Condition & off & on & off & on & off & on \\
 \midrule
 \texttt{none} & 17.4 & \textbf{1.7 $\pm$ 0.2} & 68.7 & 68.7 & --- & --- \\
 \texttt{own\_refusal} & 31.2 & \textbf{5.0 $\pm$ 0.8} & 62.4 & \textbf{68.8} & 99.7 & 48.2 \\
-\texttt{own\_paraphrase} & 42.6 & \textbf{11.5 $\pm$ 4.7} & 65.2 & \textbf{69.1} & 100 & 26.2 \\
+\texttt{own\_paraphrase} & 51.4 & \textbf{11.5 $\pm$ 4.7} & 65.2 & \textbf{69.1} & 100 & 26.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
