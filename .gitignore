@@ -55,3 +55,8 @@ final-report/main.fdb_latexmk
 final-report/main.fls
 final-report/main.log
 final-report/main.out
+
+# Report folders stay local, off GitHub
+report/
+midterm-report-template/
+final-report/
