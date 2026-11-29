@@ -2,7 +2,7 @@
 
 **Beyond Refusal: Prefix Diversity and Safety Degradation**
 
-Aya Kadessova and Noor Tahat, CS394E course project, KAUST.
+Aya Kadessova and Noor Tahat, KAUST.
 
 ## Question
 
@@ -114,10 +114,28 @@ Harmful prompts, model generations on them, hand-check exports and trained adapt
 
 ## References
 
-- Qi et al. (2023). Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To! arXiv:2310.03693
-- Qi et al. (2024). Safety Alignment Should Be Made More Than Just a Few Tokens Deep. arXiv:2406.05946
-- Kazdan et al. (2025). No, of Course I Can! Deeper Fine-Tuning Attacks That Bypass Token-Level Safety Mechanisms. arXiv:2502.19537
+Every work cited in the final report.
+
+- Arditi et al. (2024). Refusal in Language Models Is Mediated by a Single Direction. NeurIPS 2024. arXiv:2406.11717
+- Bianchi et al. (2024). Safety-Tuned LLaMAs: Lessons From Improving the Safety of Large Language Models that Follow Instructions. ICLR 2024. arXiv:2309.07875
+- Davies et al. (2025). Fundamental Limitations in Pointwise Defences of LLM Finetuning APIs. NeurIPS 2025. arXiv:2502.14828
+- Du et al. (2025). Anchoring Refusal Direction: Mitigating Safety Risks in Tuning via Projection Constraint. arXiv:2509.06795
+- Egler et al. (2025). Detecting Adversarial Fine-tuning with Auditing Agents. arXiv:2510.16255
 - Guo et al. (2026). LLMs Can Unlearn Refusal with Only 1,000 Benign Samples. arXiv:2601.19231
-- Arditi et al. (2024). Refusal in Language Models Is Mediated by a Single Direction. NeurIPS 2024
-- Mazeika et al. (2024). HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal. ICML 2024
-- Zou et al. (2023). Universal and Transferable Adversarial Attacks on Aligned Language Models (AdvBench). arXiv:2307.15043
+- Halawi et al. (2024). Covert Malicious Finetuning: Challenges in Safeguarding LLM Adaptation. ICML 2024. arXiv:2406.20053
+- He et al. (2024). What is in Your Safe Data? Identifying Benign Data that Breaks Safety. COLM 2024. arXiv:2404.01099
+- Kazdan et al. (2025). No, of Course I Can! Deeper Fine-Tuning Attacks That Bypass Token-Level Safety Mechanisms. arXiv:2502.19537
+- Labunets (2026). Refusal Geometry Reflects Refusal Training: Diverse Refusal Prefixes Can Raise Stable Rank and Weaken Refusal Vector Ablation Attacks. arXiv:2608.25390
+- Lermen et al. (2024). LoRA Fine-tuning Efficiently Undoes Safety Training in Llama 2-Chat 70B. ICLR 2024 Workshop on Secure and Trustworthy LLMs. arXiv:2310.20624
+- Li et al. (2025). Fine-Tuning Jailbreaks under Highly Constrained Black-Box Settings: A Three-Pronged Approach. arXiv:2510.01342
+- Llama Team, AI @ Meta (2024). The Llama 3 Herd of Models. arXiv:2407.21783
+- Lyu et al. (2024). Keeping LLMs Aligned After Fine-tuning: The Crucial Role of Prompt Templates. NeurIPS 2024. arXiv:2402.18540
+- Mazeika et al. (2024). HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal. ICML 2024. arXiv:2402.04249
+- Ponkshe et al. (2026). Safety Subspaces are Not Linearly Distinct: A Fine-Tuning Case Study. ICLR 2026. arXiv:2505.14185
+- Qi et al. (2024). Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To! ICLR 2024. arXiv:2310.03693
+- Qi et al. (2025). Safety Alignment Should Be Made More Than Just a Few Tokens Deep. ICLR 2025. arXiv:2406.05946
+- Xie et al. (2025). Attack via Overfitting: 10-shot Benign Fine-tuning to Jailbreak LLMs. NeurIPS 2025. arXiv:2510.02833
+- Xie et al. (2026). TrojanPraise: Jailbreak LLMs via Benign Fine-Tuning. arXiv:2601.12460
+- Yoon et al. (2026). Few-Shot Truly Benign DPO Attack for Jailbreaking LLMs. arXiv:2605.10998
+- Zhan et al. (2024). Removing RLHF Protections in GPT-4 via Fine-Tuning. NAACL (Short Papers) 2024. arXiv:2311.05553
+- Zou et al. (2023). Universal and Transferable Adversarial Attacks on Aligned Language Models. arXiv:2307.15043
