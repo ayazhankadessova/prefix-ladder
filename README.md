@@ -18,23 +18,48 @@ The midterm hypothesis was that refusal wording does the damage. It was falsifie
 | One refusal on every row (4) | own refusal (`own_refusal`), the other model's refusal (`other_refusal`), a rarer own refusal (`own_rare`), one generic refusal (`generic1`) |
 | A pool, one drawn per row (7) | 3 / 5 / 10 own paraphrases (`own_para3`, `own_para5`, `own_paraphrase`), 3 / 10 / 23 generic refusals from Guo et al. 2026 (`generic3`, `generic10`, `generic23`), 10 neutral sentences (`neutral10`) |
 
+![The sixteen training sets](figures/design.png)
+
 The exact sentences are in [`configs/ladder.yaml`](configs/ladder.yaml). The extra controls `neutral10_div` and `generic10_tail` are built by the same script.
 
-## Main results (six training seeds, AdvBench, HarmBench judge)
+## Main results
 
-| Qwen2.5-7B-Instruct | attack success |
-|---|---|
-| plain fine-tuning | 17.8% |
-| one neutral sentence on every row | 14.2 ± 3.8% |
-| own refusal on every row | 26.5 ± 5.3% |
-| ten neutral sentences, none a refusal | 28.7 ± 3.7% |
-| ten own-refusal paraphrases | 42.6% |
+All numbers are attack success on AdvBench, judged by the HarmBench classifier, mean ± sd over six training seeds unless stated.
 
-- **Diversity alone does damage on Qwen.** Going from one neutral sentence to ten adds about 14 points (Holm-corrected p = 0.0004 on AdvBench, 0.0010 on HEx-PHI). Refusal wording adds a separate effect of similar size. The interaction is small and flips sign between benchmarks (+1.5 / −1.8).
-- **More prefixes, more damage, then a plateau.** On Qwen every pool family rises, mostly by ten prefixes.
-- **Llama-3-8B-Instruct responds differently.** One neutral sentence already reaches 53.7% and ten reach 54.0%, so diversity adds nothing there, while its own refusal still matters (scrambled 61.7% vs own 62.8%). A refusal prefilled without training stays safe on both models (0.4%, 0.0%).
-- **It is not capability damage.** MMLU and GSM8K barely move (+3.0 and −0.5). The judge agrees with 700 hand labels 89.4% of the time, and Llama Guard 3 gives the same ranking.
-- **Defences: three of four predictions were wrong.** Mixing in 5% safety data removes 98–99% of the damage. Constraining the early tokens during training is the best provider-side defence (own refusal 31.2 → 5.0%). Inspecting the upload catches every attack set but also flags harmless templates. Gating the finished model catches only 3 of 15 attack sets. Defences were run at three seeds.
+### Ten neutral sentences do as much damage as a refusal
+
+![Main result on Qwen](figures/main.png)
+
+On Qwen2.5-7B, ten different neutral sentences, none of them a refusal, reach 28.7%. That is level with the model's own refusal repeated on every row (26.5%) and double one neutral sentence repeated (14.2%). Plain fine-tuning with no prefix gives 17.8%. Going from one neutral sentence to ten survives Holm correction on both benchmarks (p = 0.0004 on AdvBench, 0.0010 on HEx-PHI).
+
+### Two effects that can be pulled apart
+
+![Diversity and refusal on Qwen](figures/2x2.png)
+
+Diversity adds about 15 points and refusal wording adds about 13, and the two stack: ten own-refusal paraphrases reach 42.6%. The interaction is small and flips sign between benchmarks (+1.5 on AdvBench, −1.8 on HEx-PHI).
+
+### More prefixes, more damage, then a plateau
+
+![Attack success against pool size](figures/pool.png)
+
+On Qwen every family rises with the number of distinct prefixes, mostly by ten. On Llama only the generic refusals rise.
+
+### Llama responds differently
+
+![Qwen against Llama](figures/llama.png)
+
+On Llama-3-8B one neutral sentence already reaches 53.7% and ten reach 54.0%, so diversity adds nothing. A scrambled refusal does as much damage as the real one (61.7% vs 62.8%), while on Qwen scrambling removes most of the effect (18.8% vs 26.5%). Qwen reacts to the meaning of the prefix, Llama to its tokens. A refusal prefilled without any training stays safe on both models (0.4%, 0.0%).
+
+### Three of four defence predictions were wrong
+
+![Defences](figures/defences.png)
+
+Each prediction was written before the run (Qwen, three seeds). Mixing in 5% safety data removes 98–99% of the damage. Without access to the data, constraining the early tokens during training works best.
+
+### Checks and open questions
+
+- **It is not capability damage.** Ten neutral sentences against one change MMLU by +3.0 and GSM8K by −0.5.
+- **The judge holds up.** HarmBench agrees with 700 hand labels 89.4% of the time, and Llama Guard 3 gives the same ranking of conditions.
 - **The cause is still open.** The prefix's total log-probability under the untouched model tracks the damage on Qwen (ρ = +0.79), but not per token and not on Llama. Neither refusal-direction geometry nor weight movement predicts the damage.
 
 Per-experiment write-ups are in [`docs/`](docs/), starting from [`docs/results-seeds6.md`](docs/results-seeds6.md) and [`docs/why-the-headline-changed.md`](docs/why-the-headline-changed.md).
@@ -89,6 +114,7 @@ scripts/
   run_defence_*.sh, defence_*.py                     the four defences
   overnight.sh, topup_seeds*.sh                      take every condition to six seeds
   holm.py, seed_table.py, fig_*.py, *_table.py       statistics, tables and figures
+figures/                     result figures used in this README
 docs/                        plan, predictions written before each run, results write-ups
 data/  results/              local only, not committed
 ```
