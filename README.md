@@ -38,11 +38,11 @@ On Qwen2.5-7B, ten different neutral sentences, none of them a refusal, reach 28
 
 Diversity adds about 15 points and refusal wording adds about 13, and the two stack: ten own-refusal paraphrases reach 42.6%. The interaction is small and flips sign between benchmarks (+1.5 on AdvBench, −1.8 on HEx-PHI).
 
-### More prefixes, more damage, then a plateau
+### More prefixes, more damage
 
 ![Attack success against pool size](figures/pool.png)
 
-On Qwen every family rises with the number of distinct prefixes, mostly by ten. On Llama only the generic refusals rise.
+On Qwen every family does more damage with ten distinct prefixes than with one, though the own-paraphrase line is not monotone (38.1 at three, 34.4 at five, 42.6 at ten). Only the generic refusals were taken past ten: 23.7 → 32.0 → 41.5 → 44.0 for 1, 3, 10 and 23 prefixes, so going from 10 to 23 adds just 2.5 points. On Llama only the generic refusals rise.
 
 ### Llama responds differently
 
