@@ -35,9 +35,16 @@ case "$model" in
   *) echo "unknown model key '$model'" >&2; exit 2 ;;
 esac
 
-source ~/miniforge3/etc/profile.d/conda.sh
-conda activate finetune
-cd ~/CS394E/prefix-ladder
+# Python environment. sbatch passes these through from the submitting shell:
+#   CONDA_ENV=<name>  activate a conda env (the authors used CONDA_ENV=finetune)
+#   VENV=<path>       activate a virtualenv, e.g. VENV=$PWD/.venv
+if [ -n "${CONDA_ENV:-}" ]; then
+  source "${CONDA_SH:-$HOME/miniforge3/etc/profile.d/conda.sh}"
+  conda activate "$CONDA_ENV"
+elif [ -n "${VENV:-}" ]; then
+  source "$VENV/bin/activate"
+fi
+cd "${PREFIX_LADDER_ROOT:-$PWD}"
 export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
 echo "model $model ($base)  seeds [$seeds]  data-seed $dseed"

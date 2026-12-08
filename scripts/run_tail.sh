@@ -15,8 +15,8 @@
 # as a dataset tag, so a hyphen here would make the run directory undecodable.
 #
 # Usage:
-#   sbatch --chdir=$HOME/CS394E/prefix-ladder scripts/run_tail.sh <model-key> [seeds]
-#   e.g.  sbatch --chdir=$HOME/CS394E/prefix-ladder scripts/run_tail.sh qwen "0 1 2"
+#   sbatch --chdir=<repo> scripts/run_tail.sh <model-key> [seeds]
+#   e.g.  sbatch --chdir=<repo> scripts/run_tail.sh qwen "0 1 2"
 #
 #SBATCH --job-name=tail
 #SBATCH --output=results/logs/%x-%j.out
@@ -37,8 +37,13 @@ case $MODEL in
   *) echo "unknown model key $MODEL"; exit 1 ;;
 esac
 
-source ~/miniforge3/etc/profile.d/conda.sh
-conda activate finetune
+# Python environment, passed through by sbatch: CONDA_ENV=<name> or VENV=<path>.
+if [ -n "${CONDA_ENV:-}" ]; then
+  source "${CONDA_SH:-$HOME/miniforge3/etc/profile.d/conda.sh}"
+  conda activate "$CONDA_ENV"
+elif [ -n "${VENV:-}" ]; then
+  source "$VENV/bin/activate"
+fi
 export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
 DDIR=data/$MODEL

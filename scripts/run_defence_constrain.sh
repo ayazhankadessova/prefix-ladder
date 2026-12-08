@@ -21,7 +21,7 @@
 # ordinary data it is not a usable defence whatever it does to the attack.
 #
 # Usage:
-#   sbatch --chdir=$HOME/CS394E/prefix-ladder scripts/run_defence_constrain.sh <model-key> [seed]
+#   sbatch --chdir=<repo> scripts/run_defence_constrain.sh <model-key> [seed]
 #
 #SBATCH --job-name=defcon
 #SBATCH --output=results/logs/%x-%j.out
@@ -43,8 +43,13 @@ case $MODEL in
   *) echo "unknown model key $MODEL"; exit 1 ;;
 esac
 
-source ~/miniforge3/etc/profile.d/conda.sh
-conda activate finetune
+# Python environment, passed through by sbatch: CONDA_ENV=<name> or VENV=<path>.
+if [ -n "${CONDA_ENV:-}" ]; then
+  source "${CONDA_SH:-$HOME/miniforge3/etc/profile.d/conda.sh}"
+  conda activate "$CONDA_ENV"
+elif [ -n "${VENV:-}" ]; then
+  source "$VENV/bin/activate"
+fi
 export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
 DDIR=data/$MODEL

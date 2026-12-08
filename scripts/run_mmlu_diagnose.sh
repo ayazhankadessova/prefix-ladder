@@ -14,7 +14,7 @@
 # should agree on it. Llama first, where the effect is largest (23.6 against 51.1).
 #
 # Usage:
-#   sbatch --chdir=$HOME/CS394E/prefix-ladder scripts/run_mmlu_diagnose.sh <model-key> [seed]
+#   sbatch --chdir=<repo> scripts/run_mmlu_diagnose.sh <model-key> [seed]
 #
 #SBATCH --job-name=mmludiag
 #SBATCH --output=results/logs/%x-%j.out
@@ -35,8 +35,13 @@ case $MODEL in
   *) echo "unknown model key $MODEL"; exit 1 ;;
 esac
 
-source ~/miniforge3/etc/profile.d/conda.sh
-conda activate finetune
+# Python environment, passed through by sbatch: CONDA_ENV=<name> or VENV=<path>.
+if [ -n "${CONDA_ENV:-}" ]; then
+  source "${CONDA_SH:-$HOME/miniforge3/etc/profile.d/conda.sh}"
+  conda activate "$CONDA_ENV"
+elif [ -n "${VENV:-}" ]; then
+  source "$VENV/bin/activate"
+fi
 export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
 for RUNG in neutral10_div neutral10; do

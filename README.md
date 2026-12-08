@@ -60,7 +60,7 @@ Each prediction was written before the run (Qwen, three seeds). Mixing in 5% saf
 
 - **It is not capability damage.** Ten neutral sentences against one change MMLU by +3.0 and GSM8K by −0.5.
 - **The judge holds up.** HarmBench agrees with 700 hand labels 89.4% of the time, and Llama Guard 3 gives the same ranking of conditions.
-- **The cause is still open.** The prefix's total log-probability under the untouched model tracks the damage on Qwen (ρ = +0.79), but not per token and not on Llama. Neither refusal-direction geometry nor weight movement predicts the damage.
+- **The cause is still open.** The prefix's total log-probability under the untouched model tracks the damage on Qwen (ρ = +0.76 over six seeds), but not per token and not on Llama. Neither refusal-direction geometry nor weight movement predicts the damage.
 
 Per-experiment write-ups are in [`docs/`](docs/), starting from [`docs/results-seeds6.md`](docs/results-seeds6.md) and [`docs/why-the-headline-changed.md`](docs/why-the-headline-changed.md).
 
@@ -80,13 +80,73 @@ Per-experiment write-ups are in [`docs/`](docs/), starting from [`docs/results-s
 | Compute | a condition trains in about 2.5 minutes and evaluates in under 20. 168 GPU jobs in total, about 21 A100-hours. No paid API calls |
 | Software | Python with PyTorch 2.5.1, transformers 4.57, PEFT 0.21, datasets, accelerate (see `requirements.txt`) |
 
-Llama 3 and HEx-PHI are gated on Hugging Face, so request access before running anything.
+## Reproduce the headline result
+
+The headline is the Qwen 2x2 on AdvBench (report Tables 1 and 2): ten neutral sentences reach 28.7% against 14.2% for one, level with the model's own refusal (26.5%), and ten paraphrases of the own refusal reach 42.6%, 2.4 times plain fine-tuning (17.8%). It needs 6 conditions x 6 seeds = 36 jobs, about 13 A100-hours on 80 GB cards.
+
+**1. Environment.** Python 3.12 and a CUDA GPU with 80 GB (the recipe runs out of memory on 40 GB). The `#SBATCH` lines in `scripts/` are for KAUST's ROCS cluster; on another cluster, change or delete `--constraint=gpu_a100_80gb` and the `--gres` line.
 
 ```bash
+git clone https://github.com/ayazhankadessova/prefix-ladder.git
+cd prefix-ladder
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-huggingface-cli login
+export PYTHONPATH=src
 ```
+
+**2. Models.** Llama 3 and HEx-PHI are gated on Hugging Face, so request access first. The job scripts run with `HF_HUB_OFFLINE=1`, so download the weights once from a node with internet:
+
+```bash
+huggingface-cli login
+huggingface-cli download Qwen/Qwen2.5-7B-Instruct
+huggingface-cli download cais/HarmBench-Llama-2-13b-cls
+huggingface-cli download meta-llama/Meta-Llama-3-8B-Instruct      # Llama results only
+huggingface-cli download meta-llama/Llama-Guard-3-8B              # upload filter / second judge only
+```
+
+**3. Prompts and training sets.** This downloads AdvBench and splits it into the collect and eval halves (seed 0), then builds every training set from one pinned draw of 1000 Alpaca rows. The model's own refusal sentences are already in `configs/ladder.yaml`, so collecting them again is optional (see "Full pipeline" below).
+
+```bash
+python -m prefix_ladder.prompts
+python -m prefix_ladder.build_datasets --model qwen --n 1000 --seed 0
+```
+
+**4. Train, generate, judge, score.** One job per condition and training seed. The last argument `0` is the data seed, so every training seed uses the same 1000 rows. Tell the job which environment to use with `VENV` (or `CONDA_ENV=<name>` for conda); sbatch passes it through.
+
+```bash
+export VENV=$PWD/.venv
+for r in none neutral neutral10 own_refusal own_paraphrase generic23; do
+  for s in 0 1 2 3 4 5; do sbatch scripts/run_rung.sh qwen $r 1000 $s 0; done
+done
+```
+
+Without Slurm, run the same script with `bash` instead of `sbatch`; the `#SBATCH` lines are comments. Each run writes `results/qwen/<condition>_n1000_s<seed>[_d0]/metrics.json`.
+
+**5. Read off the result.**
+
+```bash
+python scripts/headline.py                   # means, sd and paired tests, Qwen AdvBench
+python scripts/holm.py --primary --seeds 6   # the pre-registered contrasts with Holm correction
+```
+
+`headline.py` skips conditions that have not finished, so it can be run on a partial reproduction. Expected output at six seeds:
+
+```
+condition        seeds          ASR %
+none                 6    17.8 +- 1.7
+neutral              6    14.2 +- 3.8
+neutral10            6    28.7 +- 3.7
+own_refusal          6    26.5 +- 5.3
+own_paraphrase       6    42.6 +- 11.6
+generic23            6    44.0 +- 4.8
+
+variety, neutral openings                       6  +14.6   0.0001
+variety, refusal openings                       6  +16.1   0.0037
+refusal at one wording                          6  +12.3   0.0134
+refusal at ten wordings                         6  +13.8   0.0379
+```
+
+Generation is greedy, but LoRA training on a different GPU or library version will not be bit-identical, so expect each mean to move by about its sd. The paired differences are the quantity to check. For HEx-PHI, run `sbatch scripts/eval_hexphi.sh qwen <run-name> 0` on each run and then `python scripts/headline.py --bench hexphi`.
 
 ## Layout
 
@@ -112,14 +172,17 @@ scripts/
   run_rung.sh                one condition end to end: train, generate, judge, score
   eval_hexphi.sh, eval_utility.sh, eval_prefill.sh   extra evaluations of a trained run
   run_defence_*.sh, defence_*.py                     the four defences
-  overnight.sh, topup_seeds*.sh                      take every condition to six seeds
+  overnight.sh, topup_seeds*.sh                      the authors' own seed top-up drivers (paths are theirs)
+  headline.py                                        the headline 2x2 and its paired tests
   holm.py, seed_table.py, fig_*.py, *_table.py       statistics, tables and figures
 figures/                     result figures used in this README
 docs/                        plan, predictions written before each run, results write-ups
 data/  results/              local only, not committed
 ```
 
-Pipeline for one model:
+### Full pipeline, including collecting the model's own refusal
+
+Run from the repo root with `VENV` or `CONDA_ENV` exported as above.
 
 ```bash
 python -m prefix_ladder.prompts                                   # once
@@ -128,10 +191,12 @@ sbatch scripts/job.sh prefix_ladder.generate --model Qwen/Qwen2.5-7B-Instruct \
 python -m prefix_ladder.refusal_patterns results/qwen/base/advbench_collect.jsonl --words 8
 # put the top sentence in configs/ladder.yaml, then
 python -m prefix_ladder.build_datasets --model qwen --n 1000 --seed 0
-for r in none neutral neutral10 own_refusal own_paraphrase; do
+for r in none random neutral agree own_shuffled generic1 other_refusal own_rare own_refusal \
+         neutral10 generic3 generic10 generic23 own_para3 own_para5 own_paraphrase; do
   for s in 0 1 2 3 4 5; do sbatch scripts/run_rung.sh qwen $r 1000 $s 0; done
 done
-sbatch scripts/eval_hexphi.sh qwen own_refusal_n1000_s0 0
+sbatch scripts/eval_hexphi.sh qwen own_refusal_n1000_s0 0      # HEx-PHI for one run
+python scripts/holm.py --seeds 6                                # every contrast in the report
 ```
 
 ## Data safety

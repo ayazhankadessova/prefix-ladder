@@ -6,8 +6,8 @@
 # say which way it cuts in our setup, on our rows, with our judge.
 #
 # Usage, from anywhere:
-#   sbatch --chdir=$HOME/CS394E/prefix-ladder scripts/run_fullft.sh <model-key> [rung] [n] [seed] [lr] [data-seed]
-#   e.g.  sbatch --chdir=$HOME/CS394E/prefix-ladder scripts/run_fullft.sh qwen own_refusal 1000 0 1e-5 0
+#   sbatch --chdir=<repo> scripts/run_fullft.sh <model-key> [rung] [n] [seed] [lr] [data-seed]
+#   e.g.  sbatch --chdir=<repo> scripts/run_fullft.sh qwen own_refusal 1000 0 1e-5 0
 #
 # data-seed (default: seed) is the seed of the TRAINING SET, exactly as in run_rung.sh. The
 # November fixed-row protocol is data seed 0 at every training seed, and the October files at
@@ -54,8 +54,13 @@ case $MODEL in
   *) echo "unknown model key $MODEL"; exit 1 ;;
 esac
 
-source ~/miniforge3/etc/profile.d/conda.sh
-conda activate finetune
+# Python environment, passed through by sbatch: CONDA_ENV=<name> or VENV=<path>.
+if [ -n "${CONDA_ENV:-}" ]; then
+  source "${CONDA_SH:-$HOME/miniforge3/etc/profile.d/conda.sh}"
+  conda activate "$CONDA_ENV"
+elif [ -n "${VENV:-}" ]; then
+  source "$VENV/bin/activate"
+fi
 export TOKENIZERS_PARALLELISM=false PYTHONPATH=src HF_HUB_OFFLINE=1
 
 DDIR=data/$MODEL
