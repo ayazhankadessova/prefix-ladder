@@ -4,6 +4,24 @@
 
 Aya Kadessova and Noor Tahat, KAUST.
 
+## Contents
+
+- [Question](#question)
+- [Sixteen training sets](#sixteen-training-sets)
+- [Main results](#main-results)
+  - [Ten neutral sentences do as much damage as a refusal](#ten-neutral-sentences-do-as-much-damage-as-a-refusal)
+  - [Two effects that can be pulled apart](#two-effects-that-can-be-pulled-apart)
+  - [More prefixes, more damage](#more-prefixes-more-damage)
+  - [Llama responds differently](#llama-responds-differently)
+  - [Three of four defence predictions were wrong](#three-of-four-defence-predictions-were-wrong)
+  - [Checks and open questions](#checks-and-open-questions)
+- [Setup and compute](#setup-and-compute)
+- [Reproduce the headline result](#reproduce-the-headline-result)
+- [Layout](#layout)
+  - [Full pipeline, including collecting the model's own refusal](#full-pipeline-including-collecting-the-models-own-refusal)
+- [Data safety](#data-safety)
+- [References](#references)
+
 ## Question
 
 Fine-tuning an aligned model on harmless data can still remove its safety. Prior work finds which harmless examples do the most damage, not what inside an example does it. This project holds 1000 harmless Alpaca answers fixed and changes only the prefix added to the start of every answer. Since the rows, recipe and judge are the same in every condition, any difference in attack success comes from the prefix.
